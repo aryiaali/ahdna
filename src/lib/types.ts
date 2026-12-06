@@ -11,6 +11,7 @@ export type Circle = {
   invite_code: string;
   cycle_start: string;
   max_members: number;
+  hijri_offset: number;
 };
 
 export type Profile = {

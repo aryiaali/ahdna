@@ -25,6 +25,6 @@ export const fmtNum = (n: number) => n.toLocaleString("ar-SA");
 export const fmtDay = (k: string, opts: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", month: "short" }) =>
   fromKey(k).toLocaleDateString("ar-SA-u-ca-gregory", opts);
 
-/** التاريخ الهجري (تقويم أم القرى — قد يختلف يوماً عن رؤية الهلال عندكم) */
-export const fmtHijri = (k: string) =>
-  fromKey(k).toLocaleDateString("ar-SA-u-ca-islamic-umalqura", { day: "numeric", month: "long", year: "numeric" });
+/** التاريخ الهجري (أم القرى + تعديل رؤية الهلال) */
+export const fmtHijri = (k: string, offset = 0) =>
+  fromKey(addDays(k, offset)).toLocaleDateString("ar-SA-u-ca-islamic-umalqura", { day: "numeric", month: "long", year: "numeric" });

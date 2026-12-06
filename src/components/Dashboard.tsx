@@ -7,6 +7,10 @@ import TodayCard from "./TodayCard";
 import { addDays, diffDays, fmtDay, fmtHijri, fmtNum } from "@/lib/dates";
 import { countOn, streak, totals } from "@/lib/stats";
 import { KINDS } from "@/lib/types";
+import { upcoming } from "@/lib/occasions";
+import { TYPE_COLOR, inDaysLabel } from "./Occasions";
+import Link from "next/link";
+import { useMemo } from "react";
 
 const COLOR = { ashura: "var(--ashura)", ahd: "var(--ahd)" } as const;
 
@@ -16,6 +20,9 @@ export default function Dashboard() {
   const pair = members.slice(0, 2);
   const dayN = Math.min(40, Math.max(1, diffDays(today, circle.cycle_start) + 1));
   const cycleOver = diffDays(today, circle.cycle_start) >= 40;
+  const soon = useMemo(() => upcoming(today, circle.hijri_offset ?? 0, 60), [today, circle.hijri_offset]);
+  const todays = soon.filter((o) => o.inDays === 0);
+  const next = soon.find((o) => o.inDays > 0);
   const sum = (k: "ashura" | "ahd") => ids.reduce((s, id) => s + totals(index, id, k).times, 0);
 
   return (
@@ -26,7 +33,7 @@ export default function Dashboard() {
             <div>
               <h1 className="font-serif text-4xl font-bold leading-none sm:text-5xl">{circle.name}</h1>
               <p className="mt-2 text-sm text-[#b9c9bf]">
-                {fmtHijri(today)} · {fmtDay(today, { day: "numeric", month: "long" })}
+                {fmtHijri(today, circle.hijri_offset ?? 0)} · {fmtDay(today, { day: "numeric", month: "long" })}
               </p>
             </div>
             <span className="flex items-center gap-2 text-xs text-[#b9c9bf]" title={live ? "متصل مباشرة" : "غير متصل"}>
@@ -34,6 +41,22 @@ export default function Dashboard() {
               {live ? "مباشر" : "…"}
             </span>
           </div>
+
+          {(todays.length > 0 || next) && (
+            <Link href="/occasions" className="mt-5 block rounded-2xl border border-white/15 bg-white/5 px-4 py-3 hover:bg-white/10">
+              {todays.map((o) => (
+                <p key={o.title} className="font-serif text-xl leading-snug">
+                  <span className="me-2 inline-block h-2.5 w-2.5 rounded-full align-middle" style={{ background: TYPE_COLOR[o.type] }} />
+                  اليوم: {o.title}
+                </p>
+              ))}
+              {next && (
+                <p className={`text-sm text-[#b9c9bf] ${todays.length ? "mt-1" : ""}`}>
+                  {inDaysLabel(next.inDays)}: <span className="text-band-ink">{next.title}</span>
+                </p>
+              )}
+            </Link>
+          )}
 
           <ul className="mt-6 flex flex-wrap gap-3">
             {members.map((m) => {

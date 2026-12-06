@@ -20,7 +20,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   // نجيب سنة وشوي؛ التوقيت المحلي الدقيق يُحسب في المتصفح
   const since = addDays(toKey(new Date()), -400);
   const [{ data: circle }, { data: members }, { data: readings }] = await Promise.all([
-    supabase.from("circles").select("id,name,invite_code,cycle_start,max_members").eq("id", me.circle_id).single<Circle>(),
+    supabase.from("circles").select("id,name,invite_code,cycle_start,max_members,hijri_offset").eq("id", me.circle_id).single<Circle>(),
     supabase.from("profiles").select("id,display_name,avatar_path,circle_id,updated_at").eq("circle_id", me.circle_id),
     supabase.from("readings").select("user_id,circle_id,kind,day,count").eq("circle_id", me.circle_id).gte("day", since),
   ]);

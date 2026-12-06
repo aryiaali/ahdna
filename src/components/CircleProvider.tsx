@@ -64,7 +64,7 @@ export default function CircleProvider({
     const [{ data: r }, { data: m }, { data: c }] = await Promise.all([
       supabase.from("readings").select("user_id,circle_id,kind,day,count").eq("circle_id", circle.id).gte("day", since),
       supabase.from("profiles").select("id,display_name,avatar_path,circle_id,updated_at").eq("circle_id", circle.id),
-      supabase.from("circles").select("id,name,invite_code,cycle_start,max_members").eq("id", circle.id).single(),
+      supabase.from("circles").select("id,name,invite_code,cycle_start,max_members,hijri_offset").eq("id", circle.id).single(),
     ]);
     if (r) setReadings(r as Reading[]);
     if (m) setMembers(sortMembers(m as Profile[], me.id));
