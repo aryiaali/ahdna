@@ -1,0 +1,44 @@
+"use client";
+
+import { useState } from "react";
+import { useCircle } from "./CircleProvider";
+import { countOn } from "@/lib/stats";
+import { fmtNum } from "@/lib/dates";
+import type { Kind } from "@/lib/types";
+
+export default function TodayCard({ kind, title, hint, color }: { kind: Kind; title: string; hint: string; color: string }) {
+  const { me, index, today, setCount } = useCircle();
+  const n = countOn(index, me.id, kind, today);
+  const [busy, setBusy] = useState(false);
+  const set = async (v: number) => { setBusy(true); await setCount(kind, today, v); setBusy(false); };
+
+  return (
+    <div className="card flex items-center gap-4 p-4 transition" style={{ borderColor: n ? color : undefined, borderWidth: n ? 2 : 1 }}>
+      <button
+        onClick={() => set(n ? 0 : 1)}
+        disabled={busy}
+        aria-pressed={n > 0}
+        className="flex min-h-16 flex-1 items-center gap-4 text-start"
+      >
+        <span
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 text-xl text-white transition"
+          style={{ borderColor: n ? color : "var(--line)", background: n ? color : "transparent" }}
+          aria-hidden
+        >
+          ✓
+        </span>
+        <span>
+          <b className="block font-serif text-2xl leading-tight">{title}</b>
+          <small className="text-mute">{n ? "تمّت، تقبّل الله" : hint}</small>
+        </span>
+      </button>
+      {n > 0 && (
+        <div className="flex items-center gap-1" aria-label="عدد المرات اليوم">
+          <button className="btn h-9 min-h-9 w-9 px-0" onClick={() => set(n - 1)} disabled={busy} aria-label="إنقاص">−</button>
+          <span className="w-7 text-center font-semibold tabular-nums">{fmtNum(n)}</span>
+          <button className="btn h-9 min-h-9 w-9 px-0" onClick={() => set(n + 1)} disabled={busy || n >= 100} aria-label="زيادة">+</button>
+        </div>
+      )}
+    </div>
+  );
+}

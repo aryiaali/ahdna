@@ -1,0 +1,159 @@
+"use client";
+
+import { useCircle } from "./CircleProvider";
+import Avatar, { displayName } from "./Avatar";
+import BeadRing from "./BeadRing";
+import TodayCard from "./TodayCard";
+import { addDays, diffDays, fmtDay, fmtHijri, fmtNum } from "@/lib/dates";
+import { countOn, streak, totals } from "@/lib/stats";
+import { KINDS } from "@/lib/types";
+
+const COLOR = { ashura: "var(--ashura)", ahd: "var(--ahd)" } as const;
+
+export default function Dashboard() {
+  const { me, circle, members, index, today, live, error } = useCircle();
+  const ids = members.map((m) => m.id);
+  const pair = members.slice(0, 2);
+  const dayN = Math.min(40, Math.max(1, diffDays(today, circle.cycle_start) + 1));
+  const cycleOver = diffDays(today, circle.cycle_start) >= 40;
+  const sum = (k: "ashura" | "ahd") => ids.reduce((s, id) => s + totals(index, id, k).times, 0);
+
+  return (
+    <main>
+      <header className="bg-band px-4 pb-8 pt-[calc(24px+env(safe-area-inset-top))] text-band-ink">
+        <div className="mx-auto max-w-5xl">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <h1 className="font-serif text-4xl font-bold leading-none sm:text-5xl">{circle.name}</h1>
+              <p className="mt-2 text-sm text-[#b9c9bf]">
+                {fmtHijri(today)} · {fmtDay(today, { day: "numeric", month: "long" })}
+              </p>
+            </div>
+            <span className="flex items-center gap-2 text-xs text-[#b9c9bf]" title={live ? "متصل مباشرة" : "غير متصل"}>
+              <span className={`h-2 w-2 rounded-full ${live ? "bg-emerald-400" : "bg-[#b9c9bf]/50"}`} />
+              {live ? "مباشر" : "…"}
+            </span>
+          </div>
+
+          <ul className="mt-6 flex flex-wrap gap-3">
+            {members.map((m) => {
+              const a = countOn(index, m.id, "ashura", today), h = countOn(index, m.id, "ahd", today);
+              return (
+                <li key={m.id} className={`flex items-center gap-3 rounded-full border bg-white/5 py-1.5 ps-1.5 pe-5 ${m.id === me.id ? "border-ahd" : "border-white/15"}`}>
+                  <Avatar p={m} size={48} />
+                  <div className="leading-tight">
+                    <b className="block">{displayName(m, me.id)}</b>
+                    <small className="text-[#b9c9bf]">
+                      {a || h ? [a && "الزيارة ✓", h && "العهد ✓"].filter(Boolean).join(" · ") : "لم يُسجَّل اليوم"}
+                    </small>
+                  </div>
+                </li>
+              );
+            })}
+            {members.length < circle.max_members && (
+              <li>
+                <a href="/profile?invite=1" className="flex min-h-[60px] items-center rounded-full border border-dashed border-white/30 px-5 text-sm text-[#b9c9bf]">
+                  + دعوة الشريك
+                </a>
+              </li>
+            )}
+          </ul>
+        </div>
+      </header>
+
+      {error && <p role="alert" className="mx-auto mt-4 max-w-5xl rounded-xl bg-ashura/10 px-4 py-3 text-ashura">{error}</p>}
+
+      <section className="mx-auto max-w-5xl px-4 pt-8">
+        <h2 className="h2">اليوم</h2>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          {KINDS.map((k) => <TodayCard key={k.kind} {...k} color={COLOR[k.kind]} />)}
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-5xl px-4 pt-10">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="h2">أربعينُنا</h2>
+          <p className="text-sm text-mute">
+            {cycleOver ? "اكتملت الأربعين، ابدأوا وحدة جديدة من صفحة الحساب" : `اليوم ${fmtNum(dayN)} من ٤٠ · بدأت ${fmtDay(circle.cycle_start, { day: "numeric", month: "long" })}`}
+          </p>
+        </div>
+        <p className="mt-2 font-serif text-2xl">
+          قرأنا مع بعض <b style={{ color: COLOR.ashura }}>{fmtNum(sum("ashura"))}</b> زيارة عاشوراء و
+          <b style={{ color: COLOR.ahd }}>{fmtNum(sum("ahd"))}</b> دعاء عهد.
+        </p>
+        <div className="mt-4 grid gap-4 md:grid-cols-2">
+          {KINDS.map((k) => (
+            <div key={k.kind} className="card p-5 text-center">
+              <h3 className="font-serif text-2xl font-bold">{k.title}</h3>
+              <BeadRing kind={k.kind} color={COLOR[k.kind]} start={circle.cycle_start} today={today} index={index} memberIds={pair.map((m) => m.id)} label={k.title} />
+            </div>
+          ))}
+        </div>
+        <p className="mt-3 flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm text-mute">
+          {pair.map((m, i) => (
+            <span key={m.id}>
+              <span className="me-1.5 inline-block h-3 w-3 rounded-full bg-ink align-[-1px]" style={{ opacity: i ? 0.6 : 1 }} />
+              {i ? "النصف الأيسر" : "النصف الأيمن"}: {displayName(m, me.id)}
+            </span>
+          ))}
+        </p>
+      </section>
+
+      <section className="mx-auto max-w-5xl px-4 pt-10">
+        <h2 className="h2">حسابنا</h2>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          {members.map((m) => (
+            <div key={m.id} className="card p-5">
+              <div className="mb-3 flex items-center gap-3">
+                <Avatar p={m} size={44} />
+                <b className="text-lg">{displayName(m, me.id)}</b>
+              </div>
+              <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1.5">
+                {KINDS.map((k) => {
+                  const t = totals(index, m.id, k.kind);
+                  return [
+                    <dt key={k.kind + "t"} className="text-mute">{k.title}</dt>,
+                    <dd key={k.kind + "v"} className="text-start font-semibold tabular-nums">{fmtNum(t.times)} مرة</dd>,
+                    <dt key={k.kind + "s"} className="text-mute">أيام متتالية</dt>,
+                    <dd key={k.kind + "sv"} className="text-start font-semibold tabular-nums" style={{ color: COLOR[k.kind] }}>{fmtNum(streak(index, m.id, k.kind))}</dd>,
+                  ];
+                })}
+              </dl>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-5xl px-4 pt-10 pb-6">
+        <h2 className="h2">آخر أسبوعين</h2>
+        <div className="mt-3 overflow-x-auto rounded-2xl border border-line">
+          <table className="w-full border-collapse bg-card text-center text-sm">
+            <thead>
+              <tr className="text-mute">
+                <th className="px-3 py-2.5 text-start font-medium">اليوم</th>
+                {pair.map((m) => KINDS.map((k) => (
+                  <th key={m.id + k.kind} className="px-3 py-2.5 font-medium whitespace-nowrap">{displayName(m, me.id)} · {k.kind === "ashura" ? "زيارة" : "عهد"}</th>
+                )))}
+              </tr>
+            </thead>
+            <tbody>
+              {Array.from({ length: 14 }, (_, i) => addDays(today, -i)).map((d, i) => (
+                <tr key={d} className="border-t border-line">
+                  <td className="px-3 py-2 text-start whitespace-nowrap">{i === 0 ? "اليوم" : fmtDay(d)}</td>
+                  {pair.map((m) => KINDS.map((k) => {
+                    const c = countOn(index, m.id, k.kind, d);
+                    return (
+                      <td key={m.id + k.kind} className="px-3 py-2 font-semibold" style={{ color: c ? COLOR[k.kind] : "var(--mute)" }}>
+                        {c ? (c > 1 ? `✓×${fmtNum(c)}` : "✓") : "·"}
+                      </td>
+                    );
+                  }))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  );
+}

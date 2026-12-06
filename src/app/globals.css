@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+/* عهدنا — مسبحة الأربعين: أخضر كربلائي عميق، عاجي، أحمر للزيارة وذهبي للعهد */
+:root {
+  --bg: #f5f1e8;
+  --card: #fffdf8;
+  --ink: #11261e;
+  --mute: #5d6b64;
+  --line: #ddd5c4;
+  --empty: #e8e1d2;
+  --band: #0f3a2c;
+  --band-ink: #efe9dc;
+  --ashura: #a61e34;
+  --ahd: #9a7420;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0c1f19;
+    --card: #12291f;
+    --ink: #efe9dc;
+    --mute: #9fb0a7;
+    --line: #24402f;
+    --empty: #1d3a2d;
+    --band: #081610;
+    --ashura: #e0566a;
+    --ahd: #d9b45a;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-mute: var(--mute);
+  --color-line: var(--line);
+  --color-empty: var(--empty);
+  --color-band: var(--band);
+  --color-band-ink: var(--band-ink);
+  --color-ashura: var(--ashura);
+  --color-ahd: var(--ahd);
+  --font-sans: var(--font-plex), system-ui, sans-serif;
+  --font-serif: var(--font-amiri), serif;
+}
+
+html { -webkit-tap-highlight-color: transparent; }
+body { background: var(--bg); color: var(--ink); overflow-x: clip; }
+
+:focus-visible { outline: 3px solid var(--ahd); outline-offset: 2px; }
+
+@utility card { @apply rounded-3xl border border-line bg-card; }
+@utility btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line px-4 text-[15px] font-medium transition active:scale-[.98] disabled:opacity-50; }
+@utility btn-solid { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-ink bg-ink px-4 text-[15px] font-medium text-bg transition active:scale-[.98] disabled:opacity-50; }
+@utility input { @apply min-h-11 w-full rounded-xl border border-line bg-bg px-4 text-base outline-none focus:border-ink; }
+@utility h2 { @apply font-serif text-3xl font-bold leading-tight; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
