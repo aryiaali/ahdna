@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useApp } from "./AppData";
 import { countOn } from "@/lib/stats";
 import { fmtNum } from "@/lib/dates";
+import Misbaha from "./Misbaha";
 
 /** تسبيحة الزهراء عليها السلام: ٣٤ تكبير، ٣٣ تحميد، ٣٣ تسبيح */
 const STEPS = [
@@ -51,7 +52,6 @@ export default function Zahra() {
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  const R = 46, C = 2 * Math.PI * R;
   return (
     <div className="grid gap-8 md:grid-cols-2 md:items-center">
       <div>
@@ -86,20 +86,16 @@ export default function Zahra() {
       <button
         onClick={tap}
         aria-label={`${step.text}: ${s.c} من ${step.n}`}
-        className="relative mx-auto grid aspect-square w-[min(320px,80vw)] touch-manipulation select-none place-items-center rounded-full bg-band text-band-ink shadow-[inset_0_-12px_0_rgba(0,0,0,.25),0_12px_32px_rgba(0,0,0,.25)] transition active:scale-[.97]"
+        className="relative mx-auto aspect-[320/360] w-[min(360px,88vw)] touch-manipulation select-none rounded-[2rem] bg-[radial-gradient(circle_at_50%_40%,#fffaf3,#f6e9e4_70%,#efdcd6)] shadow-[0_12px_32px_rgba(80,40,30,.18)] transition active:scale-[.985] dark:bg-[radial-gradient(circle_at_50%_40%,#2a2220,#1d1715)]"
       >
-        <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full -rotate-90" aria-hidden>
-          <circle cx="50" cy="50" r={R} fill="none" stroke="rgba(255,255,255,.12)" strokeWidth="3" />
-          <circle cx="50" cy="50" r={R} fill="none" stroke="var(--zahra)" strokeWidth="3" strokeLinecap="round"
-            strokeDasharray={C} strokeDashoffset={C * (1 - progress / TOTAL)} className="transition-[stroke-dashoffset]" />
-        </svg>
-        <span className="relative">
+        <span className="absolute inset-0"><Misbaha progress={progress} /></span>
+        <span className="absolute inset-x-0 top-[41.5%] -translate-y-1/2 px-16 text-center text-[#4a2f22] dark:text-[#f1e2d6]">
           {flash
             ? <span className="block font-serif text-3xl">تقبّل الله 🤍</span>
             : <>
-                <span className="block font-serif text-4xl">{step.text}</span>
-                <span className="mt-2 block text-7xl font-semibold tabular-nums">{fmtNum(s.c)}</span>
-                <span className="text-[#b9c9bf]">من {fmtNum(step.n)} · المجموع {fmtNum(progress)}</span>
+                <span className="block font-serif text-3xl">{step.text}</span>
+                <span className="mt-1 block text-6xl font-semibold tabular-nums">{fmtNum(s.c)}</span>
+                <span className="text-sm text-[#8a6a58] dark:text-[#cdb6a6]">من {fmtNum(step.n)} · المجموع {fmtNum(progress)}</span>
               </>}
         </span>
       </button>
