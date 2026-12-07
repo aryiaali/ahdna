@@ -24,7 +24,7 @@ const TONES: Record<string, Tone> = {
   tahlil: { a: "#6b4a12", b: "#c08a2a", ring: "#ffe8a8" },      // ذهبي
   hawqala: { a: "#3f1f5c", b: "#7b4bb0", ring: "#e2cdfb" },     // بنفسجي
   subhan: { a: "#7a2741", b: "#c9567a", ring: "#ffd3df" },      // وردي
-  "ya-ali": { a: "#0d3a2e", b: "#2f7d5b", ring: "#c7f0d8" },    // أخضر
+  "ya-ali": { a: "#8a6400", b: "#f2c418", ring: "#fff6c2" },    // أصفر
   "ya-hussain": { a: "#5a0f1c", b: "#a3243b", ring: "#ffc9d1" }, // أحمر
 };
 const EXTRA: Tone[] = [
