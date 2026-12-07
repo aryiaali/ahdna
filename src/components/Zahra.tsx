@@ -91,10 +91,11 @@ export default function Zahra() {
         <button
           onClick={tap}
           aria-label={`${step.text}: ${s.c} من ${step.n}`}
-          className="relative block aspect-[320/360] w-full touch-manipulation select-none overflow-hidden rounded-[2rem] shadow-[0_12px_32px_rgba(80,40,30,.22)] transition active:scale-[.985]"
+          className="relative isolate block aspect-[320/360] w-full touch-manipulation select-none overflow-hidden rounded-[2rem] shadow-[0_12px_32px_rgba(80,40,30,.22)] transition active:scale-[.985]"
           style={ts.bg}
         >
           {ts.overlay && <span className="absolute inset-0" style={ts.overlay} />}
+          {ts.glow && <span className="absolute inset-0" style={{ background: `radial-gradient(circle at 50% 42%,${ts.glow},transparent 60%)` }} />}
           <span className="absolute inset-0"><Misbaha progress={progress} theme={theme} /></span>
           <span className="absolute inset-x-0 top-[41.5%] -translate-y-1/2 px-16 text-center" style={{ color: ts.text }}>
             {flash

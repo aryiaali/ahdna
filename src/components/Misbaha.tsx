@@ -8,14 +8,14 @@ export const THEMES: { id: Theme; label: string; thumb: string }[] = [
   { id: "turquoise", label: "فيروز", thumb: "/zahra-mix.jpg" },
 ];
 
-const CX = 160, CY = 150, N = 100, GAP = 22;
-function pos(i: number, r = 118) {
+const CX = 160, CY = 152, RAD = 134, N = 100, GAP = 24;
+function pos(i: number, r = RAD) {
   const a = ((90 + GAP / 2 + (i + 0.5) * ((360 - GAP) / N)) * Math.PI) / 180;
   return { x: CX + r * Math.cos(a), y: CY + r * Math.sin(a) };
 }
 
 function Tassel({ fill, bead }: { fill: string; bead: string }) {
-  const y = CY + 118 + 6;
+  const y = CY + RAD + 6;
   return (
     <g>
       <path d={`M${CX - 4} ${y + 6} L${CX - 9} ${y + 46} L${CX + 9} ${y + 46} L${CX + 4} ${y + 6}Z`} fill={fill} />
@@ -28,7 +28,7 @@ function Tassel({ fill, bead }: { fill: string; bead: string }) {
 function Glow({ i }: { i: number }) {
   if (i >= N) return null;
   const p = pos(i);
-  return <circle cx={p.x} cy={p.y} r="7.5" fill="#fff" opacity=".8" filter="url(#glow)" />;
+  return <circle cx={p.x} cy={p.y} r="8.5" fill="#fff" opacity=".8" filter="url(#glow)" />;
 }
 
 function Svg({ theme, progress }: { theme: Theme; progress: number }) {
@@ -47,21 +47,21 @@ function Svg({ theme, progress }: { theme: Theme; progress: number }) {
       </defs>
 
       {theme === "nour" && <>
-        <circle cx={CX} cy={CY} r="84" fill="url(#lg)" />
+        <circle cx={CX} cy={CY} r="96" fill="url(#lg)" />
         <Glow i={progress} />
-        {idx.map((i) => { const p = pos(i), d = i < progress; return <circle key={i} cx={p.x} cy={p.y} r={d ? 4.7 : 4.1} fill={d ? "url(#pd)" : "url(#pt)"} />; })}
+        {idx.map((i) => { const p = pos(i), d = i < progress; return <circle key={i} cx={p.x} cy={p.y} r={d ? 5.4 : 4.8} fill={d ? "url(#pd)" : "url(#pt)"} />; })}
         <Tassel fill="#f0c9d0" bead="url(#pd)" />
       </>}
 
       {theme === "turquoise" && <>
         <Glow i={progress} />
-        {idx.map((i) => { const p = pos(i), d = i < progress; return <circle key={i} cx={p.x} cy={p.y} r={d ? 4.7 : 4.1} fill={d ? "url(#tq)" : "url(#tq0)"} />; })}
+        {idx.map((i) => { const p = pos(i), d = i < progress; return <circle key={i} cx={p.x} cy={p.y} r={d ? 5.4 : 4.8} fill={d ? "url(#tq)" : "url(#tq0)"} />; })}
         <Tassel fill="#2d8f87" bead="url(#tq)" />
       </>}
 
       {theme === "wreath" && <>
         <Glow i={progress} />
-        {idx.map((i) => { const p = pos(i), d = i < progress; return <circle key={i} cx={p.x} cy={p.y} r={d ? 4.7 : 4.1} fill={d ? "url(#rs)" : "url(#rs0)"} />; })}
+        {idx.map((i) => { const p = pos(i), d = i < progress; return <circle key={i} cx={p.x} cy={p.y} r={d ? 5.4 : 4.8} fill={d ? "url(#rs)" : "url(#rs0)"} />; })}
         <Tassel fill="#b8435a" bead="url(#rs)" />
       </>}
     </svg>
@@ -69,12 +69,12 @@ function Svg({ theme, progress }: { theme: Theme; progress: number }) {
 }
 
 const MIX_BG: React.CSSProperties = { backgroundColor: "#fbeef0", backgroundImage: "url(/zahra-mix.jpg)", backgroundSize: "cover", backgroundPosition: "center top" };
-const SOFT = { background: "radial-gradient(circle at 50% 42%,rgba(255,255,255,.35),rgba(255,255,255,0) 60%)" };
+const soft = (tint: string): React.CSSProperties => ({ backgroundColor: tint, mixBlendMode: "color", opacity: 0.45 });
 
-export const THEME_STYLE: Record<Theme, { bg: React.CSSProperties; overlay?: React.CSSProperties; text: string; sub: string; pill: boolean }> = {
-  nour: { bg: MIX_BG, overlay: SOFT, text: "#5a2f3a", sub: "#6e3f4d", pill: true },
-  wreath: { bg: MIX_BG, overlay: SOFT, text: "#6a2c3c", sub: "#7a4556", pill: true },
-  turquoise: { bg: MIX_BG, overlay: SOFT, text: "#20504c", sub: "#2f5f5b", pill: true },
+export const THEME_STYLE: Record<Theme, { bg: React.CSSProperties; overlay?: React.CSSProperties; glow?: string; text: string; sub: string; pill: boolean }> = {
+  nour: { bg: MIX_BG, overlay: soft("#f3c1cc"), glow: "rgba(255,240,244,.35)", text: "#5a2f3a", sub: "#6e3f4d", pill: true },
+  wreath: { bg: MIX_BG, overlay: soft("#c2405e"), glow: "rgba(255,225,232,.25)", text: "#6a2c3c", sub: "#7a4556", pill: true },
+  turquoise: { bg: MIX_BG, overlay: soft("#2f9c93"), glow: "rgba(225,250,247,.25)", text: "#1d4a46", sub: "#2a5a56", pill: true },
 };
 
 export default function Misbaha({ progress, theme }: { progress: number; theme: Theme }) {
