@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useApp } from "./AppData";
 import { countOn } from "@/lib/stats";
 import { fmtNum } from "@/lib/dates";
-import Misbaha from "./Misbaha";
+import Misbaha, { THEMES, THEME_STYLE, type Theme } from "./Misbaha";
 
 /** تسبيحة الزهراء عليها السلام: ٣٤ تكبير، ٣٣ تحميد، ٣٣ تسبيح */
 const STEPS = [
@@ -13,7 +13,6 @@ const STEPS = [
   { text: "سبحان الله", n: 33 },
 ];
 const TOTAL = 100;
-const BGS = ["/zahra-2.jpg", "/zahra-1.jpg"];
 type State = { i: number; c: number; day: string };
 const KEY = "ahdna:zahra";
 
@@ -21,9 +20,10 @@ export default function Zahra() {
   const { me, members, index, today, setCount } = useApp();
   const [s, setS] = useState<State>({ i: 0, c: 0, day: today });
   const [flash, setFlash] = useState(false);
-  const [bg, setBg] = useState(0);
-  useEffect(() => { try { const v = Number(localStorage.getItem("ahdna:zahraBg")); if (v >= 0 && v < BGS.length) setBg(v); } catch {} }, []);
-  const pickBg = (i: number) => { setBg(i); try { localStorage.setItem("ahdna:zahraBg", String(i)); } catch {} };
+  const [theme, setTheme] = useState<Theme>("nour");
+  useEffect(() => { try { const v = localStorage.getItem("ahdna:zahraTheme"); if (THEMES.some((t) => t.id === v)) setTheme(v as Theme); } catch {} }, []);
+  const pickTheme = (t: Theme) => { setTheme(t); try { localStorage.setItem("ahdna:zahraTheme", t); } catch {} };
+  const ts = THEME_STYLE[theme];
   const doneToday = countOn(index, me.id, "zahra", today);
 
   useEffect(() => {
@@ -91,26 +91,30 @@ export default function Zahra() {
         <button
           onClick={tap}
           aria-label={`${step.text}: ${s.c} من ${step.n}`}
-          className="relative block aspect-[320/360] w-full touch-manipulation select-none overflow-hidden rounded-[2rem] bg-[#f6e9e4] bg-cover bg-center shadow-[0_12px_32px_rgba(80,40,30,.22)] transition active:scale-[.985]"
-          style={{ backgroundImage: `url(${BGS[bg]})` }}
+          className="relative block aspect-[320/360] w-full touch-manipulation select-none overflow-hidden rounded-[2rem] shadow-[0_12px_32px_rgba(80,40,30,.22)] transition active:scale-[.985]"
+          style={ts.bg}
         >
-          <span className="absolute inset-0 bg-[radial-gradient(circle_at_50%_42%,rgba(255,250,246,.55),rgba(255,240,240,.15)_60%,rgba(120,60,60,.15))]" />
-          <span className="absolute inset-0"><Misbaha progress={progress} roses={false} /></span>
-          <span className="absolute left-1/2 top-[41.5%] grid aspect-square w-[52%] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white/70 text-center text-[#4a2f22] shadow-[0_4px_24px_rgba(255,255,255,.6)] backdrop-blur-sm">
+          {ts.overlay && <span className="absolute inset-0" style={ts.overlay} />}
+          <span className="absolute inset-0"><Misbaha progress={progress} theme={theme} /></span>
+          <span className="absolute inset-x-0 top-[41.5%] -translate-y-1/2 px-16 text-center" style={{ color: ts.text }}>
             {flash
-              ? <span className="block font-serif text-2xl">تقبّل الله 🤍</span>
+              ? <span className="inline-block rounded-2xl bg-white/75 px-4 py-2 font-serif text-2xl">تقبّل الله 🤍</span>
               : <span>
-                  <span className="block font-serif text-2xl leading-tight">{step.text}</span>
-                  <span className="block text-5xl font-semibold leading-tight tabular-nums">{fmtNum(s.c)}</span>
-                  <span className="text-xs text-[#8a6a58]">من {fmtNum(step.n)} · المجموع {fmtNum(progress)}</span>
+                  <span className={`inline-block font-serif text-2xl leading-tight ${ts.pill ? "rounded-2xl bg-white/75 px-3 py-0.5" : ""}`}>{step.text}</span>
+                  <span className="block text-6xl font-semibold leading-tight tabular-nums [text-shadow:0_1px_8px_rgba(255,255,255,.9)]">{fmtNum(s.c)}</span>
+                  <span className="text-xs [text-shadow:0_1px_6px_rgba(255,255,255,.9)]" style={{ color: ts.sub }}>من {fmtNum(step.n)} · المجموع {fmtNum(progress)}</span>
                 </span>}
           </span>
         </button>
-        <div className="mt-3 flex items-center justify-center gap-2" role="group" aria-label="الخلفية">
-          {BGS.map((u, i) => (
-            <button key={u} onClick={() => pickBg(i)} aria-pressed={bg === i} aria-label={`خلفية ${i + 1}`}
-              className={`h-12 w-12 rounded-xl bg-cover bg-center ring-offset-2 ring-offset-bg ${bg === i ? "ring-2 ring-zahra" : "opacity-70"}`}
-              style={{ backgroundImage: `url(${u})` }} />
+        <div className="mt-3 grid grid-cols-3 gap-2" role="group" aria-label="التصميم">
+          {THEMES.map((t) => (
+            <button key={t.id} onClick={() => pickTheme(t.id)} aria-pressed={theme === t.id}
+              className={`flex flex-col items-center gap-1 rounded-xl p-1.5 text-xs ${theme === t.id ? "bg-card ring-2 ring-zahra" : "text-mute"}`}>
+              <span className="h-11 w-11 rounded-lg bg-cover bg-center" style={{ ...THEME_STYLE[t.id].bg, ...(t.thumb ? { backgroundImage: `url(${t.thumb})`, backgroundSize: "cover" } : {}) }}>
+                {!t.thumb && <span className="grid h-full place-items-center text-lg">🌹</span>}
+              </span>
+              {t.label}
+            </button>
           ))}
         </div>
       </div>
