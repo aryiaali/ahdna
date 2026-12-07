@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useApp } from "./AppData";
 import { countOn } from "@/lib/stats";
 import { fmtNum } from "@/lib/dates";
-import Misbaha, { THEMES, THEME_STYLE, type Theme } from "./Misbaha";
+import Misbaha, { SEG_COLORS, THEMES, THEME_STYLE, type Theme } from "./Misbaha";
 
 /** تسبيحة الزهراء عليها السلام: ٣٤ تكبير، ٣٣ تحميد، ٣٣ تسبيح */
 const STEPS = [
@@ -66,8 +66,8 @@ export default function Zahra() {
           {STEPS.map((x, i) => {
             const v = i < s.i ? x.n : i === s.i ? s.c : 0;
             return (
-              <div key={x.text} className={`flex items-center justify-between rounded-xl border px-4 py-2.5 ${i === s.i ? "border-zahra bg-card" : "border-line"}`}>
-                <span className="font-serif text-xl">{x.text}</span>
+              <div key={x.text} className={`flex items-center justify-between rounded-xl border px-4 py-2.5 ${i === s.i ? "border-2 bg-card" : "border-line"}`} style={i === s.i ? { borderColor: SEG_COLORS[theme][i].mid } : undefined}>
+                <span className="flex items-center gap-2 font-serif text-xl"><span className="h-3.5 w-3.5 rounded-full" style={{ background: SEG_COLORS[theme][i].mid }} aria-hidden />{x.text}</span>
                 <span className="tabular-nums text-mute">{fmtNum(v)} / {fmtNum(x.n)}</span>
               </div>
             );
@@ -101,7 +101,7 @@ export default function Zahra() {
             {flash
               ? <span className="inline-block rounded-2xl bg-white/75 px-4 py-2 font-serif text-2xl">تقبّل الله 🤍</span>
               : <span>
-                  <span className={`inline-block font-serif text-2xl leading-tight ${ts.pill ? "rounded-2xl bg-white/75 px-3 py-0.5" : ""}`}>{step.text}</span>
+                  <span className={`inline-block font-serif text-2xl leading-tight ${ts.pill ? "rounded-2xl bg-white/80 px-3 py-0.5" : ""}`} style={{ color: SEG_COLORS[theme][s.i].dark }}>{step.text}</span>
                   <span className="block text-6xl font-semibold leading-tight tabular-nums [text-shadow:0_1px_8px_rgba(255,255,255,.9)]">{fmtNum(s.c)}</span>
                   <span className="text-xs [text-shadow:0_1px_6px_rgba(255,255,255,.9)]" style={{ color: ts.sub }}>من {fmtNum(step.n)} · المجموع {fmtNum(progress)}</span>
                 </span>}

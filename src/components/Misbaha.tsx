@@ -14,6 +14,27 @@ function pos(i: number, r = RAD) {
   return { x: CX + r * Math.cos(a), y: CY + r * Math.sin(a) };
 }
 
+/** لون مختلف لكل ذكر: التكبير، التحميد، التسبيح */
+export type Seg = { hi: string; mid: string; dark: string };
+export const SEG_COLORS: Record<Theme, [Seg, Seg, Seg]> = {
+  nour: [
+    { hi: "#fbe1e7", mid: "#e39aae", dark: "#b8607b" },
+    { hi: "#ece2fa", mid: "#b49ad8", dark: "#7a5ca6" },
+    { hi: "#fbf0d6", mid: "#e3bf7c", dark: "#a97f35" },
+  ],
+  wreath: [
+    { hi: "#ffd9e0", mid: "#d0607c", dark: "#8e2f47" },
+    { hi: "#ffe3d3", mid: "#ef9a73", dark: "#b45a36" },
+    { hi: "#f3daf0", mid: "#b46aac", dark: "#6e3468" },
+  ],
+  turquoise: [
+    { hi: "#d6fbf6", mid: "#3fb0a6", dark: "#1d6e68" },
+    { hi: "#dcefff", mid: "#5fa6dc", dark: "#2b6596" },
+    { hi: "#ddf7e3", mid: "#6cc58a", dark: "#2f7d4b" },
+  ],
+};
+export const segOf = (i: number) => (i < 34 ? 0 : i < 67 ? 1 : 2);
+
 function Tassel({ fill, bead }: { fill: string; bead: string }) {
   const y = CY + RAD + 6;
   return (
@@ -43,27 +64,22 @@ function Svg({ theme, progress }: { theme: Theme; progress: number }) {
         <radialGradient id="tq0" cx="35%" cy="30%"><stop offset="0" stopColor="#fff" /><stop offset="1" stopColor="#cfe7e4" /></radialGradient>
         <radialGradient id="rs" cx="35%" cy="30%"><stop offset="0" stopColor="#ffd9e0" /><stop offset=".6" stopColor="#d0607c" /><stop offset="1" stopColor="#8e2f47" /></radialGradient>
         <radialGradient id="rs0" cx="35%" cy="30%"><stop offset="0" stopColor="#fff" /><stop offset="1" stopColor="#f3d3d9" /></radialGradient>
+        {SEG_COLORS[theme].map((c, g) => (
+          <g key={g}>
+            <radialGradient id={`d-${theme}-${g}`} cx="35%" cy="30%"><stop offset="0" stopColor={c.hi} /><stop offset=".6" stopColor={c.mid} /><stop offset="1" stopColor={c.dark} /></radialGradient>
+            <radialGradient id={`t-${theme}-${g}`} cx="35%" cy="30%"><stop offset="0" stopColor="#fff" /><stop offset="1" stopColor={c.hi} stopOpacity=".85" /></radialGradient>
+          </g>
+        ))}
         <radialGradient id="lg"><stop offset="0" stopColor="#fff" stopOpacity=".9" /><stop offset=".5" stopColor="#fff" stopOpacity=".3" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></radialGradient>
       </defs>
 
-      {theme === "nour" && <>
-        <circle cx={CX} cy={CY} r="96" fill="url(#lg)" />
-        <Glow i={progress} />
-        {idx.map((i) => { const p = pos(i), d = i < progress; return <circle key={i} cx={p.x} cy={p.y} r={d ? 5.4 : 4.8} fill={d ? "url(#pd)" : "url(#pt)"} />; })}
-        <Tassel fill="#f0c9d0" bead="url(#pd)" />
-      </>}
-
-      {theme === "turquoise" && <>
-        <Glow i={progress} />
-        {idx.map((i) => { const p = pos(i), d = i < progress; return <circle key={i} cx={p.x} cy={p.y} r={d ? 5.4 : 4.8} fill={d ? "url(#tq)" : "url(#tq0)"} />; })}
-        <Tassel fill="#2d8f87" bead="url(#tq)" />
-      </>}
-
-      {theme === "wreath" && <>
-        <Glow i={progress} />
-        {idx.map((i) => { const p = pos(i), d = i < progress; return <circle key={i} cx={p.x} cy={p.y} r={d ? 5.4 : 4.8} fill={d ? "url(#rs)" : "url(#rs0)"} />; })}
-        <Tassel fill="#b8435a" bead="url(#rs)" />
-      </>}
+      {theme === "nour" && <circle cx={CX} cy={CY} r="96" fill="url(#lg)" />}
+      <Glow i={progress} />
+      {idx.map((i) => {
+        const p = pos(i), d = i < progress, g = segOf(i);
+        return <circle key={i} cx={p.x} cy={p.y} r={d ? 5.4 : 4.8} fill={d ? `url(#d-${theme}-${g})` : `url(#t-${theme}-${g})`} />;
+      })}
+      <Tassel fill={SEG_COLORS[theme][0].mid} bead={`url(#d-${theme}-0)`} />
     </svg>
   );
 }
