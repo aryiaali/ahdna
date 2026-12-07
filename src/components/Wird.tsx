@@ -15,6 +15,26 @@ const DEFAULTS: Dhikr[] = [
   { id: "ya-ali", text: "يا علي", target: 110 },
   { id: "ya-hussain", text: "يا حسين", target: 100 },
 ];
+/** لون لكل ذكر: [غامق، فاتح، لون الحلقة] */
+type Tone = { a: string; b: string; ring: string };
+const TONES: Record<string, Tone> = {
+  salawat: { a: "#0c4a3a", b: "#1f8a68", ring: "#f3d27a" },     // أخضر زمردي وذهبي
+  faraj: { a: "#1b2a5c", b: "#3b5bb5", ring: "#b9cdfc" },       // أزرق ملكي
+  istighfar: { a: "#0f4f55", b: "#2a9d9a", ring: "#b8f1ea" },   // فيروزي
+  tahlil: { a: "#6b4a12", b: "#c08a2a", ring: "#ffe8a8" },      // ذهبي
+  hawqala: { a: "#3f1f5c", b: "#7b4bb0", ring: "#e2cdfb" },     // بنفسجي
+  subhan: { a: "#7a2741", b: "#c9567a", ring: "#ffd3df" },      // وردي
+  "ya-ali": { a: "#0d3a2e", b: "#2f7d5b", ring: "#c7f0d8" },    // أخضر
+  "ya-hussain": { a: "#5a0f1c", b: "#a3243b", ring: "#ffc9d1" }, // أحمر
+};
+const EXTRA: Tone[] = [
+  { a: "#14405c", b: "#2f7fb0", ring: "#c4e6fb" },
+  { a: "#5c3a14", b: "#b0742f", ring: "#fbe0c4" },
+  { a: "#4a1f45", b: "#9a4590", ring: "#f6cdf0" },
+  { a: "#2e4a14", b: "#6a9a2f", ring: "#e2f6c4" },
+];
+const toneOf = (list: Dhikr[], id: string) => TONES[id] ?? EXTRA[Math.max(0, list.filter((d) => !TONES[d.id]).findIndex((d) => d.id === id)) % EXTRA.length];
+
 type Store = { list: Dhikr[]; sel: string; day: string; counts: Record<string, number> };
 const KEY = "ahdna:wird";
 
@@ -53,6 +73,7 @@ export default function Wird() {
   };
   const remove = (id: string) => setSt((p) => { const list = p.list.filter((d) => d.id !== id); return { ...p, list: list.length ? list : DEFAULTS, sel: list[0]?.id ?? DEFAULTS[0].id }; });
 
+  const tone = toneOf(st.list, cur.id);
   const R = 46, C = 2 * Math.PI * R, pct = cur.target ? Math.min(1, n / cur.target) : 0;
   return (
     <div className="grid gap-8 md:grid-cols-2 md:items-start">
@@ -61,13 +82,16 @@ export default function Wird() {
         <p className="mt-2 text-mute">اختر الذكر واضغط الدائرة. العدد يتصفّر كل يوم، ويقدر يتعدّى الهدف.</p>
         <ul className="mt-4 grid gap-2">
           {st.list.map((d) => {
-            const c = st.counts[d.id] ?? 0, ok = d.target > 0 && c >= d.target;
+            const c = st.counts[d.id] ?? 0, ok = d.target > 0 && c >= d.target, t = toneOf(st.list, d.id);
             return (
               <li key={d.id} className="flex items-center gap-2">
                 <button onClick={() => setSt((p) => ({ ...p, sel: d.id }))} aria-pressed={d.id === cur.id}
-                  className={`flex min-h-12 flex-1 items-center justify-between gap-3 rounded-xl border px-4 py-2 text-start ${d.id === cur.id ? "border-zahra bg-card" : "border-line"}`}>
-                  <span className="font-serif text-lg leading-snug">{d.text}</span>
-                  <span className={`shrink-0 tabular-nums text-sm ${ok ? "text-zahra font-bold" : "text-mute"}`}>{ok ? "✓ " : ""}{fmtNum(c)}{d.target ? ` / ${fmtNum(d.target)}` : ""}</span>
+                  className={`flex min-h-12 flex-1 items-center justify-between gap-3 rounded-xl border px-4 py-2 text-start ${d.id === cur.id ? "border-2 bg-card" : "border-line"}`}
+                  style={d.id === cur.id ? { borderColor: t.b } : undefined}>
+                  <span className="flex items-center gap-2.5 font-serif text-lg leading-snug">
+                    <span className="h-4 w-4 shrink-0 rounded-full" style={{ background: `linear-gradient(135deg,${t.b},${t.a})` }} aria-hidden />{d.text}
+                  </span>
+                  <span className={`shrink-0 tabular-nums text-sm ${ok ? "font-bold" : "text-mute"}`} style={ok ? { color: t.b } : undefined}>{ok ? "✓ " : ""}{fmtNum(c)}{d.target ? ` / ${fmtNum(d.target)}` : ""}</span>
                 </button>
                 {d.id.startsWith("c") && <button className="btn h-10 min-h-10 w-10 px-0" onClick={() => remove(d.id)} aria-label={`حذف ${d.text}`}>×</button>}
               </li>
@@ -91,15 +115,16 @@ export default function Wird() {
       </div>
 
       <button onClick={tap} aria-label={`${cur.text}: ${n}`}
-        className="relative mx-auto grid aspect-square w-[min(320px,80vw)] touch-manipulation select-none place-items-center rounded-full bg-band px-8 text-band-ink shadow-[inset_0_-12px_0_rgba(0,0,0,.25),0_12px_32px_rgba(0,0,0,.25)] transition active:scale-[.97] md:sticky md:top-6">
+        className="relative mx-auto grid aspect-square w-[min(320px,80vw)] touch-manipulation select-none place-items-center rounded-full px-8 text-white shadow-[inset_0_-12px_0_rgba(0,0,0,.25),0_12px_32px_rgba(0,0,0,.25)] transition active:scale-[.97] md:sticky md:top-6"
+        style={{ background: `radial-gradient(circle at 50% 35%,${tone.b},${tone.a} 75%)` }}>
         <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full -rotate-90" aria-hidden>
-          <circle cx="50" cy="50" r={R} fill="none" stroke="rgba(255,255,255,.12)" strokeWidth="3" />
-          {cur.target > 0 && <circle cx="50" cy="50" r={R} fill="none" stroke="var(--zahra)" strokeWidth="3" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - pct)} className="transition-[stroke-dashoffset]" />}
+          <circle cx="50" cy="50" r={R} fill="none" stroke="rgba(255,255,255,.18)" strokeWidth="3" />
+          {cur.target > 0 && <circle cx="50" cy="50" r={R} fill="none" stroke={tone.ring} strokeWidth="3" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - pct)} className="transition-[stroke-dashoffset]" />}
         </svg>
         <span className="relative">
           <span className="block font-serif text-2xl leading-snug">{cur.text}</span>
           <span className="mt-2 block text-7xl font-semibold tabular-nums">{fmtNum(n)}</span>
-          <span className="text-band-mute">{done ? "اكتمل الهدف، تقبّل الله 🤍" : cur.target ? `من ${fmtNum(cur.target)}` : "بدون هدف"}</span>
+          <span style={{ color: tone.ring }}>{done ? "اكتمل الهدف، تقبّل الله 🤍" : cur.target ? `من ${fmtNum(cur.target)}` : "بدون هدف"}</span>
         </span>
       </button>
     </div>
