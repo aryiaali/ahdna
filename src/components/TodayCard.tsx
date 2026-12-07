@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useApp } from "./AppData";
 import { countOn } from "@/lib/stats";
 import { fmtNum } from "@/lib/dates";
-import type { Kind } from "@/lib/types";
+import { MAX_COUNT, type Kind } from "@/lib/types";
 
 export default function TodayCard({ kind, title, hint, color }: { kind: Kind; title: string; hint: string; color: string }) {
   const { me, index, today, setCount } = useApp();
@@ -36,7 +36,7 @@ export default function TodayCard({ kind, title, hint, color }: { kind: Kind; ti
         <div className="flex items-center gap-1" aria-label="عدد المرات اليوم">
           <button className="btn h-9 min-h-9 w-9 px-0" onClick={() => set(n - 1)} disabled={busy} aria-label="إنقاص">−</button>
           <span className="w-7 text-center font-semibold tabular-nums">{fmtNum(n)}</span>
-          <button className="btn h-9 min-h-9 w-9 px-0" onClick={() => set(n + 1)} disabled={busy || n >= 100} aria-label="زيادة">+</button>
+          <button className="btn h-9 min-h-9 w-9 px-0" onClick={() => set(n + 1)} disabled={busy || n >= MAX_COUNT[kind]} aria-label="زيادة">+</button>
         </div>
       )}
     </div>

@@ -1,8 +1,9 @@
-export type Kind = "ashura" | "ahd";
+export type Kind = "ashura" | "ahd" | "zahra";
 
 export const KINDS: { kind: Kind; title: string; hint: string }[] = [
   { kind: "ashura", title: "زيارة عاشوراء", hint: "مع اللعن والسلام مئة مرة" },
   { kind: "ahd", title: "دعاء العهد", hint: "يُستحب بعد صلاة الصبح" },
+  { kind: "zahra", title: "تسبيحة الزهراء ع", hint: "عدد مفتوح، كل تسبيحة تنحسب" },
 ];
 
 /** users/{uid} */
@@ -28,5 +29,8 @@ export type Reading = {
   /** وقت أول قراءة باليوم (ms)، من ساعة السيرفر. null للقراءات القديمة أو لحظة الحفظ */
   firstAt: number | null;
 };
+
+/** الحد الأعلى لعدد المرات باليوم */
+export const MAX_COUNT: Record<Kind, number> = { ashura: 100, ahd: 100, zahra: 1000 };
 
 export const readingId = (uid: string, kind: Kind, day: string) => `${uid}_${kind}_${day}`;

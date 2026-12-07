@@ -7,7 +7,7 @@ import { db } from "@/lib/firebase";
 import { addDays, todayKey } from "@/lib/dates";
 import { indexReadings, type ReadingIndex } from "@/lib/stats";
 import WhoAmI from "./WhoAmI";
-import { readingId, type Kind, type Profile, type Reading, type Settings } from "@/lib/types";
+import { MAX_COUNT, readingId, type Kind, type Profile, type Reading, type Settings } from "@/lib/types";
 
 type Ctx = {
   me: Profile;
@@ -101,7 +101,7 @@ export default function AppData({ user, children }: { user: User; children: Reac
   const setCount = useCallback(async (kind: Kind, day: string, count: number) => {
     const ref = doc(db, "readings", readingId(user.uid, kind, day));
     const exists = readings.some((r) => r.uid === user.uid && r.kind === kind && r.day === day);
-    const n = Math.min(100, Math.round(count));
+    const n = Math.min(MAX_COUNT[kind], Math.round(count));
     try {
       if (n <= 0) await deleteDoc(ref);
       // أول قراءة باليوم: نحفظ وقتها (firstAt). بعدها نغيّر العدد بس ويبقى الوقت الأول

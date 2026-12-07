@@ -1,3 +1,3 @@
-import Counter from "@/components/Counter";
+import CounterTabs from "@/components/CounterTabs";
 export const metadata = { title: "العدّاد · عهدنا" };
-export default function Page() { return <Counter />; }
+export default function Page() { return <CounterTabs />; }

@@ -12,6 +12,7 @@
   --band-ink: #efe9dc;
   --ashura: #a61e34;
   --ahd: #9a7420;
+  --zahra: #2f6d86;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -24,6 +25,7 @@
     --band: #081610;
     --ashura: #e0566a;
     --ahd: #d9b45a;
+    --zahra: #7cc0dc;
   }
 }
 
@@ -38,6 +40,7 @@
   --color-band-ink: var(--band-ink);
   --color-ashura: var(--ashura);
   --color-ahd: var(--ahd);
+  --color-zahra: var(--zahra);
   --font-sans: var(--font-plex), system-ui, sans-serif;
   --font-serif: var(--font-amiri), serif;
 }
