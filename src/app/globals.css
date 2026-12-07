@@ -1,7 +1,22 @@
 @import "tailwindcss";
 
-/* عهدنا — ألوان ناعمة من تصميم تسبيحة الزهراء: وردي، خوخي، فيروزي */
+/* عهدنا — الأساس: أخضر كربلائي عميق وعاجي.
+   بالمواليد والأفراح: وردي ناعم (data-mood="joy"). بأيام الوفاة والاستشهاد: أسود حزين (data-mood="grief"). */
 :root {
+  --bg: #f5f1e8;
+  --card: #fffdf8;
+  --ink: #11261e;
+  --mute: #5d6b64;
+  --line: #ddd5c4;
+  --empty: #e8e1d2;
+  --band: #0f3a2c;
+  --band-ink: #efe9dc;
+  --band-mute: #b9c9bf;
+  --ashura: #a61e34;
+  --ahd: #9a7420;
+  --zahra: #2f6d86;
+}
+:root[data-mood="joy"] {
   --bg: #fbf4f3;
   --card: #fffbfa;
   --ink: #3a2129;
@@ -10,12 +25,39 @@
   --empty: #f3e4e6;
   --band: #5b3442;
   --band-ink: #fbeef0;
+  --band-mute: #e3c3cc;
   --ashura: #b04a66;
   --ahd: #c98b6b;
   --zahra: #3a958d;
 }
+:root[data-mood="grief"] {
+  --bg: #f1efee;
+  --card: #fbfafa;
+  --ink: #1a1517;
+  --mute: #5f5658;
+  --line: #d9d3d3;
+  --empty: #e6e1e1;
+  --band: #121012;
+  --band-ink: #efe9e9;
+  --band-mute: #a89ea0;
+  --ashura: #8e1b2e;
+  --ahd: #6f6a66;
+  --zahra: #4a6670;
+}
 @media (prefers-color-scheme: dark) {
   :root {
+    --bg: #0c1f19;
+    --card: #12291f;
+    --ink: #efe9dc;
+    --mute: #9fb0a7;
+    --line: #24402f;
+    --empty: #1d3a2d;
+    --band: #081610;
+    --ashura: #e0566a;
+    --ahd: #d9b45a;
+    --zahra: #7cc0dc;
+  }
+  :root[data-mood="joy"] {
     --bg: #1d1216;
     --card: #2a1a20;
     --ink: #f6e8eb;
@@ -26,6 +68,18 @@
     --ashura: #e07c95;
     --ahd: #e3ad8f;
     --zahra: #6cc7bf;
+  }
+  :root[data-mood="grief"] {
+    --bg: #0d0b0c;
+    --card: #171415;
+    --ink: #ece6e7;
+    --mute: #a39a9c;
+    --line: #2a2426;
+    --empty: #221d1f;
+    --band: #050405;
+    --ashura: #c4485c;
+    --ahd: #a39d98;
+    --zahra: #7c98a2;
   }
 }
 
@@ -38,6 +92,7 @@
   --color-empty: var(--empty);
   --color-band: var(--band);
   --color-band-ink: var(--band-ink);
+  --color-band-mute: var(--band-mute);
   --color-ashura: var(--ashura);
   --color-ahd: var(--ahd);
   --color-zahra: var(--zahra);

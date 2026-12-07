@@ -150,7 +150,7 @@ function NotAllowed({ email }: { email: string | null }) {
     <main className="grid min-h-dvh place-items-center bg-band px-6 text-center text-band-ink">
       <div className="max-w-sm">
         <h1 className="font-serif text-4xl font-bold">هذا التطبيق خاص</h1>
-        <p className="mt-3 text-[#e3c3cc]">
+        <p className="mt-3 text-band-mute">
           الحساب <span dir="ltr" className="font-mono">{email}</span> مو من الحسابين المسموح لهم.
         </p>
         <SignOutButton />

@@ -99,7 +99,7 @@ export default function Wird() {
         <span className="relative">
           <span className="block font-serif text-2xl leading-snug">{cur.text}</span>
           <span className="mt-2 block text-7xl font-semibold tabular-nums">{fmtNum(n)}</span>
-          <span className="text-[#e3c3cc]">{done ? "اكتمل الهدف، تقبّل الله 🤍" : cur.target ? `من ${fmtNum(cur.target)}` : "بدون هدف"}</span>
+          <span className="text-band-mute">{done ? "اكتمل الهدف، تقبّل الله 🤍" : cur.target ? `من ${fmtNum(cur.target)}` : "بدون هدف"}</span>
         </span>
       </button>
     </div>

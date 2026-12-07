@@ -55,7 +55,7 @@ export default function Occasions() {
       <header className="bg-band px-4 pb-8 pt-[calc(24px+env(safe-area-inset-top))] text-band-ink">
         <div className="mx-auto max-w-3xl">
           <h1 className="font-serif text-4xl font-bold sm:text-5xl">المناسبات</h1>
-          <p className="mt-2 text-sm text-[#e3c3cc]">اليوم {hijriLabel(hijriOf(today, offset))}</p>
+          <p className="mt-2 text-sm text-band-mute">اليوم {hijriLabel(hijriOf(today, offset))}</p>
 
           {todays.length > 0 && (
             <div className="mt-5 grid gap-2">
@@ -72,13 +72,13 @@ export default function Occasions() {
               <div className="grid h-24 w-24 shrink-0 place-items-center rounded-full border-2 text-center leading-none" style={{ borderColor: TYPE_COLOR[next.type] }}>
                 <span>
                   <b className="block text-4xl font-semibold">{fmtNum(next.inDays)}</b>
-                  <small className="text-xs text-[#e3c3cc]">يوم</small>
+                  <small className="text-xs text-band-mute">يوم</small>
                 </span>
               </div>
               <div>
-                <small className="text-[#e3c3cc]">المناسبة الجاية</small>
+                <small className="text-band-mute">المناسبة الجاية</small>
                 <p className="font-serif text-2xl leading-snug">{next.title}</p>
-                <small className="text-[#e3c3cc]">{hijriLabel(next.hijri)} · {fmtDay(next.day, { weekday: "long", day: "numeric", month: "long" })}</small>
+                <small className="text-band-mute">{hijriLabel(next.hijri)} · {fmtDay(next.day, { weekday: "long", day: "numeric", month: "long" })}</small>
               </div>
             </div>
           )}
