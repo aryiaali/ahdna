@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { useCircle } from "./CircleProvider";
+import { useApp } from "./AppData";
 import { countOn } from "@/lib/stats";
 import { fmtNum } from "@/lib/dates";
 import type { Kind } from "@/lib/types";
 
 export default function TodayCard({ kind, title, hint, color }: { kind: Kind; title: string; hint: string; color: string }) {
-  const { me, index, today, setCount } = useCircle();
+  const { me, index, today, setCount } = useApp();
   const n = countOn(index, me.id, kind, today);
   const [busy, setBusy] = useState(false);
   const set = async (v: number) => { setBusy(true); await setCount(kind, today, v); setBusy(false); };

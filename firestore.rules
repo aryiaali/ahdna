@@ -1,0 +1,74 @@
+rules_version = '2';
+
+// =====================================================================
+// عهدنا: قواعد الحماية
+// التطبيق لشخصين بس. اكتب إيميلات حسابات Google لكم انتم الاثنين هنا (بحروف صغيرة).
+// أي حساب ثاني ما يقدر يقرأ ولا يكتب أي شي.
+// =====================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isUs() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in [
+          'first.person@gmail.com',
+          'second.person@gmail.com'
+        ];
+    }
+
+    function isDay(v) {
+      return v is string && v.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    // الملف الشخصي: كل واحد يعدّل ملفه بس
+    match /users/{uid} {
+      allow read: if isUs();
+      allow create, update: if isUs()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'photo', 'updatedAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 30
+        && (!('photo' in request.resource.data)
+            || request.resource.data.photo == null
+            || (request.resource.data.photo is string
+                && request.resource.data.photo.size() < 200000
+                && request.resource.data.photo.matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+$')))
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // القراءات: معرّف المستند = uid_kind_day، وكل واحد يكتب قراءاته هو بس
+    match /readings/{id} {
+      allow read: if isUs();
+      allow create, update: if isUs()
+        && request.resource.data.keys().hasOnly(['uid', 'kind', 'day', 'count'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.kind in ['ashura', 'ahd']
+        && isDay(request.resource.data.day)
+        && request.resource.data.count is int
+        && request.resource.data.count >= 1
+        && request.resource.data.count <= 100
+        && id == request.auth.uid + '_' + request.resource.data.kind + '_' + request.resource.data.day;
+      allow delete: if isUs() && resource.data.uid == request.auth.uid;
+    }
+
+    // إعدادات مشتركة: بداية الأربعين وضبط التاريخ الهجري
+    match /settings/shared {
+      allow read: if isUs();
+      allow create, update: if isUs()
+        && request.resource.data.keys().hasOnly(['cycleStart', 'hijriOffset'])
+        && isDay(request.resource.data.cycleStart)
+        && request.resource.data.hijriOffset is int
+        && request.resource.data.hijriOffset >= -2
+        && request.resource.data.hijriOffset <= 2;
+      allow delete: if false;
+    }
+
+    // أي شي ثاني ممنوع
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

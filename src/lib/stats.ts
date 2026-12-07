@@ -7,8 +7,8 @@ export type ReadingIndex = Map<string, Map<Kind, Map<string, number>>>;
 export function indexReadings(rows: Reading[]): ReadingIndex {
   const idx: ReadingIndex = new Map();
   for (const r of rows) {
-    if (!idx.has(r.user_id)) idx.set(r.user_id, new Map());
-    const byKind = idx.get(r.user_id)!;
+    if (!idx.has(r.uid)) idx.set(r.uid, new Map());
+    const byKind = idx.get(r.uid)!;
     if (!byKind.has(r.kind)) byKind.set(r.kind, new Map());
     byKind.get(r.kind)!.set(r.day, r.count);
   }

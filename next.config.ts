@@ -1,13 +1,10 @@
 import type { NextConfig } from "next";
 
-const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL
-  ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname
-  : undefined;
-
+// التطبيق كله يشتغل في المتصفح، فنبنيه ملفات ثابتة (out/) تنرفع على Firebase Hosting أو أي استضافة
 const nextConfig: NextConfig = {
-  images: supabaseHost
-    ? { remotePatterns: [{ protocol: "https", hostname: supabaseHost, pathname: "/storage/v1/object/public/**" }] }
-    : undefined,
+  output: "export",
+  images: { unoptimized: true },
+  trailingSlash: true,
 };
 
 export default nextConfig;

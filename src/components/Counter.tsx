@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useCircle } from "./CircleProvider";
+import { useApp } from "./AppData";
 import { countOn } from "@/lib/stats";
 import { fmtNum } from "@/lib/dates";
 
@@ -11,7 +11,7 @@ const KEY = "ahdna:tasbih";
 const LABEL: Record<Phase, string> = { lan: "اللعن", salam: "السلام" };
 
 export default function Counter() {
-  const { me, index, today, setCount } = useCircle();
+  const { me, index, today, setCount } = useApp();
   const fresh = (): State => ({ lan: 0, salam: 0, phase: "lan", hist: [], day: today });
   const [s, setS] = useState<State>(fresh);
   const [saved, setSaved] = useState(false);

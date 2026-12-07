@@ -1,8 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
-import { useCircle } from "./CircleProvider";
+import { useApp } from "./AppData";
 import { fmtDay, fmtNum } from "@/lib/dates";
 import { HIJRI_MONTHS, TYPE_LABEL, hijriLabel, hijriOf, upcoming, type DatedOccasion, type OccasionType } from "@/lib/occasions";
 
@@ -25,9 +24,8 @@ export const inDaysLabel = (n: number) =>
   n === 0 ? "اليوم" : n === 1 ? "بكرة" : n === 2 ? "بعد يومين" : n <= 10 ? `بعد ${fmtNum(n)} أيام` : `بعد ${fmtNum(n)} يوم`;
 
 export default function Occasions() {
-  const supabase = createClient();
-  const { circle, setCircle, today } = useCircle();
-  const offset = circle.hijri_offset ?? 0;
+  const { settings, updateSettings, today } = useApp();
+  const offset = settings.hijriOffset;
   const [filter, setFilter] = useState<(typeof FILTERS)[number]["key"]>("all");
   const [saving, setSaving] = useState(false);
 
@@ -48,10 +46,7 @@ export default function Occasions() {
   async function setOffset(v: number) {
     if (v < -2 || v > 2) return;
     setSaving(true);
-    const prev = circle;
-    setCircle({ ...circle, hijri_offset: v });
-    const { error } = await supabase.from("circles").update({ hijri_offset: v }).eq("id", circle.id);
-    if (error) setCircle(prev);
+    try { await updateSettings({ hijriOffset: v }); } catch {}
     setSaving(false);
   }
 

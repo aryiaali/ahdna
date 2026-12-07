@@ -1,6 +1,6 @@
 "use client";
 
-import { useCircle } from "./CircleProvider";
+import { useApp } from "./AppData";
 import Avatar, { displayName } from "./Avatar";
 import BeadRing from "./BeadRing";
 import TodayCard from "./TodayCard";
@@ -15,12 +15,12 @@ import { useMemo } from "react";
 const COLOR = { ashura: "var(--ashura)", ahd: "var(--ahd)" } as const;
 
 export default function Dashboard() {
-  const { me, circle, members, index, today, live, error } = useCircle();
+  const { me, settings, members, index, today, synced, error } = useApp();
   const ids = members.map((m) => m.id);
   const pair = members.slice(0, 2);
-  const dayN = Math.min(40, Math.max(1, diffDays(today, circle.cycle_start) + 1));
-  const cycleOver = diffDays(today, circle.cycle_start) >= 40;
-  const soon = useMemo(() => upcoming(today, circle.hijri_offset ?? 0, 60), [today, circle.hijri_offset]);
+  const dayN = Math.min(40, Math.max(1, diffDays(today, settings.cycleStart) + 1));
+  const cycleOver = diffDays(today, settings.cycleStart) >= 40;
+  const soon = useMemo(() => upcoming(today, settings.hijriOffset, 60), [today, settings.hijriOffset]);
   const todays = soon.filter((o) => o.inDays === 0);
   const next = soon.find((o) => o.inDays > 0);
   const sum = (k: "ashura" | "ahd") => ids.reduce((s, id) => s + totals(index, id, k).times, 0);
@@ -31,14 +31,14 @@ export default function Dashboard() {
         <div className="mx-auto max-w-5xl">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <h1 className="font-serif text-4xl font-bold leading-none sm:text-5xl">{circle.name}</h1>
+              <h1 className="font-serif text-4xl font-bold leading-none sm:text-5xl">عهدنا</h1>
               <p className="mt-2 text-sm text-[#b9c9bf]">
-                {fmtHijri(today, circle.hijri_offset ?? 0)} · {fmtDay(today, { day: "numeric", month: "long" })}
+                {fmtHijri(today, settings.hijriOffset)} · {fmtDay(today, { day: "numeric", month: "long" })}
               </p>
             </div>
-            <span className="flex items-center gap-2 text-xs text-[#b9c9bf]" title={live ? "متصل مباشرة" : "غير متصل"}>
-              <span className={`h-2 w-2 rounded-full ${live ? "bg-emerald-400" : "bg-[#b9c9bf]/50"}`} />
-              {live ? "مباشر" : "…"}
+            <span className="flex items-center gap-2 text-xs text-[#b9c9bf]" title={synced ? "متزامن" : "يعرض آخر نسخة محفوظة"}>
+              <span className={`h-2 w-2 rounded-full ${synced ? "bg-emerald-400" : "bg-[#b9c9bf]/50"}`} />
+              {synced ? "مباشر" : "بدون اتصال"}
             </span>
           </div>
 
@@ -73,11 +73,9 @@ export default function Dashboard() {
                 </li>
               );
             })}
-            {members.length < circle.max_members && (
-              <li>
-                <a href="/profile?invite=1" className="flex min-h-[60px] items-center rounded-full border border-dashed border-white/30 px-5 text-sm text-[#b9c9bf]">
-                  + دعوة الشريك
-                </a>
+            {members.length < 2 && (
+              <li className="flex min-h-[60px] items-center rounded-full border border-dashed border-white/30 px-5 text-sm text-[#b9c9bf]">
+                شريكك يطلع هنا أول ما يسجّل دخول
               </li>
             )}
           </ul>
@@ -97,7 +95,7 @@ export default function Dashboard() {
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="h2">أربعينُنا</h2>
           <p className="text-sm text-mute">
-            {cycleOver ? "اكتملت الأربعين، ابدأوا وحدة جديدة من صفحة الحساب" : `اليوم ${fmtNum(dayN)} من ٤٠ · بدأت ${fmtDay(circle.cycle_start, { day: "numeric", month: "long" })}`}
+            {cycleOver ? "اكتملت الأربعين، ابدأوا وحدة جديدة من صفحة الحساب" : `اليوم ${fmtNum(dayN)} من ٤٠ · بدأت ${fmtDay(settings.cycleStart, { day: "numeric", month: "long" })}`}
           </p>
         </div>
         <p className="mt-2 font-serif text-2xl">
@@ -108,7 +106,7 @@ export default function Dashboard() {
           {KINDS.map((k) => (
             <div key={k.kind} className="card p-5 text-center">
               <h3 className="font-serif text-2xl font-bold">{k.title}</h3>
-              <BeadRing kind={k.kind} color={COLOR[k.kind]} start={circle.cycle_start} today={today} index={index} memberIds={pair.map((m) => m.id)} label={k.title} />
+              <BeadRing kind={k.kind} color={COLOR[k.kind]} start={settings.cycleStart} today={today} index={index} memberIds={pair.map((m) => m.id)} label={k.title} />
             </div>
           ))}
         </div>

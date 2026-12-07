@@ -5,27 +5,26 @@ export const KINDS: { kind: Kind; title: string; hint: string }[] = [
   { kind: "ahd", title: "دعاء العهد", hint: "يُستحب بعد صلاة الصبح" },
 ];
 
-export type Circle = {
-  id: string;
-  name: string;
-  invite_code: string;
-  cycle_start: string;
-  max_members: number;
-  hijri_offset: number;
-};
-
+/** users/{uid} */
 export type Profile = {
   id: string;
-  display_name: string;
-  avatar_path: string | null;
-  circle_id: string | null;
-  updated_at?: string;
+  name: string;
+  /** صورة JPEG صغيرة بصيغة data URL، مخزّنة داخل المستند */
+  photo: string | null;
 };
 
+/** settings/shared */
+export type Settings = {
+  cycleStart: string;
+  hijriOffset: number;
+};
+
+/** readings/{uid}_{kind}_{day} */
 export type Reading = {
-  user_id: string;
-  circle_id: string;
+  uid: string;
   kind: Kind;
   day: string;
   count: number;
 };
+
+export const readingId = (uid: string, kind: Kind, day: string) => `${uid}_${kind}_${day}`;
