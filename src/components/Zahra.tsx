@@ -107,17 +107,6 @@ export default function Zahra() {
                 </span>}
           </span>
         </button>
-        <div className="mt-3 grid grid-cols-3 gap-2" role="group" aria-label="التصميم">
-          {THEMES.map((t) => (
-            <button key={t.id} onClick={() => pickTheme(t.id)} aria-pressed={theme === t.id}
-              className={`flex flex-col items-center gap-1 rounded-xl p-1.5 text-xs ${theme === t.id ? "bg-card ring-2 ring-zahra" : "text-mute"}`}>
-              <span className="h-11 w-11 rounded-lg bg-cover bg-center" style={{ ...THEME_STYLE[t.id].bg, ...(t.thumb ? { backgroundImage: `url(${t.thumb})`, backgroundSize: "cover" } : {}) }}>
-                {!t.thumb && <span className="grid h-full place-items-center text-lg">🌹</span>}
-              </span>
-              {t.label}
-            </button>
-          ))}
-        </div>
       </div>
     </div>
   );
