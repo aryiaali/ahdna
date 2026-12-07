@@ -506,6 +506,11 @@ $('phL').onclick=()=>{tas.ph='l';rTas()};$('phS').onclick=()=>{tas.ph='s';rTas()
 rTas();
 
 
+/* ---------- auto-assign: whoever is not آريا gets سيد محمد, fixed ---------- */
+let autoDone=false;
+function autoName(){if(autoDone||!me||me==='local'||(profiles[me]&&profiles[me].name))return;
+  const others=Object.keys(profiles).filter(id=>id!==me).map(id=>profiles[id]&&profiles[id].name);
+  if(others.includes('آريا')&&!others.includes('سيد محمد')){autoDone=true;profiles[me]={...(profiles[me]||{}),name:'سيد محمد'};render();save('profiles/'+me,profiles[me])}}
 /* ---------- surprise for سيد محمد: shows each time he opens the app ---------- */
 let spShown=false;
 function showSp(){$('sp').classList.add('show');$('spX').focus()}
@@ -558,7 +563,7 @@ function startLocal(msg){me='local';notes.local=local('l:notes/local')||{msgs:[]
   $('status').textContent='';
   const ok=()=>{clearTimeout(timer);if($('status').textContent.startsWith('ما قدرنا'))$('status').textContent=''};
   const fail=()=>{clearTimeout(timer);$('status').textContent='انقطع الاتصال بالبيانات المشتركة. حدّثي الصفحة.'};
-  db.collection('profiles').onSnapshot(s=>{const o={};s.docs.forEach(d=>{if(d.exists)o[d.id]=d.data()});profiles=o;if(!s.metadata.fromCache)ok();render()},fail);
+  db.collection('profiles').onSnapshot(s=>{const o={};s.docs.forEach(d=>{if(d.exists)o[d.id]=d.data()});profiles=o;if(!s.metadata.fromCache){ok();autoName()}render()},fail);
   db.collection('counts').onSnapshot(s=>{const o={};s.docs.forEach(d=>{if(d.exists)o[d.id]=d.data()});counts=o;if(!s.metadata.fromCache)ok();render()},fail);
   db.collection('notes').onSnapshot(s=>{const o={};s.docs.forEach(d=>{if(d.exists)o[d.id]=d.data()});notes=o;render()},fail);
   db.doc('shared/cycle').onSnapshot(s=>{shared=s.exists?(s.data()||{}):{};occCache={};render()},fail);
