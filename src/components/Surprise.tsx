@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { useApp } from "./AppData";
 
+let shown = false;
+
 /** مفاجأة لسيد محمد: تطلع مرة كل ما يفتح التطبيق */
 export default function Surprise() {
   const { me } = useApp();
@@ -10,7 +12,8 @@ export default function Surprise() {
   useEffect(() => {
     if (new URLSearchParams(location.search).has("surprise")) { setOpen(true); return; }
     if (me.name !== "سيد محمد") return;
-    try { if (sessionStorage.getItem("ahdna:sp")) return; sessionStorage.setItem("ahdna:sp", "1"); } catch {}
+    if (shown) return;
+    shown = true;
     setOpen(true);
   }, [me.name]);
   if (!open) return null;
