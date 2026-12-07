@@ -1,0 +1,7 @@
+{
+  "name": "ahdna-reminders",
+  "private": true,
+  "type": "module",
+  "scripts": { "send": "node send.mjs" },
+  "dependencies": { "firebase-admin": "^14.5.1" }
+}

@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { useApp, SignOutButton } from "./AppData";
 import Avatar, { displayName } from "./Avatar";
+import ReminderSettings from "./ReminderSettings";
 import { fmtDay, todayKey } from "@/lib/dates";
 
 /**
@@ -63,6 +64,8 @@ export default function ProfileSettings() {
         </form>
         {msg && <p role="status" className="text-sm text-mute">{msg}</p>}
       </section>
+
+      <ReminderSettings />
 
       <section className="card grid gap-3 p-5">
         <h2 className="font-serif text-2xl font-bold">احنا</h2>

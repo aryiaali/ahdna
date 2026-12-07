@@ -66,7 +66,23 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // أي شي ثاني ممنوع
+    // تذكير الصبح: كل واحد يشوف ويعدّل إعداداته بس
+    // tokens = أجهزة الإشعارات (حد أقصى ٥). حالة الإرسال يكتبها السكربت بصلاحيات الأدمن في reminderState
+    match /reminders/{uid} {
+      allow read, delete: if isUs() && request.auth.uid == uid;
+      allow create, update: if isUs()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['enabled', 'time', 'tz', 'tokens'])
+        && request.resource.data.enabled is bool
+        && request.resource.data.time is string
+        && request.resource.data.time.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$')
+        && request.resource.data.tz is string
+        && request.resource.data.tz.size() <= 64
+        && request.resource.data.tokens is list
+        && request.resource.data.tokens.size() <= 5;
+    }
+
+    // أي شي ثاني ممنوع (ومنها reminderState: السكربت بس يوصل لها)
     match /{document=**} {
       allow read, write: if false;
     }

@@ -1,4 +1,4 @@
-// اختبار قواعد الحماية على المحاكي (26 حالة).
+// اختبار قواعد الحماية على المحاكي (35 حالة).
 // يشتغل من مجلد منفصل، لأن مكتبة الاختبار تتعارض مع firebase 13 اللي يستخدمه التطبيق:
 //   mkdir /tmp/rt && cp tests/rules.test.mjs firestore.rules /tmp/rt/ && cd /tmp/rt
 //   npm i @firebase/rules-unit-testing firebase@12 firebase-tools
@@ -46,6 +46,16 @@ await no("stranger reads profile", getDoc(doc(X, "users/a")));
 await no("stranger writes own profile", setDoc(doc(X, "users/x"), { name: "x", updatedAt: serverTimestamp() }));
 await no("unverified email of partner", getDoc(doc(U, "settings/shared")));
 await no("signed out reads", getDoc(doc(anon, "settings/shared")));
+const rem = { enabled: true, time: "05:30", tz: "Asia/Riyadh", tokens: ["tok1"] };
+await ok("A saves own reminder", setDoc(doc(A, "reminders/a"), rem));
+await ok("A reads own reminder", getDoc(doc(A, "reminders/a")));
+await no("B reads A's reminder", getDoc(doc(B, "reminders/a")));
+await no("B writes A's reminder", setDoc(doc(B, "reminders/a"), rem));
+await no("A bad time 25:00", setDoc(doc(A, "reminders/a"), { ...rem, time: "25:00" }));
+await no("A too many tokens", setDoc(doc(A, "reminders/a"), { ...rem, tokens: ["1", "2", "3", "4", "5", "6"] }));
+await no("A sets lastSent", setDoc(doc(A, "reminders/a"), { ...rem, lastSent: "2026-12-07" }));
+await no("A reads reminderState", getDoc(doc(A, "reminderState/a")));
+await no("stranger saves reminder", setDoc(doc(X, "reminders/x"), rem));
 await no("A writes other collection", setDoc(doc(A, "other/x"), { a: 1 }));
 console.log(`\n${pass} passed, ${fail} failed`);
 await env.cleanup();

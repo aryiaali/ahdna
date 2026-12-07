@@ -17,6 +17,7 @@
 - ضبط التاريخ الهجري حسب رؤية الهلال (±٢ يوم)، ويتشارك بينكم.
 - صورة شخصية تتصغّر على الجهاز لـ 256px وتنحفظ داخل Firestore، فما يحتاج Firebase Storage (اللي يتطلب خطة مدفوعة).
 - تحديث مباشر، ويشتغل بدون نت ويتزامن لما يرجع الاتصال (كاش Firestore).
+- **تذكير دعاء العهد كل صبح:** إشعار على الجوال في الوقت اللي تختاره، وما يوصل إذا قد قرأته. وإذا شريكك قرأ قبلك، الرسالة تقول لك. وفيه بديل «إضافة للتقويم» لأي جوال.
 - يتنزّل على الجوال مثل التطبيق، ويدعم الوضع الليلي.
 
 ## الإعداد (مرة وحدة، حوالي ١٠ دقائق)
@@ -47,6 +48,23 @@ npm run deploy                  # يبني الموقع وينشره مع قوا
 
 > لو نشرتوه على استضافة ثانية (Vercel مثلاً)، أضيفوا الدومين في Authentication → Settings → **Authorized domains**، وإلا ما يشتغل تسجيل الدخول.
 
+## تذكير الصبح (اختياري، مجاني)
+
+الإشعارات ترسلها **GitHub Actions** كل ٣٠ دقيقة (`.github/workflows/reminders.yml`) عن طريق Firebase Cloud Messaging. اخترنا هالطريقة لأن الدوال المجدولة في Firebase تحتاج الخطة المدفوعة.
+
+1. **مفتاح الإشعارات:** Project settings → Cloud Messaging → Web Push certificates → **Generate key pair**. حط المفتاح في `NEXT_PUBLIC_FIREBASE_VAPID_KEY`، وحط `messagingSenderId` (من Project settings → General) في `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID`، وبعدها انشر من جديد.
+2. **حساب الخدمة:** Project settings → Service accounts → **Generate new private key**. ينزل ملف JSON، **لا ترفعه على GitHub**.
+3. **ارفع المشروع على GitHub،** ومن الريبو: Settings → Secrets and variables → Actions → New repository secret. الاسم `FIREBASE_SERVICE_ACCOUNT`، والقيمة محتوى ملف JSON كامل.
+4. **في التطبيق:** من «حسابي» ← تذكير الصبح، اختر الوقت واضغط «فعّل التذكير على هذا الجهاز». سوّها على جوالك وجوال شريكك.
+   - **في الآيفون:** لازم تضيف التطبيق للشاشة الرئيسية أول (iOS 16.4 أو أحدث)، وتفتحه من الأيقونة، وبعدها تفعّل التذكير.
+5. **للتجربة:** من الريبو: Actions → «تذكير دعاء العهد» → Run workflow.
+
+ملاحظات:
+- التذكير يوصل خلال نص ساعة من الوقت المختار، لأن GitHub يشغّل الجدولة كل ٣٠ دقيقة وأحياناً يتأخر شوي.
+- في الريبو الخاص، GitHub يعطي ٢٠٠٠ دقيقة مجانية بالشهر، والتذكير يستهلك تقريباً ١٥٠٠. لو الريبو عام فهو بدون حد. ولو تبي تقلل الاستهلاك، غيّر الـ cron لأوقات الصبح بس، مثلاً: `7,37 0-4 * * *` بتوقيت UTC.
+- السكربت بعد يحذف الأجهزة اللي ما عادت صالحة.
+- تجربة بدون إرسال حقيقي: `cd reminders && npm i && DRY_RUN=1 NOW=2026-12-07T02:40:00Z FIREBASE_SERVICE_ACCOUNT="$(cat key.json)" node send.mjs`
+
 ## شكل البيانات (Firestore)
 
 | المسار | المحتوى | مين يكتب |
@@ -54,6 +72,8 @@ npm run deploy                  # يبني الموقع وينشره مع قوا
 | `users/{uid}` | `name`، `photo` (JPEG data URL)، `updatedAt` | صاحب الحساب بس |
 | `readings/{uid}_{kind}_{day}` | `uid`، `kind` (`ashura`/`ahd`)، `day` (`YYYY-MM-DD`)، `count` (1-100) | صاحب القراءة بس |
 | `settings/shared` | `cycleStart`، `hijriOffset` (-2..2) | أنتم الاثنين |
+| `reminders/{uid}` | `enabled`، `time` (`HH:MM`)، `tz`، `tokens` (≤٥ أجهزة) | صاحبه بس (ومحد غيره يقرأه) |
+| `reminderState/{uid}` | `lastSent` | سكربت التذكير بس |
 
 القواعد تشيك على كل حقل: نوعه، حجمه، وإن معرّف المستند مطابق لمحتواه. أي حساب غير الإيميلين، أو إيميل غير مؤكّد، ما يقرأ ولا يكتب شي.
 
@@ -65,7 +85,7 @@ npm run deploy                  # يبني الموقع وينشره مع قوا
   NEXT_PUBLIC_USE_EMULATORS=1 npm run dev          # نافذة ثانية
   ```
   في وضع المحاكي، استخدموا الإيميلات المكتوبة في `firestore.rules`.
-- **اختبار قواعد الحماية:** `tests/rules.test.mjs` فيه 26 حالة، وطريقة تشغيله مكتوبة أول الملف.
+- **اختبار قواعد الحماية:** `tests/rules.test.mjs` فيه 35 حالة، وطريقة تشغيله مكتوبة أول الملف.
 
 ## بنية المشروع
 
@@ -82,6 +102,9 @@ src/components/AuthGate.tsx         صفحة الدخول بحساب Google
 src/components/AppData.tsx          الاشتراك المباشر في Firestore + الكتابة
 src/components/BeadRing.tsx         مسبحة الأربعين (SVG)
 src/app/(app)/                      الرئيسية، المناسبات، العدّاد، حسابي
+src/lib/reminders.ts                تفعيل الإشعارات + ملف التقويم
+public/sw.js                        Service worker يعرض الإشعار
+reminders/send.mjs                  سكربت الإرسال (GitHub Actions)
 tests/rules.test.mjs                اختبار قواعد الحماية
 ```
 

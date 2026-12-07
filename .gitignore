@@ -11,3 +11,6 @@ out
 .firebase
 firebase-debug.log
 firestore-debug.log
+reminders/node_modules
+*-firebase-adminsdk-*.json
+service-account*.json
