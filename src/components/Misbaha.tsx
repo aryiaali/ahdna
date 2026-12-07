@@ -4,7 +4,7 @@
 export type Theme = "nour" | "wreath" | "turquoise";
 export const THEMES: { id: Theme; label: string; thumb: string }[] = [
   { id: "nour", label: "نور ولؤلؤ", thumb: "/zahra-1.jpg" },
-  { id: "wreath", label: "ورد", thumb: "/zahra-1.jpg" },
+  { id: "wreath", label: "ورد", thumb: "/zahra-mix.jpg" },
   { id: "turquoise", label: "فيروز", thumb: "/zahra-2.jpg" },
 ];
 
@@ -70,13 +70,13 @@ function Svg({ theme, progress }: { theme: Theme; progress: number }) {
 
 export const THEME_STYLE: Record<Theme, { bg: React.CSSProperties; overlay?: React.CSSProperties; text: string; sub: string; pill: boolean }> = {
   nour: {
-    bg: { backgroundImage: "url(/zahra-1.jpg)", backgroundSize: "cover", backgroundPosition: "center" },
+    bg: { backgroundImage: "url(/zahra-1.jpg)", backgroundSize: "cover", backgroundPosition: "center top" },
     overlay: { background: "linear-gradient(rgba(255,245,245,.15),rgba(255,235,238,.55))" },
     text: "#5a2f3a", sub: "#7a4a58", pill: true,
   },
   wreath: {
-    bg: { background: "#fdf3f2" },
-    overlay: { backgroundImage: "url(/zahra-1.jpg)", backgroundSize: "cover", backgroundPosition: "center 25%", WebkitMaskImage: "linear-gradient(#000 0,#000 35%,transparent 80%)", maskImage: "linear-gradient(#000 0,#000 35%,transparent 80%)", opacity: 0.9 },
+    bg: { backgroundColor: "#fbeef0", backgroundImage: "url(/zahra-mix.jpg)", backgroundSize: "cover", backgroundPosition: "center top" },
+    overlay: { background: "linear-gradient(rgba(255,248,248,0) 55%,rgba(253,238,241,.75))" },
     text: "#6a2c3c", sub: "#8e5566", pill: true,
   },
   turquoise: {
