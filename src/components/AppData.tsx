@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { collection, deleteDoc, doc, getDoc, onSnapshot, query, serverTimestamp, setDoc, where, type FirestoreError } from "firebase/firestore";
+import { collection, deleteDoc, doc, getDoc, onSnapshot, query, serverTimestamp, setDoc, updateDoc, where, type FirestoreError, type Timestamp } from "firebase/firestore";
 import type { User } from "firebase/auth";
 import { db } from "@/lib/firebase";
 import { addDays, todayKey } from "@/lib/dates";
@@ -14,6 +14,7 @@ type Ctx = {
   members: Profile[];
   settings: Settings;
   index: ReadingIndex;
+  readings: Reading[];
   today: string;
   /** false لما الجهاز يعرض بيانات محفوظة ولسه ما وصل للسيرفر */
   synced: boolean;
@@ -80,7 +81,11 @@ export default function AppData({ user, children }: { user: User; children: Reac
         setProfiles(s.docs.map((d) => ({ id: d.id, name: String(d.get("name") ?? ""), photo: (d.get("photo") as string) ?? null })));
       }, onErr),
       onSnapshot(query(collection(db, "readings"), where("day", ">=", since)), { includeMetadataChanges: true }, (s) => {
-        setReadings(s.docs.map((d) => d.data() as Reading));
+        setReadings(s.docs.map((d) => {
+          // "estimate": وقت تقريبي من الجهاز لين يأكده السيرفر، عشان يطلع في الجدول على طول
+          const x = d.data({ serverTimestamps: "estimate" });
+          return { uid: x.uid, kind: x.kind, day: x.day, count: x.count, firstAt: (x.firstAt as Timestamp | undefined)?.toMillis?.() ?? null };
+        }));
         setSynced(!s.metadata.fromCache);
         if (!s.metadata.fromCache) setError("");
       }, onErr),
@@ -94,13 +99,17 @@ export default function AppData({ user, children }: { user: User; children: Reac
   // Firestore يحدّث الشاشة فوراً (latency compensation)، فما نحتاج تحديث متفائل يدوي
   const setCount = useCallback(async (kind: Kind, day: string, count: number) => {
     const ref = doc(db, "readings", readingId(user.uid, kind, day));
+    const exists = readings.some((r) => r.uid === user.uid && r.kind === kind && r.day === day);
+    const n = Math.min(100, Math.round(count));
     try {
-      if (count > 0) await setDoc(ref, { uid: user.uid, kind, day, count: Math.min(100, Math.round(count)) });
-      else await deleteDoc(ref);
+      if (n <= 0) await deleteDoc(ref);
+      // أول قراءة باليوم: نحفظ وقتها (firstAt). بعدها نغيّر العدد بس ويبقى الوقت الأول
+      else if (exists) await updateDoc(ref, { count: n, lastAt: serverTimestamp() });
+      else await setDoc(ref, { uid: user.uid, kind, day, count: n, firstAt: serverTimestamp(), lastAt: serverTimestamp() });
     } catch {
       setError("ما انحفظت القراءة، حاول مرة ثانية");
     }
-  }, [user.uid]);
+  }, [user.uid, readings]);
 
   const updateProfile = useCallback(async (patch: Partial<Pick<Profile, "name" | "photo">>) => {
     const cur = profiles?.find((p) => p.id === user.uid);
@@ -126,7 +135,7 @@ export default function AppData({ user, children }: { user: User; children: Reac
   const members = [me, ...profiles.filter((p) => p.id !== me.id).sort((a, b) => (a.id < b.id ? -1 : 1))];
 
   return (
-    <AppContext.Provider value={{ me, members, settings, index, today, synced, error, setCount, updateProfile, updateSettings }}>
+    <AppContext.Provider value={{ me, members, settings, index, readings, today, synced, error, setCount, updateProfile, updateSettings }}>
       {children}
     </AppContext.Provider>
   );

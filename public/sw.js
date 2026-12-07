@@ -1,5 +1,9 @@
-// Service worker: يعرض إشعار تذكير الصبح لما يوصل من Firebase Cloud Messaging.
+// Service worker: يعرض إشعارات «عهدنا» لما توصل من Firebase Cloud Messaging.
 // نستقبل رسالة data فقط ونعرضها بأنفسنا، فما نحتاج نحمّل مكتبة Firebase هنا.
+//
+// data.type:
+//   "remind"  تذكير بدعاء العهد، وفيه زر «قرأته ✓» يسجّل القراءة مباشرة
+//   "partner" إشعار إن الشريك قرأ
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
@@ -8,24 +12,28 @@ self.addEventListener("push", (event) => {
   let payload = {};
   try { payload = event.data ? event.data.json() : {}; } catch { payload = {}; }
   const d = payload.data || payload.notification || {};
-  const title = d.title || "دعاء العهد";
+  const isRemind = (d.type || "remind") === "remind";
   event.waitUntil(
-    self.registration.showNotification(title, {
+    self.registration.showNotification(d.title || "دعاء العهد", {
       body: d.body || "صباح الخير، هذا تذكير بدعاء العهد",
       icon: "/icon-512.png",
       badge: "/icon-512.png",
       dir: "rtl",
       lang: "ar",
-      tag: "ahd-reminder",
+      // التذكير الجديد يستبدل القديم بدل ما تتكدّس
+      tag: isRemind ? "ahd-reminder" : `partner-${d.kind || "ahd"}`,
       renotify: true,
-      data: { url: d.url || "/" },
+      // الأزرار ما تطلع في الآيفون، هناك الضغط على الإشعار يفتح التطبيق مع زر التأكيد
+      actions: isRemind ? [{ action: "done", title: "قرأته ✓" }] : [],
+      data: { url: isRemind ? "/?remind=ahd" : "/log/" },
     }),
   );
 });
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const url = new URL(event.notification.data?.url || "/", self.location.origin).href;
+  const path = event.action === "done" ? "/?confirm=ahd" : event.notification.data?.url || "/";
+  const url = new URL(path, self.location.origin).href;
   event.waitUntil((async () => {
     const all = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
     for (const c of all) {

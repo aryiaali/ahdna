@@ -1,5 +1,6 @@
-// يرسل تذكير دعاء العهد لكل واحد في الوقت اللي اختاره، إذا ما قد قرأه اليوم.
-// يشتغل من GitHub Actions كل ٣٠ دقيقة (.github/workflows/reminders.yml).
+// تذكيرات «عهدنا». يشتغل من GitHub Actions كل ٣٠ دقيقة (.github/workflows/reminders.yml)، ويسوي شيئين:
+//   ١) تذكير بدعاء العهد كل ساعة من start إلى end (بتوقيت الشخص) لين يسجّل إنه قرأ
+//   ٢) لما واحد يسجّل قراءته، يوصل الثاني إشعار تأكيد (مرة وحدة لكل ورد باليوم)
 //
 // متغيرات البيئة:
 //   FIREBASE_SERVICE_ACCOUNT   JSON حساب الخدمة (سر في GitHub)
@@ -11,21 +12,38 @@ import { initializeApp, cert } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
 import { getMessaging } from "firebase-admin/messaging";
 
-// نافذة الإرسال بالدقائق بعد الوقت المختار. السكربت يشتغل كل ٣٠ دقيقة وأحياناً يتأخر GitHub، فنعطيه هامش.
-const WINDOW_MIN = 55;
+/** أقل فرق بين تذكيرين (دقائق). السكربت يشتغل كل ٣٠ دقيقة، فالتذكير يطلع تقريباً كل ساعة */
+const GAP_MIN = 50;
+/** سماحية بعد آخر ساعة، عشان تأخير GitHub ما يضيّع آخر تذكير */
+const GRACE_MIN = 15;
 const DRY = process.env.DRY_RUN === "1";
+const TITLES = { ahd: "دعاء العهد", ashura: "زيارة عاشوراء" };
 
 const sa = process.env.FIREBASE_SERVICE_ACCOUNT;
 initializeApp(sa ? { credential: cert(JSON.parse(sa)) } : { projectId: process.env.GCLOUD_PROJECT || "demo-ahdna" });
 const db = getFirestore();
 
 /** اليوم والدقيقة بتوقيت منطقة معيّنة */
-export function localNow(now, tz) {
+function localNow(now, tz) {
   const parts = Object.fromEntries(
     new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
       .formatToParts(now).map((p) => [p.type, p.value]),
   );
   return { day: `${parts.year}-${parts.month}-${parts.day}`, minutes: Number(parts.hour) * 60 + Number(parts.minute) };
+}
+const fmtTime = (date, tz) => date.toLocaleTimeString("ar-SA", { timeZone: tz, hour: "numeric", minute: "2-digit" });
+const validTz = (tz) => { try { new Intl.DateTimeFormat("en", { timeZone: tz }); return tz; } catch { return "Asia/Riyadh"; } };
+
+/** يرسل لكل أجهزة الشخص، ويشيل الأجهزة اللي ما عادت صالحة. يرجع true إذا وصل لجهاز واحد على الأقل */
+async function send(remRef, tokens, data, label) {
+  if (DRY) { console.log(`   [DRY_RUN] ${label}: ${data.title}: ${data.body}`); return true; }
+  const res = await getMessaging().sendEachForMulticast({ tokens, data, webpush: { headers: { Urgency: "high", TTL: "3600" } } });
+  const dead = res.responses
+    .map((x, i) => (!x.success && ["messaging/registration-token-not-registered", "messaging/invalid-registration-token"].includes(x.error?.code) ? tokens[i] : null))
+    .filter(Boolean);
+  if (dead.length) await remRef.update({ tokens: tokens.filter((t) => !dead.includes(t)) });
+  console.log(`   ${label}: انرسل ${res.successCount}/${tokens.length}${dead.length ? `، وانحذف ${dead.length} جهاز قديم` : ""}`);
+  return res.successCount > 0;
 }
 
 const now = process.env.NOW ? new Date(process.env.NOW) : new Date();
@@ -33,50 +51,58 @@ const [remSnap, usersSnap] = await Promise.all([
   db.collection("reminders").where("enabled", "==", true).get(),
   db.collection("users").get(),
 ]);
-const names = Object.fromEntries(usersSnap.docs.map((d) => [d.id, String(d.get("name") || "")]));
+const names = Object.fromEntries(usersSnap.docs.map((d) => [d.id, String(d.get("name") || "").trim() || "شريكك"]));
 
 let sent = 0;
 for (const r of remSnap.docs) {
   const uid = r.id;
-  const { time, tz, tokens = [] } = r.data();
+  const { start = 3, end = 11, tokens = [] } = r.data();
   if (!tokens.length) continue;
-
-  let local;
-  try { local = localNow(now, tz); } catch { local = localNow(now, "Asia/Riyadh"); }
-  const [h, m] = String(time).split(":").map(Number);
-  const diff = local.minutes - (h * 60 + m);
-  if (diff < 0 || diff >= WINDOW_MIN) { console.log(`${uid}: مو وقته (${time} / الحين ${Math.floor(local.minutes / 60)}:${String(local.minutes % 60).padStart(2, "0")} ${tz})`); continue; }
+  const tz = validTz(r.get("tz"));
+  const { day, minutes } = localNow(now, tz);
+  const hhmm = `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`;
+  console.log(`${names[uid] || uid} (${hhmm} ${tz}):`);
 
   const stateRef = db.doc(`reminderState/${uid}`);
-  if ((await stateRef.get()).get("lastSent") === local.day) { console.log(`${uid}: انرسل له اليوم`); continue; }
-  if ((await db.doc(`readings/${uid}_ahd_${local.day}`).get()).exists) { console.log(`${uid}: قد قرأ اليوم`); continue; }
+  const state = (await stateRef.get()).data() ?? {};
+  const st = state.day === day ? state : { day, sentCount: 0, lastSentAt: null, partnerNotified: {} };
 
-  // إذا الشريك قرأ، نذكرها في الرسالة
-  const partnerRead = await db.collection("readings").where("kind", "==", "ahd").where("day", "==", local.day).get();
-  const partner = partnerRead.docs.map((d) => d.get("uid")).find((u) => u !== uid);
-  const body = partner
-    ? `تمّت قراءة ${names[partner] || "شريكك"} لدعاء العهد اليوم، وباقي دورك`
-    : "صباح الخير، هذا تذكير بدعاء العهد";
+  const todays = await db.collection("readings").where("day", "==", day).get();
+  const mine = (k) => todays.docs.some((d) => d.get("uid") === uid && d.get("kind") === k);
+  const partnerDoc = (k) => todays.docs.find((d) => d.get("uid") !== uid && d.get("kind") === k);
 
-  const message = {
-    tokens,
-    data: { title: "دعاء العهد", body, url: "/" },
-    webpush: { headers: { Urgency: "high", TTL: "10800" } },
-  };
-
-  if (DRY) {
-    console.log(`${uid}: [DRY_RUN] بيرسل لـ ${tokens.length} جهاز: ${body}`);
-  } else {
-    const res = await getMessaging().sendEachForMulticast(message);
-    // نشيل الأجهزة اللي ما عادت صالحة (حذف التطبيق، سحب الإذن…)
-    const dead = res.responses
-      .map((x, i) => (!x.success && ["messaging/registration-token-not-registered", "messaging/invalid-registration-token"].includes(x.error?.code) ? tokens[i] : null))
-      .filter(Boolean);
-    if (dead.length) await r.ref.update({ tokens: tokens.filter((t) => !dead.includes(t)) });
-    console.log(`${uid}: انرسل ${res.successCount}/${tokens.length}${dead.length ? `، وانحذف ${dead.length} جهاز قديم` : ""}`);
-    if (!res.successCount) continue;
+  // ٢) تأكيد قراءة الشريك
+  for (const kind of ["ahd", "ashura"]) {
+    const p = partnerDoc(kind);
+    if (!p || st.partnerNotified?.[kind]) continue;
+    const at = p.get("firstAt")?.toDate?.();
+    const ok = await send(r.ref, tokens, {
+      type: "partner", kind, title: `${TITLES[kind]} ✓`,
+      body: `تمّت قراءة ${names[p.get("uid")] || "شريكك"} ل${TITLES[kind]}${at ? ` الساعة ${fmtTime(at, tz)}` : ""}`,
+    }, `تأكيد ${kind}`);
+    if (ok) { st.partnerNotified = { ...st.partnerNotified, [kind]: true }; sent++; }
   }
-  await stateRef.set({ lastSent: local.day, at: now.toISOString() });
-  sent++;
+
+  // ١) تذكير دعاء العهد كل ساعة لين يقرأ
+  const inWindow = minutes >= start * 60 && minutes <= end * 60 + GRACE_MIN;
+  const sinceLast = st.lastSentAt ? (now - new Date(st.lastSentAt)) / 60000 : Infinity;
+  if (mine("ahd")) console.log("   قد قرأ العهد اليوم، ما فيه تذكير");
+  else if (!inWindow) console.log(`   برا وقت التذكير (${start}:00 - ${end}:00)`);
+  else if (sinceLast < GAP_MIN) console.log(`   آخر تذكير قبل ${Math.round(sinceLast)} دقيقة`);
+  else {
+    const n = (st.sentCount || 0) + 1;
+    const last = minutes + 60 > end * 60 + GRACE_MIN;
+    const partnerRead = partnerDoc("ahd");
+    const body = partnerRead
+      ? `تمّت قراءة ${names[partnerRead.get("uid")] || "شريكك"} لدعاء العهد، وباقي دورك`
+      : last ? "آخر تذكير لهذا اليوم بدعاء العهد"
+      : n === 1 ? "صباح الخير، هذا تذكير بدعاء العهد"
+      : `تذكير رقم ${n.toLocaleString("ar-SA")} بدعاء العهد`;
+    if (await send(r.ref, tokens, { type: "remind", kind: "ahd", title: "دعاء العهد", body }, `تذكير ${n}`)) {
+      st.sentCount = n; st.lastSentAt = now.toISOString(); sent++;
+    }
+  }
+
+  await stateRef.set(st);
 }
-console.log(`خلص: ${sent} تذكير`);
+console.log(`خلص: ${sent} إشعار`);

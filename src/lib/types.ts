@@ -25,6 +25,8 @@ export type Reading = {
   kind: Kind;
   day: string;
   count: number;
+  /** وقت أول قراءة باليوم (ms)، من ساعة السيرفر. null للقراءات القديمة أو لحظة الحفظ */
+  firstAt: number | null;
 };
 
 export const readingId = (uid: string, kind: Kind, day: string) => `${uid}_${kind}_${day}`;

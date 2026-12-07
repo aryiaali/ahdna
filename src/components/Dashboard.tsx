@@ -4,6 +4,7 @@ import { useApp } from "./AppData";
 import Avatar, { displayName } from "./Avatar";
 import BeadRing from "./BeadRing";
 import TodayCard from "./TodayCard";
+import ConfirmFromNotification from "./ConfirmFromNotification";
 import { addDays, diffDays, fmtDay, fmtHijri, fmtNum } from "@/lib/dates";
 import { countOn, streak, totals } from "@/lib/stats";
 import { KINDS } from "@/lib/types";
@@ -27,6 +28,7 @@ export default function Dashboard() {
 
   return (
     <main>
+      <ConfirmFromNotification />
       <header className="bg-band px-4 pb-8 pt-[calc(24px+env(safe-area-inset-top))] text-band-ink">
         <div className="mx-auto max-w-5xl">
           <div className="flex items-center justify-between gap-3">

@@ -1,9 +1,11 @@
 import { deleteDoc, doc, getDoc, setDoc } from "firebase/firestore";
 import { app, db } from "./firebase";
 
-export type Reminder = { enabled: boolean; time: string; tz: string; tokens: string[] };
+/** تذكير كل ساعة من start إلى end (ساعات محلية 0-23) لين تنسجّل قراءة دعاء العهد */
+export type Reminder = { enabled: boolean; start: number; end: number; tz: string; tokens: string[] };
 
-export const DEFAULT_TIME = "05:30";
+export const DEFAULT_START = 3;
+export const DEFAULT_END = 11;
 const TOKEN_KEY = "ahdna:pushToken";
 const VAPID = process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY;
 
@@ -33,7 +35,7 @@ export async function loadReminder(uid: string): Promise<Reminder | null> {
 }
 
 /** يطلب الإذن ويسجّل هذا الجهاز. لازم ينادى من ضغطة زر. */
-export async function enableOnThisDevice(uid: string, time: string) {
+export async function enableOnThisDevice(uid: string, start: number, end: number) {
   const perm = await Notification.requestPermission();
   if (perm !== "granted") throw new Error("permission");
   const reg = await navigator.serviceWorker.register("/sw.js");
@@ -44,14 +46,21 @@ export async function enableOnThisDevice(uid: string, time: string) {
 
   const cur = await loadReminder(uid);
   const others = (cur?.tokens ?? []).filter((t) => t !== token).slice(-4); // نخلي آخر ٥ أجهزة
-  await setDoc(doc(db, "reminders", uid), { enabled: true, time, tz: currentTz(), tokens: [...others, token] });
+  await setDoc(doc(db, "reminders", uid), { enabled: true, start, end, tz: currentTz(), tokens: [...others, token] });
   try { localStorage.setItem(TOKEN_KEY, token); } catch {}
 }
 
-export async function updateTime(uid: string, time: string) {
+export async function updateHours(uid: string, start: number, end: number) {
   const cur = await loadReminder(uid);
   if (!cur) return;
-  await setDoc(doc(db, "reminders", uid), { ...cur, time, tz: currentTz() });
+  await setDoc(doc(db, "reminders", uid), { enabled: cur.enabled, start, end, tz: currentTz(), tokens: cur.tokens });
+}
+
+/** ٣ → "٣ الفجر"، ١١ → "١١ الصبح"… للعرض */
+export function hourLabel(h: number) {
+  const n = (h % 12 || 12).toLocaleString("ar-SA");
+  const part = h < 5 ? "الفجر" : h < 12 ? "الصبح" : h < 16 ? "الظهر" : h < 19 ? "العصر" : "الليل";
+  return `${n} ${part}`;
 }
 
 /** يوقف التذكير على هذا الجهاز. لو ما بقى ولا جهاز، يوقفه كله. */
@@ -70,10 +79,10 @@ export async function disableOnThisDevice(uid: string) {
   try { localStorage.removeItem(TOKEN_KEY); } catch {}
 }
 
-/** ملف تقويم بتذكير يومي متكرر: بديل يشتغل على أي جوال بدون إشعارات */
-export function buildIcs(time: string, now = new Date()) {
+/** ملف تقويم بتذكير يومي متكرر (مرة وحدة عند بداية الوقت): بديل يشتغل على أي جوال بدون إشعارات */
+export function buildIcs(startHour: number, now = new Date()) {
   const p2 = (n: number) => String(n).padStart(2, "0");
-  const [h, m] = time.split(":").map(Number);
+  const h = startHour, m = 0;
   const ymd = `${now.getFullYear()}${p2(now.getMonth() + 1)}${p2(now.getDate())}`;
   const end = h * 60 + m + 10; // حدث مدته ١٠ دقايق
   const stamp = now.toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
