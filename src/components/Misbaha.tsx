@@ -3,9 +3,9 @@
 /** مسباح تسبيحة الزهراء بمئة حبة، بثلاث تصاميم. progress = عدد الحبات المسبّحة (٠–١٠٠) */
 export type Theme = "nour" | "wreath" | "turquoise";
 export const THEMES: { id: Theme; label: string; thumb: string }[] = [
-  { id: "nour", label: "نور ولؤلؤ", thumb: "/zahra-1.jpg" },
+  { id: "nour", label: "لؤلؤ", thumb: "/zahra-mix.jpg" },
   { id: "wreath", label: "ورد", thumb: "/zahra-mix.jpg" },
-  { id: "turquoise", label: "فيروز", thumb: "/zahra-2.jpg" },
+  { id: "turquoise", label: "فيروز", thumb: "/zahra-mix.jpg" },
 ];
 
 const CX = 160, CY = 150, N = 100, GAP = 22;
@@ -68,22 +68,13 @@ function Svg({ theme, progress }: { theme: Theme; progress: number }) {
   );
 }
 
+const MIX_BG: React.CSSProperties = { backgroundColor: "#fbeef0", backgroundImage: "url(/zahra-mix.jpg)", backgroundSize: "cover", backgroundPosition: "center top" };
+const SOFT = { background: "radial-gradient(circle at 50% 42%,rgba(255,255,255,.35),rgba(255,255,255,0) 60%)" };
+
 export const THEME_STYLE: Record<Theme, { bg: React.CSSProperties; overlay?: React.CSSProperties; text: string; sub: string; pill: boolean }> = {
-  nour: {
-    bg: { backgroundImage: "url(/zahra-1.jpg)", backgroundSize: "cover", backgroundPosition: "center top" },
-    overlay: { background: "linear-gradient(rgba(255,245,245,.15),rgba(255,235,238,.55))" },
-    text: "#5a2f3a", sub: "#7a4a58", pill: true,
-  },
-  wreath: {
-    bg: { backgroundColor: "#fbeef0", backgroundImage: "url(/zahra-mix.jpg)", backgroundSize: "cover", backgroundPosition: "center top" },
-    overlay: { background: "linear-gradient(rgba(255,248,248,0) 55%,rgba(253,238,241,.75))" },
-    text: "#6a2c3c", sub: "#8e5566", pill: true,
-  },
-  turquoise: {
-    bg: { backgroundColor: "#eef1f4", backgroundImage: "url(/zahra-2.jpg)", backgroundSize: "cover", backgroundPosition: "center top" },
-    overlay: { background: "radial-gradient(circle at 50% 42%,rgba(255,255,255,.35),rgba(255,255,255,0) 60%)" },
-    text: "#20504c", sub: "#2f5f5b", pill: true,
-  },
+  nour: { bg: MIX_BG, overlay: SOFT, text: "#5a2f3a", sub: "#6e3f4d", pill: true },
+  wreath: { bg: MIX_BG, overlay: SOFT, text: "#6a2c3c", sub: "#7a4556", pill: true },
+  turquoise: { bg: MIX_BG, overlay: SOFT, text: "#20504c", sub: "#2f5f5b", pill: true },
 };
 
 export default function Misbaha({ progress, theme }: { progress: number; theme: Theme }) {
