@@ -5,12 +5,17 @@ import { useApp } from "./AppData";
 
 let shown = false;
 
-/** مفاجأة لسيد محمد: تطلع مرة كل ما يفتح التطبيق */
+/** مفاجأة لسيد محمد: تطلع مرة كل ما يفتح التطبيق، ولآريا مرة وحدة بس */
 export default function Surprise() {
   const { me } = useApp();
   const [open, setOpen] = useState(false);
   useEffect(() => {
     if (new URLSearchParams(location.search).has("surprise")) { setOpen(true); return; }
+    // آريا: تشوفها مرة وحدة بس على كل جهاز
+    if (me.name === "آريا") {
+      try { if (localStorage.getItem("ahdna:surpriseSeen")) return; localStorage.setItem("ahdna:surpriseSeen", "1"); } catch { return; }
+      setOpen(true); return;
+    }
     if (me.name !== "سيد محمد") return;
     if (shown) return;
     shown = true;
