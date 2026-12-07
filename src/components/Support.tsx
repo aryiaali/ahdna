@@ -41,7 +41,7 @@ export default function Support() {
       <header className="bg-band px-4 pb-8 pt-[calc(24px+env(safe-area-inset-top))] text-band-ink">
         <div className="mx-auto max-w-3xl">
           <h1 className="font-serif text-4xl font-bold sm:text-5xl">دعم نفسي</h1>
-          <p className="mt-2 text-sm text-[#b9c9bf]">مساحة خاصة لكم انتم الاثنين، كل واحد يكتب للثاني 🤍</p>
+          <p className="mt-2 text-sm text-[#e3c3cc]">مساحة خاصة لكم انتم الاثنين، كل واحد يكتب للثاني 🤍</p>
         </div>
       </header>
       <section className="mx-auto max-w-3xl px-4 py-5">

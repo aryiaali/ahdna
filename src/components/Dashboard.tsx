@@ -34,12 +34,12 @@ export default function Dashboard() {
           <div className="flex items-center justify-between gap-3">
             <div>
               <h1 className="font-serif text-4xl font-bold leading-none sm:text-5xl">عهدنا</h1>
-              <p className="mt-2 text-sm text-[#b9c9bf]">
+              <p className="mt-2 text-sm text-[#e3c3cc]">
                 {fmtHijri(today, settings.hijriOffset)} · {fmtDay(today, { day: "numeric", month: "long" })}
               </p>
             </div>
-            <span className="flex items-center gap-2 text-xs text-[#b9c9bf]" title={synced ? "متزامن" : "يعرض آخر نسخة محفوظة"}>
-              <span className={`h-2 w-2 rounded-full ${synced ? "bg-emerald-400" : "bg-[#b9c9bf]/50"}`} />
+            <span className="flex items-center gap-2 text-xs text-[#e3c3cc]" title={synced ? "متزامن" : "يعرض آخر نسخة محفوظة"}>
+              <span className={`h-2 w-2 rounded-full ${synced ? "bg-emerald-400" : "bg-[#e3c3cc]/50"}`} />
               {synced ? "مباشر" : "بدون اتصال"}
             </span>
           </div>
@@ -53,7 +53,7 @@ export default function Dashboard() {
                 </p>
               ))}
               {next && (
-                <p className={`text-sm text-[#b9c9bf] ${todays.length ? "mt-1" : ""}`}>
+                <p className={`text-sm text-[#e3c3cc] ${todays.length ? "mt-1" : ""}`}>
                   {inDaysLabel(next.inDays)}: <span className="text-band-ink">{next.title}</span>
                 </p>
               )}
@@ -68,7 +68,7 @@ export default function Dashboard() {
                   <Avatar p={m} size={48} />
                   <div className="leading-tight">
                     <b className="block">{displayName(m, me.id)}</b>
-                    <small className="text-[#b9c9bf]">
+                    <small className="text-[#e3c3cc]">
                       {a || h || z ? [a && "الزيارة ✓", h && "العهد ✓", z && `التسبيحة ×${fmtNum(z)}`].filter(Boolean).join(" · ") : "لم يُسجَّل اليوم"}
                     </small>
                   </div>
@@ -76,7 +76,7 @@ export default function Dashboard() {
               );
             })}
             {members.length < 2 && (
-              <li className="flex min-h-[60px] items-center rounded-full border border-dashed border-white/30 px-5 text-sm text-[#b9c9bf]">
+              <li className="flex min-h-[60px] items-center rounded-full border border-dashed border-white/30 px-5 text-sm text-[#e3c3cc]">
                 شريكك يطلع هنا أول ما يسجّل دخول
               </li>
             )}

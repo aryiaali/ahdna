@@ -96,7 +96,7 @@ export default function Counter() {
       >
         <span>
           <span className="block text-7xl font-semibold tabular-nums">{fmtNum(s[s.phase])}</span>
-          <span className="text-[#b9c9bf]">{LABEL[s.phase]}</span>
+          <span className="text-[#e3c3cc]">{LABEL[s.phase]}</span>
         </span>
       </button>
     </main>

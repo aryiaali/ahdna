@@ -1,31 +1,31 @@
 @import "tailwindcss";
 
-/* عهدنا — مسبحة الأربعين: أخضر كربلائي عميق، عاجي، أحمر للزيارة وذهبي للعهد */
+/* عهدنا — ألوان ناعمة من تصميم تسبيحة الزهراء: وردي، خوخي، فيروزي */
 :root {
-  --bg: #f5f1e8;
-  --card: #fffdf8;
-  --ink: #11261e;
-  --mute: #5d6b64;
-  --line: #ddd5c4;
-  --empty: #e8e1d2;
-  --band: #0f3a2c;
-  --band-ink: #efe9dc;
-  --ashura: #a61e34;
-  --ahd: #9a7420;
-  --zahra: #2f6d86;
+  --bg: #fbf4f3;
+  --card: #fffbfa;
+  --ink: #3a2129;
+  --mute: #7a6068;
+  --line: #ecd9dc;
+  --empty: #f3e4e6;
+  --band: #5b3442;
+  --band-ink: #fbeef0;
+  --ashura: #b04a66;
+  --ahd: #c98b6b;
+  --zahra: #3a958d;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0c1f19;
-    --card: #12291f;
-    --ink: #efe9dc;
-    --mute: #9fb0a7;
-    --line: #24402f;
-    --empty: #1d3a2d;
-    --band: #081610;
-    --ashura: #e0566a;
-    --ahd: #d9b45a;
-    --zahra: #7cc0dc;
+    --bg: #1d1216;
+    --card: #2a1a20;
+    --ink: #f6e8eb;
+    --mute: #c2a6ae;
+    --line: #3f2a31;
+    --empty: #352229;
+    --band: #140b0f;
+    --ashura: #e07c95;
+    --ahd: #e3ad8f;
+    --zahra: #6cc7bf;
   }
 }
 
