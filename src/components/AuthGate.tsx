@@ -52,6 +52,19 @@ function SignIn() {
           </svg>
           {busy ? "لحظة…" : "الدخول بحساب Google"}
         </button>
+        {process.env.NEXT_PUBLIC_DEMO === "1" && (
+          <div className="mt-6 grid gap-2 rounded-2xl border border-dashed border-white/30 p-4">
+            <p className="text-sm text-[#b9c9bf]">نسخة تجريبية: ادخل باسم</p>
+            <div className="grid grid-cols-2 gap-2">
+              {[["demo-aria", "aria@demo.test", "آريا"], ["demo-sayed", "sayed@demo.test", "سيد محمد"]].map(([uid, email, name]) => (
+                <button key={uid} className="btn border-white/30 font-serif text-lg" disabled={busy}
+                  onClick={() => (window as unknown as { __emulatorSignIn: (u: string, e: string, n: string) => Promise<unknown> }).__emulatorSignIn(uid, email, name)}>
+                  {name}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         {err && <p role="alert" className="mt-4 text-sm text-[#ffb3bd]">{err}</p>}
         <p className="mt-6 text-xs text-[#b9c9bf]">التطبيق خاص بحسابين فقط.</p>
       </div>

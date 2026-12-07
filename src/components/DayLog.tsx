@@ -51,7 +51,7 @@ export default function DayLog() {
 
       <section className="card mt-4 p-4 sm:p-5">
         {/* محور الساعات: من اليمين (منتصف الليل) لليسار */}
-        <div className="relative ms-[88px] h-5 text-[11px] text-mute" aria-hidden>
+        <div className="relative ms-[112px] h-5 text-[11px] text-mute" aria-hidden>
           {TICKS.map((h) => (
             <span key={h} className="absolute -translate-x-1/2 rtl:translate-x-1/2" style={{ insetInlineStart: `${(h / 24) * 100}%` }}>
               {(h % 12 || 12).toLocaleString("ar-SA")}{h < 12 ? "ص" : "م"}
@@ -62,7 +62,7 @@ export default function DayLog() {
         <div className="mt-1 grid gap-3">
           {members.map((m) => (
             <div key={m.id} className="flex items-center gap-3">
-              <div className="flex w-[76px] shrink-0 items-center gap-2">
+              <div className="flex w-[100px] shrink-0 items-center gap-2">
                 <Avatar p={m} size={30} />
                 <span className="truncate text-sm">{displayName(m, me.id)}</span>
               </div>

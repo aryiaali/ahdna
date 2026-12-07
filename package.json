@@ -9,7 +9,8 @@
     "typecheck": "tsc --noEmit",
     "emulators": "firebase emulators:start --only auth,firestore --project demo-ahdna",
     "deploy": "next build && firebase deploy --only hosting,firestore:rules",
-    "preview": "npx serve out"
+    "preview": "npx serve out",
+    "demo": "node scripts/demo.mjs"
   },
   "dependencies": {
     "firebase": "^13.4.0",
