@@ -25,7 +25,7 @@ function Rose({ x, y, s = 1, rot = 0 }: { x: number; y: number; s?: number; rot?
   );
 }
 
-export default function Misbaha({ progress }: { progress: number }) {
+export default function Misbaha({ progress, roses = true }: { progress: number; roses?: boolean }) {
   const beads = Array.from({ length: N }, (_, i) => i);
   const imam = { x: CX, y: CY + R + 6 };
   return (
@@ -47,10 +47,12 @@ export default function Misbaha({ progress }: { progress: number }) {
       <circle cx={CX} cy={CY} r={R} fill="none" stroke="#8c6f55" strokeWidth=".8" opacity=".5" />
 
       {/* الورد */}
+      {roses && <>
       <Rose x={38} y={36} s={1.05} rot={-20} />
       <Rose x={284} y={44} s={0.85} rot={25} />
       <Rose x={52} y={300} s={0.75} rot={10} />
       <Rose x={272} y={296} s={0.95} rot={-15} />
+      </>}
 
       {beads.map((i) => {
         const p = beadPos(i), done = i < progress, cur = i === progress;

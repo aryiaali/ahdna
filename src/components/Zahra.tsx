@@ -13,6 +13,7 @@ const STEPS = [
   { text: "سبحان الله", n: 33 },
 ];
 const TOTAL = 100;
+const BGS = ["/zahra-2.jpg", "/zahra-1.jpg"];
 type State = { i: number; c: number; day: string };
 const KEY = "ahdna:zahra";
 
@@ -20,6 +21,9 @@ export default function Zahra() {
   const { me, members, index, today, setCount } = useApp();
   const [s, setS] = useState<State>({ i: 0, c: 0, day: today });
   const [flash, setFlash] = useState(false);
+  const [bg, setBg] = useState(0);
+  useEffect(() => { try { const v = Number(localStorage.getItem("ahdna:zahraBg")); if (v >= 0 && v < BGS.length) setBg(v); } catch {} }, []);
+  const pickBg = (i: number) => { setBg(i); try { localStorage.setItem("ahdna:zahraBg", String(i)); } catch {} };
   const doneToday = countOn(index, me.id, "zahra", today);
 
   useEffect(() => {
@@ -83,22 +87,33 @@ export default function Zahra() {
         </div>
       </div>
 
-      <button
-        onClick={tap}
-        aria-label={`${step.text}: ${s.c} من ${step.n}`}
-        className="relative mx-auto aspect-[320/360] w-[min(360px,88vw)] touch-manipulation select-none rounded-[2rem] bg-[radial-gradient(circle_at_50%_40%,#fffaf3,#f6e9e4_70%,#efdcd6)] shadow-[0_12px_32px_rgba(80,40,30,.18)] transition active:scale-[.985] dark:bg-[radial-gradient(circle_at_50%_40%,#2a2220,#1d1715)]"
-      >
-        <span className="absolute inset-0"><Misbaha progress={progress} /></span>
-        <span className="absolute inset-x-0 top-[41.5%] -translate-y-1/2 px-16 text-center text-[#4a2f22] dark:text-[#f1e2d6]">
-          {flash
-            ? <span className="block font-serif text-3xl">تقبّل الله 🤍</span>
-            : <>
-                <span className="block font-serif text-3xl">{step.text}</span>
-                <span className="mt-1 block text-6xl font-semibold tabular-nums">{fmtNum(s.c)}</span>
-                <span className="text-sm text-[#8a6a58] dark:text-[#cdb6a6]">من {fmtNum(step.n)} · المجموع {fmtNum(progress)}</span>
-              </>}
-        </span>
-      </button>
+      <div className="mx-auto w-[min(380px,90vw)]">
+        <button
+          onClick={tap}
+          aria-label={`${step.text}: ${s.c} من ${step.n}`}
+          className="relative block aspect-[320/360] w-full touch-manipulation select-none overflow-hidden rounded-[2rem] bg-[#f6e9e4] bg-cover bg-center shadow-[0_12px_32px_rgba(80,40,30,.22)] transition active:scale-[.985]"
+          style={{ backgroundImage: `url(${BGS[bg]})` }}
+        >
+          <span className="absolute inset-0 bg-[radial-gradient(circle_at_50%_42%,rgba(255,250,246,.55),rgba(255,240,240,.15)_60%,rgba(120,60,60,.15))]" />
+          <span className="absolute inset-0"><Misbaha progress={progress} roses={false} /></span>
+          <span className="absolute left-1/2 top-[41.5%] grid aspect-square w-[52%] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white/70 text-center text-[#4a2f22] shadow-[0_4px_24px_rgba(255,255,255,.6)] backdrop-blur-sm">
+            {flash
+              ? <span className="block font-serif text-2xl">تقبّل الله 🤍</span>
+              : <span>
+                  <span className="block font-serif text-2xl leading-tight">{step.text}</span>
+                  <span className="block text-5xl font-semibold leading-tight tabular-nums">{fmtNum(s.c)}</span>
+                  <span className="text-xs text-[#8a6a58]">من {fmtNum(step.n)} · المجموع {fmtNum(progress)}</span>
+                </span>}
+          </span>
+        </button>
+        <div className="mt-3 flex items-center justify-center gap-2" role="group" aria-label="الخلفية">
+          {BGS.map((u, i) => (
+            <button key={u} onClick={() => pickBg(i)} aria-pressed={bg === i} aria-label={`خلفية ${i + 1}`}
+              className={`h-12 w-12 rounded-xl bg-cover bg-center ring-offset-2 ring-offset-bg ${bg === i ? "ring-2 ring-zahra" : "opacity-70"}`}
+              style={{ backgroundImage: `url(${u})` }} />
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
