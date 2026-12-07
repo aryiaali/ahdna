@@ -439,8 +439,8 @@ function render(){
   $('myAv').innerHTML=me?avHTML(me):'';
   const myName=me&&profiles[me]&&profiles[me].name;
   const taken=pid&&profiles[pid]&&profiles[pid].name;
-  $('pick').innerHTML=NAMES.map(n=>'<button class="btn" data-n="'+esc(n)+'" aria-pressed="'+(myName===n)+'"'+(taken===n&&myName!==n?' disabled title="مختار من الطرف الثاني"':'')+'>'+esc(n)+'</button>').join('');
-  $('pickMsg').textContent=myName?'':'اختاري اسمك عشان يعرف التطبيق مين يسجّل.';
+  $('pick').innerHTML=NAMES.map(n=>'<button class="btn" data-n="'+esc(n)+'" aria-pressed="'+(myName===n)+'"'+((myName&&myName!==n)||(taken===n&&myName!==n)?' disabled title="'+(myName?'الاسم ثابت لهذا الحساب':'مختار من الطرف الثاني')+'"':'')+'>'+esc(n)+'</button>').join('');
+  $('pickMsg').textContent=myName?'🔒 هذا الحساب ثابت باسم «'+myName+'» وما يتغيّر.':'اختر اسمك مرة وحدة بس، بعدها يثبت على حسابك وما يتغيّر.';
 }
 
 /* ---------- writes ---------- */
@@ -459,7 +459,7 @@ $('remindOk').onclick=()=>setRead('h',true);
 function saveShared(patch){shared={...shared,...patch};occCache={};render();save('shared/cycle',shared)}
 $('newCyc').onclick=()=>saveShared({start:today()});
 $('offset').onchange=()=>saveShared({hijriOffset:Number($('offset').value)});
-$('pick').onclick=e=>{const b=e.target.closest('button[data-n]');if(!b||!me)return;profiles[me]={...(profiles[me]||{}),name:b.dataset.n};render();save('profiles/'+me,profiles[me])};
+$('pick').onclick=e=>{const b=e.target.closest('button[data-n]');if(!b||!me||b.disabled)return;if(profiles[me]&&profiles[me].name)return;if(!confirm('تأكيد: هذا الحساب بيصير ثابت باسم «'+b.dataset.n+'» وما يتغيّر بعدين. موافق؟'))return;profiles[me]={...(profiles[me]||{}),name:b.dataset.n};render();save('profiles/'+me,profiles[me])};
 $('ph').addEventListener('change',async()=>{
   const f=$('ph').files[0];if(!f||!me)return;
   const assets=await claude.use('assets');
