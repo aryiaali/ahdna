@@ -19,8 +19,10 @@ export type Seg = { hi: string; mid: string; dark: string };
 const TURQ: Seg = { hi: "#d6fbf6", mid: "#3fb0a6", dark: "#1d6e68" };   // فيروز
 const PEARL: Seg = { hi: "#ffffff", mid: "#f3d9df", dark: "#b98a96" };  // لؤلؤ
 const ROSE: Seg = { hi: "#ffd9e0", mid: "#d0607c", dark: "#8e2f47" };   // ورد
-const MIX3: [Seg, Seg, Seg] = [TURQ, PEARL, ROSE];
-export const SEG_COLORS: Record<Theme, [Seg, Seg, Seg]> = { nour: MIX3, wreath: MIX3, turquoise: MIX3 };
+/** كل ذكر له تصميم كامل: الله أكبر فيروز، الحمد لله لؤلؤ، سبحان الله ورد */
+export const STAGE_THEME: [Theme, Theme, Theme] = ["turquoise", "nour", "wreath"];
+const one = (c: Seg): [Seg, Seg, Seg] => [c, c, c];
+export const SEG_COLORS: Record<Theme, [Seg, Seg, Seg]> = { nour: one(PEARL), wreath: one(ROSE), turquoise: one(TURQ) };
 export const segOf = (i: number) => (i < 34 ? 0 : i < 67 ? 1 : 2);
 
 function Tassel({ fill, bead }: { fill: string; bead: string }) {
@@ -55,7 +57,7 @@ function Svg({ theme, progress }: { theme: Theme; progress: number }) {
         {SEG_COLORS[theme].map((c, g) => (
           <g key={g}>
             <radialGradient id={`d-${theme}-${g}`} cx="35%" cy="30%"><stop offset="0" stopColor={c.hi} /><stop offset=".6" stopColor={c.mid} /><stop offset="1" stopColor={c.dark} /></radialGradient>
-            <radialGradient id={`t-${theme}-${g}`} cx="35%" cy="30%"><stop offset="0" stopColor="#fff" /><stop offset="1" stopColor={g === 1 ? "#efe6e8" : c.hi} stopOpacity=".85" /></radialGradient>
+            <radialGradient id={`t-${theme}-${g}`} cx="35%" cy="30%"><stop offset="0" stopColor="#fff" /><stop offset="1" stopColor={theme === "nour" ? "#efe6e8" : c.hi} stopOpacity=".85" /></radialGradient>
           </g>
         ))}
         <radialGradient id="lg"><stop offset="0" stopColor="#fff" stopOpacity=".9" /><stop offset=".5" stopColor="#fff" stopOpacity=".3" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></radialGradient>
@@ -67,7 +69,7 @@ function Svg({ theme, progress }: { theme: Theme; progress: number }) {
         const p = pos(i), d = i < progress, g = segOf(i);
         return <circle key={i} cx={p.x} cy={p.y} r={d ? 5.4 : 4.8} fill={d ? `url(#d-${theme}-${g})` : `url(#t-${theme}-${g})`} />;
       })}
-      <Tassel fill={SEG_COLORS[theme][0].mid} bead={`url(#d-${theme}-0)`} />
+      <Tassel fill={theme === "nour" ? "#e8c3cc" : SEG_COLORS[theme][0].mid} bead={`url(#d-${theme}-0)`} />
     </svg>
   );
 }
@@ -76,9 +78,9 @@ const MIX_BG: React.CSSProperties = { backgroundColor: "#fbeef0", backgroundImag
 const soft = (tint: string): React.CSSProperties => ({ backgroundColor: tint, mixBlendMode: "color", opacity: 0.3 });
 
 export const THEME_STYLE: Record<Theme, { bg: React.CSSProperties; overlay?: React.CSSProperties; glow?: string; text: string; sub: string; pill: boolean }> = {
-  nour: { bg: MIX_BG, overlay: soft("#f3c1cc"), glow: "rgba(255,245,247,.35)", text: "#4a2a33", sub: "#6e3f4d", pill: true },
-  wreath: { bg: MIX_BG, overlay: soft("#f3c1cc"), glow: "rgba(255,245,247,.35)", text: "#4a2a33", sub: "#6e3f4d", pill: true },
-  turquoise: { bg: MIX_BG, overlay: soft("#f3c1cc"), glow: "rgba(255,245,247,.35)", text: "#4a2a33", sub: "#6e3f4d", pill: true },
+  nour: { bg: MIX_BG, overlay: soft("#f3c1cc"), glow: "rgba(255,245,247,.4)", text: "#4a2a33", sub: "#6e3f4d", pill: true },
+  wreath: { bg: MIX_BG, overlay: soft("#c2405e"), glow: "rgba(255,225,232,.25)", text: "#4f2230", sub: "#7a4556", pill: true },
+  turquoise: { bg: MIX_BG, overlay: soft("#2f9c93"), glow: "rgba(225,250,247,.25)", text: "#1d4a46", sub: "#2a5a56", pill: true },
 };
 
 export default function Misbaha({ progress, theme }: { progress: number; theme: Theme }) {

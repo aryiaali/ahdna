@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useApp } from "./AppData";
 import { countOn } from "@/lib/stats";
 import { fmtNum } from "@/lib/dates";
-import Misbaha, { SEG_COLORS, THEMES, THEME_STYLE, type Theme } from "./Misbaha";
+import Misbaha, { SEG_COLORS, STAGE_THEME, THEME_STYLE } from "./Misbaha";
 
 /** تسبيحة الزهراء عليها السلام: ٣٤ تكبير، ٣٣ تحميد، ٣٣ تسبيح */
 const STEPS = [
@@ -20,9 +20,7 @@ export default function Zahra() {
   const { me, members, index, today, setCount } = useApp();
   const [s, setS] = useState<State>({ i: 0, c: 0, day: today });
   const [flash, setFlash] = useState(false);
-  const [theme, setTheme] = useState<Theme>("nour");
-  useEffect(() => { try { const v = localStorage.getItem("ahdna:zahraTheme"); if (THEMES.some((t) => t.id === v)) setTheme(v as Theme); } catch {} }, []);
-  const pickTheme = (t: Theme) => { setTheme(t); try { localStorage.setItem("ahdna:zahraTheme", t); } catch {} };
+  const theme = STAGE_THEME[s.i];
   const ts = THEME_STYLE[theme];
   const doneToday = countOn(index, me.id, "zahra", today);
 
@@ -66,8 +64,8 @@ export default function Zahra() {
           {STEPS.map((x, i) => {
             const v = i < s.i ? x.n : i === s.i ? s.c : 0;
             return (
-              <div key={x.text} className={`flex items-center justify-between rounded-xl border px-4 py-2.5 ${i === s.i ? "border-2 bg-card" : "border-line"}`} style={i === s.i ? { borderColor: SEG_COLORS[theme][i].mid } : undefined}>
-                <span className="flex items-center gap-2 font-serif text-xl"><span className="h-3.5 w-3.5 rounded-full" style={{ background: SEG_COLORS[theme][i].mid }} aria-hidden />{x.text}</span>
+              <div key={x.text} className={`flex items-center justify-between rounded-xl border px-4 py-2.5 ${i === s.i ? "border-2 bg-card" : "border-line"}`} style={i === s.i ? { borderColor: SEG_COLORS[STAGE_THEME[i]][0].mid } : undefined}>
+                <span className="flex items-center gap-2 font-serif text-xl"><span className="h-3.5 w-3.5 rounded-full" style={{ background: SEG_COLORS[STAGE_THEME[i]][0].mid }} aria-hidden />{x.text}</span>
                 <span className="tabular-nums text-mute">{fmtNum(v)} / {fmtNum(x.n)}</span>
               </div>
             );
