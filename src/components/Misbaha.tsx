@@ -80,9 +80,9 @@ export const THEME_STYLE: Record<Theme, { bg: React.CSSProperties; overlay?: Rea
     text: "#6a2c3c", sub: "#8e5566", pill: true,
   },
   turquoise: {
-    bg: { background: "#fbf8f2" },
-    overlay: { backgroundImage: "url(/zahra-2.jpg)", backgroundSize: "cover", backgroundPosition: "center 30%", WebkitMaskImage: "linear-gradient(#000 0,#000 30%,transparent 75%)", maskImage: "linear-gradient(#000 0,#000 30%,transparent 75%)", opacity: 0.85 },
-    text: "#20504c", sub: "#4f7f7b", pill: true,
+    bg: { backgroundColor: "#eef1f4", backgroundImage: "url(/zahra-2.jpg)", backgroundSize: "cover", backgroundPosition: "center top" },
+    overlay: { background: "radial-gradient(circle at 50% 42%,rgba(255,255,255,.35),rgba(255,255,255,0) 60%)" },
+    text: "#20504c", sub: "#2f5f5b", pill: true,
   },
 };
 
