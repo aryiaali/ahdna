@@ -1,6 +1,6 @@
 name: رفع الموقع على Firebase
 
-# يبني الموقع ويرفعه على Firebase Hosting.
+# يبني الموقع ويرفعه على Firebase Hosting (https://ahdna-1e320.web.app).
 # يشتغل لحاله لما يتغيّر الكود، أو يدوي من Actions ← «رفع الموقع على Firebase» ← Run workflow.
 # قواعد الحماية (firestore.rules) ما تنرفع من هنا: إيميلاتكم محطوطة فيها يدوياً في Firebase.
 on:
