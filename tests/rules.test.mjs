@@ -21,13 +21,13 @@ const t = async (name, p) => { try { await p; pass++; console.log("✓", name); 
 const ok = (n, p) => t(n, assertSucceeds(p)), no = (n, p) => t(n, assertFails(p));
 const jpeg = "data:image/jpeg;base64," + "A".repeat(30000);
 
-await ok("A creates own profile with photo", setDoc(doc(A, "users/a"), { name: "رنا", photo: jpeg, updatedAt: serverTimestamp() }));
+await ok("A creates own profile with photo", setDoc(doc(A, "users/a"), { name: "آريا", photo: jpeg, updatedAt: serverTimestamp() }));
 await no("A writes B's profile", setDoc(doc(A, "users/b"), { name: "x", updatedAt: serverTimestamp() }));
 await no("A profile with extra field", setDoc(doc(A, "users/a"), { name: "x", admin: true, updatedAt: serverTimestamp() }));
 await no("A photo not jpeg data URL", setDoc(doc(A, "users/a"), { name: "x", photo: "https://evil/x.png", updatedAt: serverTimestamp() }));
 await no("A name too long", setDoc(doc(A, "users/a"), { name: "x".repeat(31), updatedAt: serverTimestamp() }));
-await ok("B creates profile without photo", setDoc(doc(B, "users/b"), { name: "حسين", updatedAt: serverTimestamp() }));
-await ok("B sets photo null", setDoc(doc(B, "users/b"), { name: "حسين", photo: null, updatedAt: serverTimestamp() }));
+await ok("B creates profile without photo", setDoc(doc(B, "users/b"), { name: "سيد محمد", updatedAt: serverTimestamp() }));
+await ok("B sets photo null", setDoc(doc(B, "users/b"), { name: "سيد محمد", photo: null, updatedAt: serverTimestamp() }));
 await ok("B reads A's profile", getDoc(doc(B, "users/a")));
 const ts = { firstAt: serverTimestamp(), lastAt: serverTimestamp() };
 await ok("A records reading with server times", setDoc(doc(A, "readings/a_ashura_2026-12-07"), { uid: "a", kind: "ashura", day: "2026-12-07", count: 1, ...ts }));

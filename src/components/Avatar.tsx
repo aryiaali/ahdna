@@ -1,7 +1,8 @@
 import type { Profile } from "@/lib/types";
 
 export default function Avatar({ p, size = 48 }: { p: Profile; size?: number }) {
-  const initial = (p.name || "؟").trim().slice(0, 1);
+  // نتجاوز الألقاب: «سيد محمد» → م
+  const initial = ((p.name || "؟").trim().replace(/^(السيد|سيد|سيدة|الشيخ|شيخ)\s+/, "") || "؟").slice(0, 1);
   return (
     <span
       className="grid shrink-0 place-items-center overflow-hidden rounded-full bg-empty font-semibold text-ink"

@@ -6,6 +6,7 @@ import type { User } from "firebase/auth";
 import { db } from "@/lib/firebase";
 import { addDays, todayKey } from "@/lib/dates";
 import { indexReadings, type ReadingIndex } from "@/lib/stats";
+import WhoAmI from "./WhoAmI";
 import { readingId, type Kind, type Profile, type Reading, type Settings } from "@/lib/types";
 
 type Ctx = {
@@ -57,7 +58,7 @@ export default function AppData({ user, children }: { user: User; children: Reac
       try {
         const meRef = doc(db, "users", user.uid);
         if (!(await getDoc(meRef)).exists()) {
-          await setDoc(meRef, { name: (user.displayName ?? "").slice(0, 30), photo: null, updatedAt: serverTimestamp() });
+          await setDoc(meRef, { name: "", photo: null, updatedAt: serverTimestamp() }); // الاسم يختاره من «مين أنت؟»
         }
         const sRef = doc(db, "settings", "shared");
         if (!(await getDoc(sRef)).exists()) {
@@ -131,6 +132,9 @@ export default function AppData({ user, children }: { user: User; children: Reac
   const me = profiles?.find((p) => p.id === user.uid);
   if (!profiles || !settings || !me) {
     return <div className="grid min-h-dvh place-items-center text-mute" aria-busy="true">لحظة…</div>;
+  }
+  if (!me.name.trim()) {
+    return <WhoAmI others={profiles.filter((p) => p.id !== me.id)} onPick={(name) => updateProfile({ name })} />;
   }
   const members = [me, ...profiles.filter((p) => p.id !== me.id).sort((a, b) => (a.id < b.id ? -1 : 1))];
 
