@@ -8,6 +8,7 @@ export default function Surprise() {
   const { me } = useApp();
   const [open, setOpen] = useState(false);
   useEffect(() => {
+    if (new URLSearchParams(location.search).has("surprise")) { setOpen(true); return; }
     if (me.name !== "سيد محمد") return;
     try { if (sessionStorage.getItem("ahdna:sp")) return; sessionStorage.setItem("ahdna:sp", "1"); } catch {}
     setOpen(true);
