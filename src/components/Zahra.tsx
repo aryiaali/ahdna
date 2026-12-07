@@ -87,7 +87,7 @@ export default function Zahra() {
         </div>
       </div>
 
-      <div className="mx-auto w-[min(380px,90vw)]">
+      <div className="order-first mx-auto w-[min(380px,90vw)] md:order-last">
         <button
           onClick={tap}
           aria-label={`${step.text}: ${s.c} من ${step.n}`}
