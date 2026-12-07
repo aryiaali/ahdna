@@ -7,6 +7,7 @@ import { fmtNum } from "@/lib/dates";
 type Dhikr = { id: string; text: string; target: number };
 const DEFAULTS: Dhikr[] = [
   { id: "salawat", text: "اللهم صلِّ على محمد وآل محمد", target: 100 },
+  { id: "fatima", text: "اللهم صلِّ على فاطمة وأبيها وبعلها وبنيها والسر المستودع فيها بعدد ما أحاط به علمك", target: 100 },
   { id: "faraj", text: "اللهم عجّل لوليك الفرج", target: 100 },
   { id: "istighfar", text: "أستغفر الله ربي وأتوب إليه", target: 100 },
   { id: "tahlil", text: "لا إله إلا الله", target: 100 },
@@ -19,6 +20,7 @@ const DEFAULTS: Dhikr[] = [
 type Tone = { a: string; b: string; ring: string };
 const TONES: Record<string, Tone> = {
   salawat: { a: "#0c4a3a", b: "#1f8a68", ring: "#f3d27a" },     // أخضر زمردي وذهبي
+  fatima: { a: "#5e1846", b: "#b04a8c", ring: "#ffd6f0" },     // فوشي وردي
   faraj: { a: "#1b2a5c", b: "#3b5bb5", ring: "#b9cdfc" },       // أزرق ملكي
   istighfar: { a: "#0f4f55", b: "#2a9d9a", ring: "#b8f1ea" },   // فيروزي
   tahlil: { a: "#6b4a12", b: "#c08a2a", ring: "#ffe8a8" },      // ذهبي
@@ -35,6 +37,17 @@ const EXTRA: Tone[] = [
 ];
 const toneOf = (list: Dhikr[], id: string) => TONES[id] ?? EXTRA[Math.max(0, list.filter((d) => !TONES[d.id]).findIndex((d) => d.id === id)) % EXTRA.length];
 
+/** الأذكار الجديدة تنضاف للقائمة المحفوظة بعد الذكر اللي قبلها */
+function withDefaults(list: Dhikr[]): Dhikr[] {
+  const out = [...list];
+  DEFAULTS.forEach((d, i) => {
+    if (out.some((x) => x.id === d.id)) return;
+    const prev = i ? out.findIndex((x) => x.id === DEFAULTS[i - 1].id) : -1;
+    out.splice(prev + 1, 0, d);
+  });
+  return out;
+}
+
 type Store = { list: Dhikr[]; sel: string; day: string; counts: Record<string, number> };
 const KEY = "ahdna:wird";
 
@@ -47,7 +60,7 @@ export default function Wird() {
   useEffect(() => {
     try {
       const v = JSON.parse(localStorage.getItem(KEY) ?? "null") as Store | null;
-      if (v) setSt({ ...v, list: v.list?.length ? v.list : DEFAULTS, ...(v.day !== today ? { day: today, counts: {} } : {}) });
+      if (v) setSt({ ...v, list: v.list?.length ? withDefaults(v.list) : DEFAULTS, ...(v.day !== today ? { day: today, counts: {} } : {}) });
     } catch {}
   }, [today]);
   useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {} }, [st]);
@@ -122,7 +135,7 @@ export default function Wird() {
           {cur.target > 0 && <circle cx="50" cy="50" r={R} fill="none" stroke={tone.ring} strokeWidth="3" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - pct)} className="transition-[stroke-dashoffset]" />}
         </svg>
         <span className="relative">
-          <span className="block font-serif text-2xl leading-snug">{cur.text}</span>
+          <span className={`block font-serif leading-snug ${cur.text.length > 45 ? "text-lg" : "text-2xl"}`}>{cur.text}</span>
           <span className="mt-2 block text-7xl font-semibold tabular-nums">{fmtNum(n)}</span>
           <span style={{ color: tone.ring }}>{done ? "اكتمل الهدف، تقبّل الله 🤍" : cur.target ? `من ${fmtNum(cur.target)}` : "بدون هدف"}</span>
         </span>
