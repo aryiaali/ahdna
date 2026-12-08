@@ -9,8 +9,8 @@ import { DHIKR_PER_POINT, POINTS, dayScore, winners } from "@/lib/score";
 import { KINDS, type Profile } from "@/lib/types";
 import { DEFAULTS, SHORT, TONES } from "@/lib/wird";
 
-const KIND_COLOR = { ashura: "var(--ashura)", ahd: "var(--ahd)", zahra: "var(--zahra)" } as const;
-const KIND_SHORT = { ashura: "زيارة عاشوراء", ahd: "دعاء العهد", zahra: "تسبيحة الزهراء ع" } as const;
+const KIND_COLOR = { ashura: "var(--ashura)", ahd: "var(--ahd)", zahra: "var(--zahra)", layl: "var(--layl)" } as const;
+const KIND_SHORT = { ashura: "زيارة عاشوراء", ahd: "دعاء العهد", zahra: "تسبيحة الزهراء ع", layl: "صلاة الليل" } as const;
 const GOLD = "#e0b13a";
 
 /** منصة التتويج وجدول كل العبادات والأذكار ليوم واحد */
@@ -121,7 +121,7 @@ export default function Board({ day }: { day: string }) {
         </table>
       </section>
       <p className="mt-2 px-1 text-xs leading-relaxed text-mute">
-        النقاط: زيارة عاشوراء {fmtNum(POINTS.ashura)}، دعاء العهد {fmtNum(POINTS.ahd)}، كل تسبيحة زهراء {fmtNum(POINTS.zahra)}، وكل {fmtNum(DHIKR_PER_POINT)} ذكر من الورد نقطة.
+        النقاط: زيارة عاشوراء {fmtNum(POINTS.ashura)}، صلاة الليل {fmtNum(POINTS.layl)}، دعاء العهد {fmtNum(POINTS.ahd)}، كل تسبيحة زهراء {fmtNum(POINTS.zahra)}، وكل {fmtNum(DHIKR_PER_POINT)} ذكر من الورد نقطة.
       </p>
     </>
   );

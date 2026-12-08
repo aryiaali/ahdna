@@ -8,8 +8,8 @@ import { addDays, fmtDay, fmtHijri } from "@/lib/dates";
 import { DEFAULT_END, DEFAULT_START, hourLabel, loadReminder } from "@/lib/reminders";
 import { KINDS, type Kind, type Reading } from "@/lib/types";
 
-const COLOR: Record<Kind, string> = { ashura: "var(--ashura)", ahd: "var(--ahd)", zahra: "var(--zahra)" };
-const SHORT: Record<Kind, string> = { ashura: "الزيارة", ahd: "العهد", zahra: "التسبيحة" };
+const COLOR: Record<Kind, string> = { ashura: "var(--ashura)", ahd: "var(--ahd)", zahra: "var(--zahra)", layl: "var(--layl)" };
+const SHORT: Record<Kind, string> = { ashura: "الزيارة", ahd: "العهد", zahra: "التسبيحة", layl: "صلاة الليل" };
 const TICKS = [0, 3, 6, 9, 12, 15, 18, 21];
 
 const fmtTime = (ms: number) => new Date(ms).toLocaleTimeString("ar-SA", { hour: "numeric", minute: "2-digit" });
@@ -70,7 +70,7 @@ export default function DayLog() {
                 <Avatar p={m} size={30} />
                 <span className="truncate text-sm">{displayName(m, me.id)}</span>
               </div>
-              <div className="relative h-16 flex-1 rounded-xl bg-empty">
+              <div className="relative h-[86px] flex-1 rounded-xl bg-empty">
                 <div className="absolute inset-y-0 rounded-xl bg-ahd/15" title="وقت التذكير"
                   style={{ insetInlineStart: `${(win.start / 24) * 100}%`, width: `${((win.end + 1 - win.start) / 24) * 100}%` }} />
                 {TICKS.slice(1).map((h) => (

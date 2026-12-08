@@ -13,7 +13,7 @@ import { TYPE_COLOR, inDaysLabel } from "./Occasions";
 import Link from "next/link";
 import { useMemo } from "react";
 
-const COLOR = { ashura: "var(--ashura)", ahd: "var(--ahd)", zahra: "var(--zahra)" } as const;
+const COLOR = { ashura: "var(--ashura)", ahd: "var(--ahd)", zahra: "var(--zahra)", layl: "var(--layl)" } as const;
 
 export default function Dashboard() {
   const { me, settings, members, index, today, synced, error } = useApp();
@@ -62,14 +62,14 @@ export default function Dashboard() {
 
           <ul className="mt-6 flex flex-wrap gap-3">
             {members.map((m) => {
-              const a = countOn(index, m.id, "ashura", today), h = countOn(index, m.id, "ahd", today), z = countOn(index, m.id, "zahra", today);
+              const a = countOn(index, m.id, "ashura", today), h = countOn(index, m.id, "ahd", today), z = countOn(index, m.id, "zahra", today), l = countOn(index, m.id, "layl", today);
               return (
                 <li key={m.id} className={`flex items-center gap-3 rounded-full border bg-white/5 py-1.5 ps-1.5 pe-5 ${m.id === me.id ? "border-ahd" : "border-white/15"}`}>
                   <Avatar p={m} size={48} />
                   <div className="leading-tight">
                     <b className="block">{displayName(m, me.id)}</b>
                     <small className="text-band-mute">
-                      {a || h || z ? [a && "الزيارة ✓", h && "العهد ✓", z && `التسبيحة ×${fmtNum(z)}`].filter(Boolean).join(" · ") : "لم يُسجَّل اليوم"}
+                      {a || h || z || l ? [a && "الزيارة ✓", h && "العهد ✓", z && `التسبيحة ×${fmtNum(z)}`, l && "صلاة الليل ✓"].filter(Boolean).join(" · ") : "لم يُسجَّل اليوم"}
                     </small>
                   </div>
                 </li>
@@ -88,7 +88,7 @@ export default function Dashboard() {
 
       <section className="mx-auto max-w-5xl px-4 pt-8">
         <h2 className="h2">اليوم</h2>
-        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
           {KINDS.map((k) => <TodayCard key={k.kind} {...k} color={COLOR[k.kind]} />)}
         </div>
       </section>
@@ -105,7 +105,7 @@ export default function Dashboard() {
           <b style={{ color: COLOR.ahd }}>{fmtNum(sum("ahd"))}</b> دعاء عهد.
         </p>
         <div className="mt-4 grid gap-4 md:grid-cols-2">
-          {KINDS.filter((k) => k.kind !== "zahra").map((k) => (
+          {KINDS.filter((k) => k.kind === "ashura" || k.kind === "ahd").map((k) => (
             <div key={k.kind} className="card p-5 text-center">
               <h3 className="font-serif text-2xl font-bold">{k.title}</h3>
               <BeadRing kind={k.kind} color={COLOR[k.kind]} start={settings.cycleStart} today={today} index={index} memberIds={pair.map((m) => m.id)} label={k.title} />

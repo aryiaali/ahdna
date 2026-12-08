@@ -4,7 +4,9 @@ import { useState } from "react";
 import { useApp } from "./AppData";
 import { countOn } from "@/lib/stats";
 import { fmtNum } from "@/lib/dates";
+import Link from "next/link";
 import { MAX_COUNT, type Kind } from "@/lib/types";
+import { READ_SLUGS } from "@/lib/texts";
 
 export default function TodayCard({ kind, title, hint, color }: { kind: Kind; title: string; hint: string; color: string }) {
   const { me, index, today, setCount } = useApp();
@@ -32,7 +34,12 @@ export default function TodayCard({ kind, title, hint, color }: { kind: Kind; ti
           <small className="text-mute">{n ? "تمّت، تقبّل الله" : hint}</small>
         </span>
       </button>
-      {n > 0 && (
+      {(READ_SLUGS as readonly string[]).includes(kind) && (
+        <Link href={`/read/${kind}`} className="grid h-11 shrink-0 place-items-center rounded-xl border px-3 text-sm font-medium" style={{ borderColor: color, color }} aria-label={`اقرأ ${title}`}>
+          📖 اقرأ
+        </Link>
+      )}
+      {n > 0 && MAX_COUNT[kind] > 1 && (
         <div className="flex items-center gap-1" aria-label="عدد المرات اليوم">
           <button className="btn h-9 min-h-9 w-9 px-0" onClick={() => set(n - 1)} disabled={busy} aria-label="إنقاص">−</button>
           <span className="w-7 text-center font-semibold tabular-nums">{fmtNum(n)}</span>

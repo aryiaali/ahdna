@@ -36,7 +36,7 @@ service cloud.firestore {
       return isUs()
         && request.resource.data.keys().hasOnly(['uid', 'kind', 'day', 'count', 'firstAt', 'lastAt'])
         && request.resource.data.uid == request.auth.uid
-        && request.resource.data.kind in ['ashura', 'ahd', 'zahra']
+        && request.resource.data.kind in ['ashura', 'ahd', 'zahra', 'layl']
         && isDay(request.resource.data.day)
         && request.resource.data.count is int
         && request.resource.data.count >= 1

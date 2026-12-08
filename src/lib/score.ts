@@ -3,7 +3,7 @@ import type { Kind } from "./types";
 import type { WirdDay } from "./wird";
 
 /** نقاط المنافسة اليومية */
-export const POINTS: Record<Kind, number> = { ashura: 10, ahd: 5, zahra: 3 };
+export const POINTS: Record<Kind, number> = { ashura: 10, layl: 10, ahd: 5, zahra: 3 };
 /** كل ٥٠ ذكر من الورد = نقطة */
 export const DHIKR_PER_POINT = 50;
 

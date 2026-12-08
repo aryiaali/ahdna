@@ -15,6 +15,7 @@
   --ashura: #a61e34;
   --ahd: #9a7420;
   --zahra: #2f6d86;
+  --layl: #3d4a8f;
 }
 :root[data-mood="joy"] {
   --bg: #fbf4f3;
@@ -29,6 +30,7 @@
   --ashura: #b04a66;
   --ahd: #c98b6b;
   --zahra: #3a958d;
+  --layl: #7a5aa6;
 }
 :root[data-mood="grief"] {
   --bg: #f1efee;
@@ -43,6 +45,7 @@
   --ashura: #8e1b2e;
   --ahd: #6f6a66;
   --zahra: #4a6670;
+  --layl: #3b3f5c;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -56,6 +59,7 @@
     --ashura: #e0566a;
     --ahd: #d9b45a;
     --zahra: #7cc0dc;
+    --layl: #9aa8f0;
   }
   :root[data-mood="joy"] {
     --bg: #1d1216;
@@ -68,6 +72,7 @@
     --ashura: #e07c95;
     --ahd: #e3ad8f;
     --zahra: #6cc7bf;
+    --layl: #c3a6e8;
   }
   :root[data-mood="grief"] {
     --bg: #0d0b0c;
@@ -80,6 +85,7 @@
     --ashura: #c4485c;
     --ahd: #a39d98;
     --zahra: #7c98a2;
+    --layl: #9a9fc0;
   }
 }
 
@@ -96,6 +102,7 @@
   --color-ashura: var(--ashura);
   --color-ahd: var(--ahd);
   --color-zahra: var(--zahra);
+  --color-layl: var(--layl);
   --font-sans: var(--font-plex), system-ui, sans-serif;
   --font-serif: var(--font-amiri), serif;
 }
