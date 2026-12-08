@@ -200,10 +200,11 @@ export function portraitSprite(url: string, ring: string) {
     g.fill();
     g.clip();
     if (img) {
-      const s = Math.max((size - 44) / img.width, (size - 44) / img.height);
+      // الشخصية كاملة من الراس للرجل داخل الدائرة
+      const s = Math.min((size - 60) / img.width, (size - 60) / img.height);
       const w = img.width * s;
       const h = img.height * s;
-      g.drawImage(img, (size - w) / 2, (size - h) / 2 + 6, w, h);
+      g.drawImage(img, (size - w) / 2, (size - h) / 2 + 10, w, h);
     }
     g.restore();
     g.lineWidth = 22;

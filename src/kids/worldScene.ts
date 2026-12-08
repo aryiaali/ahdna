@@ -62,7 +62,7 @@ function kidModel(gender: Gender) {
     tail.rotation.z = 0.2;
     g.add(tail);
   } else {
-    const hijabMat = new THREE.MeshStandardMaterial({ color: 0x1f7a4a, roughness: 0.7 });
+    const hijabMat = new THREE.MeshStandardMaterial({ color: 0x1a1a1e, roughness: 0.8 });
     const hijab = new THREE.Mesh(new THREE.SphereGeometry(0.5, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.62), hijabMat);
     hijab.position.set(0, 1.8, -0.04);
     g.add(hijab);

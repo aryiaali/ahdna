@@ -70,7 +70,13 @@ function Login({ onDone }: { onDone: (k: Kid) => void }) {
                 if (clean) setStep("who");
               }}
             >
+              <img
+                src="/kids/ali-fatima.jpg"
+                alt="علي وفاطمة"
+                className="kids-bob mx-auto -mt-20 mb-3 h-36 w-56 rounded-3xl border-4 border-white object-cover object-[50%_20%] shadow-xl"
+              />
               <label className="block text-center text-2xl font-bold text-[#3b2a12]">هلا والله! شنو اسمك؟ 😊</label>
+              <p className="mt-1 text-center text-base font-semibold text-[#7d6848]">علي وفاطمة ينتظرونك 💚</p>
               <input
                 autoFocus
                 value={name}

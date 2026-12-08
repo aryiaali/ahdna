@@ -13,7 +13,6 @@ export type Helper = {
 };
 
 // المساعد: علي للولد، فاطمة للبنت
-// لما توصل صور فاطمة: حطها في public/kids/ (fatima-face.jpg, fatima-full.jpg, fatima-hello.jpg) وغيّر المسارات تحت
 export const HELPERS: Record<Gender, Helper> = {
   boy: {
     name: "علي",
@@ -24,9 +23,9 @@ export const HELPERS: Record<Gender, Helper> = {
   },
   girl: {
     name: "فاطمة",
-    face: "/kids/fatima.svg",
-    full: "/kids/fatima.svg",
-    hello: "/kids/fatima.svg",
+    face: "/kids/fatima-face.jpg",
+    full: "/kids/fatima-full.jpg",
+    hello: "/kids/fatima-hello.jpg",
     color: "#d9467a",
   },
 };
