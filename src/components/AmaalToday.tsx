@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import Link from "./Link";
-import ClayBeads from "./ClayBeads";
 import { useApp } from "./AppData";
 import { addDays, fmtHijri, fmtNum } from "@/lib/dates";
 import { amaalOf, monthAmaal, type Amal } from "@/lib/amaal";
@@ -58,7 +57,7 @@ export function AmaalTile() {
   return (
     <section className="mx-auto max-w-5xl px-4 pt-6" aria-label="أعمال اليوم">
       <Link href="/amaal/" className="amaal-box flex items-center gap-4 rounded-3xl p-4">
-        <ClayBeads size={60} className="shrink-0" />
+        <img src="/icon-192.png" alt="" className="h-16 w-16 shrink-0 rounded-2xl shadow-md" />
         <span className="flex-1 leading-tight">
           <b className="block font-serif text-2xl">أعمال اليوم</b>
           <small className="text-mute">
@@ -81,12 +80,14 @@ export default function AmaalToday() {
   return (
     <main className="mx-auto max-w-3xl px-4 pb-10 pt-[calc(16px+env(safe-area-inset-top))]">
       <div className="amaal-box relative overflow-hidden rounded-[28px] p-4 sm:p-6">
-        <ClayBeads size={120} className="pointer-events-none absolute -top-3 end-2 opacity-20" />
         <div className="relative flex flex-wrap items-end justify-between gap-2">
-          <div>
+          <div className="flex items-center gap-3">
+            <img src="/icon-192.png" alt="" className="h-20 w-20 shrink-0 rounded-2xl shadow-md" />
+            <div>
             <Link href="/" className="text-sm text-mute">→ الرئيسية</Link>
             <h1 className="font-serif text-4xl font-bold leading-tight">أعمال اليوم</h1>
             <small className="text-mute">{fmtHijri(today, settings.hijriOffset)}</small>
+            </div>
           </div>
           <Link href="/occasions/" className="relative rounded-full border border-ahd/40 bg-card px-3 py-1.5 text-sm">📅 التقويم الهجري</Link>
         </div>
