@@ -8,8 +8,8 @@ import { addDays, fmtDay, fmtHijri } from "@/lib/dates";
 import { DEFAULT_END, DEFAULT_START, hourLabel, loadReminder } from "@/lib/reminders";
 import { KINDS, type Kind, type Reading } from "@/lib/types";
 
-const COLOR: Record<Kind, string> = { ashura: "var(--ashura)", ahd: "var(--ahd)", zahra: "var(--zahra)", layl: "var(--layl)" };
-const SHORT: Record<Kind, string> = { ashura: "الزيارة", ahd: "العهد", zahra: "التسبيحة", layl: "صلاة الليل" };
+const COLOR: Record<Kind, string> = { ashura: "var(--ashura)", ahd: "var(--ahd)", zahra: "var(--zahra)", layl: "var(--layl)", riwaya: "var(--ahd)" };
+const SHORT: Record<Kind, string> = { ashura: "الزيارة", ahd: "العهد", zahra: "التسبيحة", layl: "صلاة الليل", riwaya: "الروايات" };
 const TICKS = [0, 3, 6, 9, 12, 15, 18, 21];
 
 const fmtTime = (ms: number) => new Date(ms).toLocaleTimeString("ar-SA", { hour: "numeric", minute: "2-digit" });

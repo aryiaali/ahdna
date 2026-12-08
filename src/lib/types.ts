@@ -1,6 +1,7 @@
-export type Kind = "ashura" | "ahd" | "zahra" | "layl";
+/** riwaya: روايات كامل الزيارات المقروءة باليوم (ما تطلع في جدول المهام) */
+export type Kind = "ashura" | "ahd" | "zahra" | "layl" | "riwaya";
 
-export const KINDS: { kind: Kind; title: string; hint: string }[] = [
+export const KINDS: { kind: Exclude<Kind, "riwaya">; title: string; hint: string }[] = [
   { kind: "ashura", title: "زيارة عاشوراء", hint: "مع اللعن والسلام مئة مرة" },
   { kind: "ahd", title: "دعاء العهد", hint: "يُستحب بعد صلاة الصبح" },
   { kind: "zahra", title: "تسبيحة الزهراء ع", hint: "عدد مفتوح، كل تسبيحة تنحسب" },
@@ -32,6 +33,6 @@ export type Reading = {
 };
 
 /** الحد الأعلى لعدد المرات باليوم */
-export const MAX_COUNT: Record<Kind, number> = { ashura: 100, ahd: 100, zahra: 1000, layl: 1 };
+export const MAX_COUNT: Record<Kind, number> = { ashura: 100, ahd: 100, zahra: 1000, layl: 1, riwaya: 100 };
 
 export const readingId = (uid: string, kind: Kind, day: string) => `${uid}_${kind}_${day}`;

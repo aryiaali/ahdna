@@ -42,7 +42,10 @@ export default function Board({ day }: { day: string }) {
     }));
   }, [members, wird, day]);
 
-  const kindRows = KINDS.map((k) => ({ id: k.kind, label: KIND_SHORT[k.kind], color: KIND_COLOR[k.kind], values: members.map((m) => countOn(index, m.id, k.kind, day)) }));
+  const kindRows: { id: string; label: string; color: string; values: number[] }[] = KINDS.map((k) => ({ id: k.kind, label: KIND_SHORT[k.kind], color: KIND_COLOR[k.kind], values: members.map((m) => countOn(index, m.id, k.kind, day)) }));
+  // روايات كامل الزيارات: تطلع بس إذا أحد قرا منها هاليوم
+  const riwaya = members.map((m) => countOn(index, m.id, "riwaya", day));
+  if (riwaya.some(Boolean)) kindRows.push({ id: "riwaya", label: "روايات كامل الزيارات", color: "var(--ahd)", values: riwaya });
 
   // ترتيب المنصة: الفايز بالنص، واللي بعده على الجنب
   const ranked = members.map((m, i) => ({ m, p: scores[i] })).sort((a, b) => b.p - a.p);
@@ -135,7 +138,7 @@ export default function Board({ day }: { day: string }) {
         </table>
       </section>
       <p className="mt-2 px-1 text-xs leading-relaxed text-mute">
-        النقاط: زيارة عاشوراء {fmtNum(POINTS.ashura)}، صلاة الليل {fmtNum(POINTS.layl)}، دعاء العهد {fmtNum(POINTS.ahd)}، كل تسبيحة زهراء {fmtNum(POINTS.zahra)}، وكل {fmtNum(DHIKR_PER_POINT)} ذكر من الورد نقطة.
+        النقاط: زيارة عاشوراء {fmtNum(POINTS.ashura)}، صلاة الليل {fmtNum(POINTS.layl)}، دعاء العهد {fmtNum(POINTS.ahd)}، كل تسبيحة زهراء {fmtNum(POINTS.zahra)}، كل رواية من كامل الزيارات {fmtNum(POINTS.riwaya)}، وكل {fmtNum(DHIKR_PER_POINT)} ذكر من الورد نقطة.
       </p>
     </>
   );

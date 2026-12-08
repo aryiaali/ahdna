@@ -82,5 +82,6 @@ export const RIWAYAT: Riwaya[] = [
 export function riwayaOf(day: string, shift = 0) {
   const [y, m, d] = day.split("-").map(Number);
   const n = Math.floor(Date.UTC(y, m - 1, d) / 86_400_000) + shift;
-  return RIWAYAT[((n % RIWAYAT.length) + RIWAYAT.length) % RIWAYAT.length];
+  const i = ((n % RIWAYAT.length) + RIWAYAT.length) % RIWAYAT.length;
+  return { ...RIWAYAT[i], i };
 }

@@ -10,17 +10,33 @@ import { displayName } from "./Avatar";
 import { fmtNum } from "@/lib/dates";
 import { hikmaOf } from "@/lib/hikam";
 import { riwayaOf } from "@/lib/kamil";
+import { countOn } from "@/lib/stats";
+import { MAX_COUNT } from "@/lib/types";
+import { POINTS } from "@/lib/score";
 
 type Note = { id: string; uid: string; text: string; at: Timestamp | null };
 const CHIPS = ["أنا فخورة فيك 🤍", "الله يقوّيك", "أنا معك دايماً", "ادعيلي", "تعبان اليوم", "احتاج أسمع صوتك"];
 export const SEEN_KEY = "ahdna:notesSeen";
 
 export default function Support() {
-  const { me, members, today, circle } = useApp();
+  const { me, members, today, circle, index, setCount } = useApp();
   const [shift, setShift] = useState(0);
   const h = hikmaOf(today, shift);
   const [rshift, setRshift] = useState(0);
   const r = riwayaOf(today, rshift);
+  // الروايات اللي قريتها اليوم (أرقامها)، عشان ما تنحسب الرواية مرتين
+  const readKey = `ahdna:riwayaRead:${today}`;
+  const [readSet, setReadSet] = useState<number[]>([]);
+  useEffect(() => { try { setReadSet(JSON.parse(localStorage.getItem(readKey) || "[]")); } catch { setReadSet([]); } }, [readKey]);
+  const readToday = countOn(index, me.id, "riwaya", today);
+  const isRead = readSet.includes(r.i);
+  const markRead = async () => {
+    if (isRead) return;
+    const next = [...readSet, r.i];
+    setReadSet(next);
+    try { localStorage.setItem(readKey, JSON.stringify(next)); } catch {}
+    await setCount("riwaya", today, Math.min(MAX_COUNT.riwaya, readToday + 1));
+  };
   const [notes, setNotes] = useState<Note[]>([]);
   const [text, setText] = useState("");
   const [err, setErr] = useState("");
@@ -56,7 +72,7 @@ export default function Support() {
     <main>
       <header className="bg-band px-4 pb-8 pt-[calc(24px+env(safe-area-inset-top))] text-band-ink">
         <div className="mx-auto max-w-3xl">
-          <h1 className="font-serif text-4xl font-bold sm:text-5xl">دعم نفسي</h1>
+          <h1 className="font-serif text-4xl font-bold sm:text-5xl">أمان القائم</h1>
           <p className="mt-2 text-sm text-band-mute">{members.length === 2 ? "مساحة خاصة لكم انتم الاثنين، كل واحد يكتب للثاني 🤍" : `مساحة خاصة لـ«${circle.name}»، محد يشوفها غيركم 🤍`}</p>
 
           <figure className="mt-5 rounded-3xl border border-white/15 bg-white/5 p-5">
@@ -81,7 +97,9 @@ export default function Support() {
             <blockquote className="mt-3 font-serif text-xl leading-[1.9] sm:text-2xl">«{r.ar.replace(/[.،]$/, "")}»</blockquote>
             <p className="mt-2 text-sm text-band-mute">— {r.by}</p>
             <p className="text-xs text-band-mute/80">باب: {r.bab}</p>
+            {readToday > 0 && <p className="mt-2 text-sm">قريت اليوم {fmtNum(readToday)} {readToday === 1 ? "رواية" : readToday === 2 ? "روايتين" : "روايات"} · {fmtNum(readToday * POINTS.riwaya)} نقطة 🤍</p>}
             <div className="mt-4 flex flex-wrap gap-2">
+              <button onClick={markRead} disabled={isRead} className={`rounded-full px-4 py-2 text-sm font-semibold ${isRead ? "bg-white/15 text-band-mute" : "bg-white text-band"}`}>{isRead ? "✓ قريتها" : `قريتها ✓ +${fmtNum(POINTS.riwaya)} نقطة`}</button>
               <button onClick={() => setRshift((v) => v + 1)} className="rounded-full border border-white/25 px-4 py-2 text-sm">رواية ثانية ↻</button>
               <button onClick={() => send(`«${r.ar.replace(/[.،]$/, "")}»\n— ${r.by}، كامل الزيارات`)} className="rounded-full border border-white/25 px-4 py-2 text-sm">{sendLabel}</button>
             </div>
