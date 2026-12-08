@@ -66,6 +66,7 @@ function SignIn() {
           </svg>
           {busy ? "لحظة…" : "الدخول بحساب Google"}
         </button>
+        <p className="mt-8 text-xs text-band-mute">نسخة تجريبية خاصة بالدعوة · © ٢٠٢٦ عهدنا، جميع الحقوق محفوظة</p>
         {process.env.NEXT_PUBLIC_DEMO === "1" && (
           <div className="mt-6 grid gap-2 rounded-2xl border border-dashed border-white/30 p-4">
             <p className="text-sm text-band-mute">نسخة تجريبية: ادخل باسم</p>

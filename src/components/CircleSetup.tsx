@@ -9,7 +9,9 @@ import { SignOutButton } from "./AppData";
 /** أول دخول: اسمك، وبعدين تسوي مجموعة أو تنضم لمجموعة بكود */
 export default function CircleSetup({ user, prev = [], onDone, onCancel }: { user: User; prev?: string[]; onDone: (cid: string) => void; onCancel?: () => void }) {
   const [name, setName] = useState((user.displayName ?? "").split(" ")[0].slice(0, 30));
-  const [mode, setMode] = useState<"join" | "create">("create");
+  // نسخة تجريبية بالدعوة: اللي مو في أي مجموعة ينضم بكود بس
+  const invited = prev.length > 0;
+  const [mode, setMode] = useState<"join" | "create">(invited ? "create" : "join");
   const [code, setCode] = useState("");
   const [group, setGroup] = useState("");
   const [busy, setBusy] = useState(false);
@@ -55,7 +57,8 @@ export default function CircleSetup({ user, prev = [], onDone, onCancel }: { use
           <input className={input} value={name} maxLength={30} onChange={(e) => setName(e.target.value)} required />
         </label>
 
-        <div className="mt-6 flex gap-1 rounded-2xl bg-white/10 p-1">{tab("create", "مجموعة جديدة")}{tab("join", "عندي كود")}</div>
+        {invited ? <div className="mt-6 flex gap-1 rounded-2xl bg-white/10 p-1">{tab("create", "مجموعة جديدة")}{tab("join", "عندي كود")}</div>
+          : <p className="mt-6 rounded-2xl bg-white/10 px-4 py-3 text-sm">عهدنا نسخة تجريبية خاصة، الدخول بدعوة بس. اطلب كود الدعوة من أحد في المجموعة.</p>}
 
         {mode === "create" ? (
           <label className="mt-4 grid gap-1.5 text-start text-sm">اسم المجموعة

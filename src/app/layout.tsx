@@ -7,7 +7,9 @@ const plex = IBM_Plex_Sans_Arabic({ subsets: ["arabic"], weight: ["400", "500", 
 
 export const metadata: Metadata = {
   title: "عهدنا",
-  description: "وِرد يومي مشترك: زيارة عاشوراء ودعاء العهد",
+  description: "نسخة تجريبية خاصة",
+  // نسخة تجريبية: ما تطلع في محركات البحث
+  robots: { index: false, follow: false, nocache: true, googleBot: { index: false, follow: false } },
   icons: { icon: "/icon.svg" },
   appleWebApp: { capable: true, title: "عهدنا", statusBarStyle: "black-translucent" },
 };

@@ -130,7 +130,10 @@ export default function ProfileSettings() {
           )}
       </section>
 
-      <div className="pb-6"><SignOutButton className="btn w-full" /></div>
+      <div className="pb-6">
+        <SignOutButton className="btn w-full" />
+        <p className="mt-4 text-center text-xs text-mute">عهدنا نسخة تجريبية خاصة · © ٢٠٢٦ جميع الحقوق محفوظة</p>
+      </div>
     </main>
   );
 }

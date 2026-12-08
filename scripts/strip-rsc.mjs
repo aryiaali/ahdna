@@ -8,7 +8,7 @@ const walk = (d) => {
   for (const f of readdirSync(d)) {
     const p = join(d, f);
     if (statSync(p).isDirectory()) walk(p);
-    else if (f.endsWith(".txt")) { unlinkSync(p); n++; }
+    else if (f.endsWith(".txt") && f !== "robots.txt") { unlinkSync(p); n++; }
   }
 };
 walk(new URL("../out", import.meta.url).pathname);

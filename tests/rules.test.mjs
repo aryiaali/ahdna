@@ -16,6 +16,8 @@ const ctx = (uid) => env.authenticatedContext(uid).firestore();
 const A = ctx("a"), B = ctx("b"), X = ctx("x");
 const anon = env.unauthenticatedContext().firestore();
 let pass = 0, fail = 0;
+// نسخة تجريبية بالدعوة: «a» و«b» أصلاً في مجموعة قديمة، و«x» غريب
+const seed = (uid, data) => env.withSecurityRulesDisabled((c) => setDoc(doc(c.firestore(), "users", uid), data));
 const t = async (name, p) => { try { await p; pass++; console.log("✓", name); } catch (e) { fail++; console.log("✗", name, e.message?.slice(0, 120)); } };
 const ok = (n, p) => t(n, assertSucceeds(p)), no = (n, p) => t(n, assertFails(p));
 const jpeg = "data:image/jpeg;base64," + "A".repeat(30000);
@@ -46,6 +48,8 @@ function leave(db, uid, cid) {
 }
 
 // --- إنشاء مجموعة ---
+await no("stranger X creates a circle (invite only)", create(X, "x", "cx", "XXXX23"));
+await seed("a", { circle: "old" });
 await no("bad code format", create(A, "a", "c1", "ABC1O0"));
 await no("owner is someone else", create(A, "a", "c1", "BAYT23", { owner: "b" }));
 await no("memberCount 5 at creation", create(A, "a", "c1", "BAYT23", { memberCount: 5 }));
@@ -122,6 +126,8 @@ await env.withSecurityRulesDisabled((c) => updateDoc(doc(c.firestore(), "circles
 await no("B leaves without lowering count", deleteDoc(doc(B, "circles/c1/members/b")));
 await ok("B leaves", leave(B, "b", "c1"));
 await no("B reads circle after leaving", getDoc(doc(B, "circles/c1")));
+await no("B with no group left can't create (invite only)", create(B, "b", "c3", "NEW234"));
+await seed("b", { circle: null, circles: ["c1old"] });
 await ok("B creates own circle", create(B, "b", "c3", "NEW234"));
 await ok("A still reads B's old note", getDoc(doc(A, "circles/c1/notes/n1")));
 

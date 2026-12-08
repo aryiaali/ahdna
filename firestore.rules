@@ -17,6 +17,10 @@ service cloud.firestore {
       return !('photo' in d) || d.photo == null
         || (d.photo is string && d.photo.size() < 200000 && d.photo.matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+$'));
     }
+    function isInvited() {
+      let u = /databases/$(database)/documents/users/$(me());
+      return exists(u) && (get(u).data.get('circle', null) != null || get(u).data.get('circles', []).size() > 0);
+    }
     function validSettings(d) {
       return isDay(d.cycleStart) && d.hijriOffset is int && d.hijriOffset >= -2 && d.hijriOffset <= 2;
     }
@@ -47,8 +51,9 @@ service cloud.firestore {
 
     match /circles/{cid} {
       allow read: if isMember(cid);
-      // إنشاء مجموعة: صاحبها أول عضو
+      // إنشاء مجموعة: صاحبها أول عضو. نسخة تجريبية بالدعوة بس: لازم يكون أصلاً عضو في مجموعة (انضم بكود من أحد)
       allow create: if signedIn()
+        && isInvited()
         && data().keys().hasOnly(['name', 'code', 'owner', 'createdAt', 'cycleStart', 'hijriOffset', 'memberCount'])
         && data().name is string && data().name.size() > 0 && data().name.size() <= 40
         && data().code is string && data().code.matches('^[A-HJ-NP-Z2-9]{6}$')
