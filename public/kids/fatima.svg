@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+  <!-- صورة مؤقتة لفاطمة لين توصل صورها: تنستبدل بـ fatima-face.jpg -->
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="70%">
+      <stop offset="0" stop-color="#fff4d6"/><stop offset="1" stop-color="#ffc9dd"/>
+    </radialGradient>
+  </defs>
+  <rect width="240" height="240" fill="url(#bg)"/>
+  <path d="M40 240 C40 170 70 140 120 140 C170 140 200 170 200 240Z" fill="#1d1d1f"/>
+  <path d="M58 120 C58 58 88 34 120 34 C152 34 182 58 182 120 C182 160 160 186 120 190 C80 186 58 160 58 120Z" fill="#1f7a4a"/>
+  <ellipse cx="120" cy="118" rx="44" ry="50" fill="#f6d2b8"/>
+  <path d="M74 96 C84 64 156 64 166 96 C150 80 90 80 74 96Z" fill="#1f7a4a"/>
+  <path d="M76 92 C96 84 144 84 164 92" stroke="#d9a93a" stroke-width="5" fill="none"/>
+  <ellipse cx="102" cy="118" rx="8" ry="10" fill="#3b2a1a"/>
+  <ellipse cx="138" cy="118" rx="8" ry="10" fill="#3b2a1a"/>
+  <circle cx="105" cy="114" r="3" fill="#fff"/><circle cx="141" cy="114" r="3" fill="#fff"/>
+  <ellipse cx="92" cy="138" rx="8" ry="5" fill="#f7a9b4" opacity=".7"/>
+  <ellipse cx="148" cy="138" rx="8" ry="5" fill="#f7a9b4" opacity=".7"/>
+  <path d="M106 146 Q120 158 134 146" stroke="#c0566a" stroke-width="4" fill="none" stroke-linecap="round"/>
+</svg>
