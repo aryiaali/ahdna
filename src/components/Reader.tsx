@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useApp } from "./AppData";
 import { countOn } from "@/lib/stats";
 import { fmtNum } from "@/lib/dates";
-import { MAX_COUNT } from "@/lib/types";
+import { MAX_COUNT, type Kind } from "@/lib/types";
 import { TEXTS, type ReadSlug } from "@/lib/texts";
 
 const SIZES = [20, 23, 26, 30, 34, 38];
@@ -15,7 +15,9 @@ const SIZE_KEY = "ahdna:readSize";
 export default function Reader({ slug }: { slug: ReadSlug }) {
   const t = TEXTS[slug];
   const { me, index, today, setCount } = useApp();
-  const n = countOn(index, me.id, slug, today);
+  // التوسل ما ينحسب في العبادات اليومية، بس يتقرا
+  const kind = slug in MAX_COUNT ? (slug as Kind) : null;
+  const n = kind ? countOn(index, me.id, kind, today) : 0;
   const [size, setSize] = useState(2);
   const [taps, setTaps] = useState<Record<string, number>>({});
   const [busy, setBusy] = useState(false);
@@ -41,7 +43,7 @@ export default function Reader({ slug }: { slug: ReadSlug }) {
 
   const record = async () => {
     setBusy(true);
-    await setCount(slug, today, Math.min(MAX_COUNT[slug], n + 1));
+    if (kind) await setCount(kind, today, Math.min(MAX_COUNT[kind], n + 1));
     setBusy(false);
   };
 
@@ -95,7 +97,7 @@ export default function Reader({ slug }: { slug: ReadSlug }) {
 
         <div className="card mt-10 p-5 text-center">
           {n > 0 && <p className="mb-3 font-serif text-xl">تقبّل الله 🤍 {slug === "layl" ? "انسجّلت صلاة الليل اليوم" : `مسجّلة اليوم ${n > 1 ? `×${fmtNum(n)}` : ""}`}</p>}
-          {n < MAX_COUNT[slug] && (
+          {kind && n < MAX_COUNT[kind] && (
             <button className="btn-solid w-full py-3 text-lg" onClick={record} disabled={busy}>
               {n ? "قرأتها مرة ثانية، سجّلها" : `خلصت ${t.title}، سجّلها ✓`}
             </button>

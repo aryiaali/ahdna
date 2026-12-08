@@ -5,13 +5,17 @@ import { addDoc, collection, limit, onSnapshot, orderBy, query, serverTimestamp,
 import { db } from "@/lib/firebase";
 import { useApp } from "./AppData";
 import { displayName } from "./Avatar";
+import { fmtNum } from "@/lib/dates";
+import { hikmaOf } from "@/lib/hikam";
 
 type Note = { id: string; uid: string; text: string; at: Timestamp | null };
 const CHIPS = ["أنا فخورة فيك 🤍", "الله يقوّيك", "أنا معك دايماً", "ادعيلي", "تعبان اليوم", "احتاج أسمع صوتك"];
 export const SEEN_KEY = "ahdna:notesSeen";
 
 export default function Support() {
-  const { me, members } = useApp();
+  const { me, members, today } = useApp();
+  const [shift, setShift] = useState(0);
+  const h = hikmaOf(today, shift);
   const [notes, setNotes] = useState<Note[]>([]);
   const [text, setText] = useState("");
   const [err, setErr] = useState("");
@@ -24,7 +28,13 @@ export default function Support() {
       try { localStorage.setItem(SEEN_KEY, String(Date.now())); } catch {}
     }, () => setErr("تعذّر تحميل الرسائل."));
   }, []);
-  useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [notes.length]);
+  // أول تحميل نخلي الصفحة من فوق (حكمة اليوم)، وبعدها أي رسالة جديدة ننزل لها
+  const loadedCount = useRef(-1);
+  useEffect(() => {
+    if (loadedCount.current === -1) { if (notes.length) loadedCount.current = notes.length; return; }
+    if (notes.length > loadedCount.current) end.current?.scrollIntoView({ block: "end", behavior: "smooth" });
+    loadedCount.current = notes.length;
+  }, [notes.length]);
 
   const send = async (t: string) => {
     const v = t.trim().slice(0, 1000);
@@ -42,6 +52,19 @@ export default function Support() {
         <div className="mx-auto max-w-3xl">
           <h1 className="font-serif text-4xl font-bold sm:text-5xl">دعم نفسي</h1>
           <p className="mt-2 text-sm text-band-mute">مساحة خاصة لكم انتم الاثنين، كل واحد يكتب للثاني 🤍</p>
+
+          <figure className="mt-5 rounded-3xl border border-white/15 bg-white/5 p-5">
+            <figcaption className="flex items-center justify-between gap-2 text-sm text-band-mute">
+              <span>✨ {shift ? "حكمة من نهج البلاغة" : "حكمة اليوم"}</span>
+              <span>نهج البلاغة، الحكمة {fmtNum(h.n)}</span>
+            </figcaption>
+            <blockquote className="mt-3 font-serif text-2xl leading-[1.9] sm:text-3xl">«{h.ar.replace(/[.،]$/, "")}»</blockquote>
+            <p className="mt-2 text-sm text-band-mute">— أمير المؤمنين علي عليه السلام</p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <button onClick={() => setShift((v) => v + 1)} className="rounded-full border border-white/25 px-4 py-2 text-sm">حكمة ثانية ↻</button>
+              <button onClick={() => send(`«${h.ar.replace(/[.،]$/, "")}»\n— أمير المؤمنين ع، نهج البلاغة ${fmtNum(h.n)}`)} className="rounded-full border border-white/25 px-4 py-2 text-sm">{me.name === "آريا" ? "أرسلها له 🤍" : "أرسلها لها 🤍"}</button>
+            </div>
+          </figure>
         </div>
       </header>
       <section className="mx-auto max-w-3xl px-4 py-5">

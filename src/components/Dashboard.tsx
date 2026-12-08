@@ -8,6 +8,7 @@ import ConfirmFromNotification from "./ConfirmFromNotification";
 import { addDays, diffDays, fmtDay, fmtHijri, fmtNum } from "@/lib/dates";
 import { countOn, streak, totals } from "@/lib/stats";
 import { KINDS } from "@/lib/types";
+import { READ_SLUGS, TEXTS } from "@/lib/texts";
 import { upcoming } from "@/lib/occasions";
 import { TYPE_COLOR, inDaysLabel } from "./Occasions";
 import Link from "next/link";
@@ -17,6 +18,8 @@ const COLOR = { ashura: "var(--ashura)", ahd: "var(--ahd)", zahra: "var(--zahra)
 
 export default function Dashboard() {
   const { me, settings, members, index, today, synced, error } = useApp();
+  const now = new Date();
+  const tawassulNight = (now.getDay() === 2 && now.getHours() >= 15) || (now.getDay() === 3 && now.getHours() < 5);
   const ids = members.map((m) => m.id);
   const pair = members.slice(0, 2);
   const dayN = Math.min(40, Math.max(1, diffDays(today, settings.cycleStart) + 1));
@@ -88,9 +91,26 @@ export default function Dashboard() {
 
       <section className="mx-auto max-w-5xl px-4 pt-8">
         <h2 className="h2">اليوم</h2>
+        {/* ليلة الأربعاء: الثلاثاء من العصر لين فجر الأربعاء */}
+        {tawassulNight && (
+          <Link href="/read/tawassul" className="mt-3 flex items-center gap-4 rounded-2xl border-2 border-ahd bg-card p-4">
+            <span className="text-3xl" aria-hidden>🌙</span>
+            <span className="flex-1">
+              <b className="block font-serif text-2xl">الليلة ليلة الأربعاء</b>
+              <small className="text-mute">يُستحب فيها دعاء التوسل، اضغط واقرأه</small>
+            </span>
+            <span className="text-ahd" aria-hidden>←</span>
+          </Link>
+        )}
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           {KINDS.map((k) => <TodayCard key={k.kind} {...k} color={COLOR[k.kind]} />)}
         </div>
+        <nav className="mt-4 flex flex-wrap items-center gap-2 text-sm" aria-label="الأدعية والزيارات">
+          <span className="text-mute">📖 اقرأ:</span>
+          {READ_SLUGS.map((s) => (
+            <Link key={s} href={`/read/${s}`} className="rounded-full border border-line bg-card px-3 py-1.5">{TEXTS[s].title}</Link>
+          ))}
+        </nav>
       </section>
 
       <section className="mx-auto max-w-5xl px-4 pt-10">
