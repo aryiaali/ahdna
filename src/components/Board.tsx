@@ -1,0 +1,148 @@
+"use client";
+
+import { useMemo } from "react";
+import { useApp } from "./AppData";
+import Avatar, { displayName } from "./Avatar";
+import { addDays, fmtNum } from "@/lib/dates";
+import { countOn } from "@/lib/stats";
+import { DHIKR_PER_POINT, POINTS, dayScore, winners } from "@/lib/score";
+import { KINDS, type Profile } from "@/lib/types";
+import { DEFAULTS, SHORT, TONES } from "@/lib/wird";
+
+const KIND_COLOR = { ashura: "var(--ashura)", ahd: "var(--ahd)", zahra: "var(--zahra)" } as const;
+const KIND_SHORT = { ashura: "زيارة عاشوراء", ahd: "دعاء العهد", zahra: "تسبيحة الزهراء ع" } as const;
+const GOLD = "#e0b13a";
+
+/** منصة التتويج وجدول كل العبادات والأذكار ليوم واحد */
+export default function Board({ day }: { day: string }) {
+  const { me, members, index, wird, today } = useApp();
+  const uids = members.map((m) => m.id);
+  const scores = members.map((m) => dayScore(index, wird, m.id, day));
+  const win = winners(index, wird, uids, day);
+  const isToday = day === today;
+
+  // تيجان آخر ٧ أيام
+  const crowns = useMemo(() => {
+    const c = new Map<string, number>();
+    for (let i = 0; i < 7; i++) for (const u of winners(index, wird, uids, addDays(today, -i))) c.set(u, (c.get(u) ?? 0) + 1);
+    return c;
+  }, [index, wird, today, uids.join()]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // صفوف الأذكار: كل ذكر قاله أحد في هذا اليوم
+  const dhikrRows = useMemo(() => {
+    const docs = members.map((m) => wird.find((w) => w.uid === m.id && w.day === day));
+    const ids = new Set<string>();
+    docs.forEach((d) => d && Object.entries(d.counts).forEach(([id, n]) => n > 0 && ids.add(id)));
+    const order = (id: string) => { const i = DEFAULTS.findIndex((d) => d.id === id); return i < 0 ? 999 : i; };
+    return [...ids].sort((a, b) => order(a) - order(b)).map((id) => ({
+      id,
+      label: SHORT[id] ?? docs.find((d) => d?.labels[id])?.labels[id] ?? "ذكر",
+      color: TONES[id]?.b ?? "var(--mute)",
+      values: docs.map((d) => d?.counts[id] ?? 0),
+    }));
+  }, [members, wird, day]);
+
+  const kindRows = KINDS.map((k) => ({ id: k.kind, label: KIND_SHORT[k.kind], color: KIND_COLOR[k.kind], values: members.map((m) => countOn(index, m.id, k.kind, day)) }));
+
+  // ترتيب المنصة: الفايز بالنص، واللي بعده على الجنب
+  const ranked = members.map((m, i) => ({ m, p: scores[i] })).sort((a, b) => b.p - a.p);
+  const podium = ranked.length >= 2 ? [ranked[1], ranked[0], ...ranked.slice(2)] : ranked;
+  const tie = win.length > 1;
+
+  return (
+    <>
+      <section className="card mt-4 overflow-hidden p-0" aria-label="منصة التتويج">
+        <div className="px-4 pt-4 text-center sm:px-5">
+          <h2 className="font-serif text-2xl font-bold">منصة التتويج 👑</h2>
+          <p className="mt-1 text-sm text-mute">
+            {!win.length ? (isToday ? "لسه محد بدأ اليوم، يلا مين يسبق؟" : "ما فيه عبادات مسجّلة هاليوم")
+              : tie ? "تعادل! الاثنين فايزين 🤍"
+              : `${isToday ? "متصدّر اليوم" : "فايز هاليوم"}: ${displayName(members.find((m) => m.id === win[0]), me.id)}`}
+          </p>
+        </div>
+
+        <div className="mt-4 flex items-end justify-center gap-3 px-4 sm:gap-6">
+          {podium.map(({ m, p }) => {
+            const won = win.includes(m.id);
+            const h = !win.length ? 70 : won ? 120 : 76;
+            return (
+              <div key={m.id} className="flex w-32 flex-col items-center sm:w-36">
+                <span className={`text-3xl leading-none transition ${won ? "" : "opacity-0"}`} aria-hidden>👑</span>
+                <span className="mt-1 rounded-full p-[3px]" style={{ background: won ? GOLD : "transparent" }}>
+                  <Avatar p={m} size={won ? 64 : 52} />
+                </span>
+                <b className="mt-1.5 max-w-full truncate text-base">{displayName(m, me.id)}</b>
+                <div className="mt-2 grid w-full place-items-center rounded-t-2xl text-white shadow-inner transition-all"
+                  style={{ height: h, background: won ? `linear-gradient(180deg,${GOLD},#b07d12)` : "linear-gradient(180deg,#b9b2a6,#8f877a)" }}>
+                  <span className="text-center leading-tight">
+                    <b className="block text-3xl tabular-nums">{fmtNum(p)}</b>
+                    <small className="text-xs opacity-90">نقطة</small>
+                  </span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        <div className="border-t border-line bg-empty/40 px-4 py-2.5 text-center text-sm">
+          تيجان آخر ٧ أيام:{" "}
+          {members.map((m, i) => (
+            <span key={m.id}>{i > 0 && " · "}{displayName(m, me.id)} <b>👑 {fmtNum(crowns.get(m.id) ?? 0)}</b></span>
+          ))}
+        </div>
+      </section>
+
+      <section className="card mt-4 overflow-x-auto p-0" aria-label="جدول العبادات">
+        <table className="w-full min-w-[320px] border-collapse text-start">
+          <thead>
+            <tr className="border-b border-line text-sm text-mute">
+              <th className="px-4 py-3 text-start font-medium">العبادة</th>
+              {members.map((m) => (
+                <th key={m.id} className="px-2 py-3 font-medium">
+                  <span className="flex flex-col items-center gap-1"><Avatar p={m} size={28} /><span className="max-w-20 truncate">{displayName(m, me.id)}</span></span>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            <Group title="العبادات" cols={members.length} />
+            {kindRows.map((r) => <Row key={r.id} {...r} members={members} />)}
+            <Group title="الأذكار" cols={members.length} />
+            {dhikrRows.length ? dhikrRows.map((r) => <Row key={r.id} {...r} members={members} />)
+              : <tr><td colSpan={members.length + 1} className="px-4 py-3 text-center text-sm text-mute">ما فيه أذكار مسجّلة هاليوم</td></tr>}
+            <tr className="border-t-2 border-line bg-empty/40">
+              <td className="px-4 py-3 font-bold">النقاط</td>
+              {scores.map((p, i) => (
+                <td key={members[i].id} className="px-2 py-3 text-center text-lg font-bold tabular-nums" style={win.includes(members[i].id) ? { color: "#a87610" } : undefined}>
+                  {win.includes(members[i].id) && "👑 "}{fmtNum(p)}
+                </td>
+              ))}
+            </tr>
+          </tbody>
+        </table>
+      </section>
+      <p className="mt-2 px-1 text-xs leading-relaxed text-mute">
+        النقاط: زيارة عاشوراء {fmtNum(POINTS.ashura)}، دعاء العهد {fmtNum(POINTS.ahd)}، كل تسبيحة زهراء {fmtNum(POINTS.zahra)}، وكل {fmtNum(DHIKR_PER_POINT)} ذكر من الورد نقطة.
+      </p>
+    </>
+  );
+}
+
+function Group({ title, cols }: { title: string; cols: number }) {
+  return <tr><td colSpan={cols + 1} className="bg-empty/40 px-4 py-1.5 text-xs font-semibold text-mute">{title}</td></tr>;
+}
+
+function Row({ label, color, values, members }: { label: string; color: string; values: number[]; members: Profile[] }) {
+  const top = Math.max(...values);
+  return (
+    <tr className="border-b border-line last:border-0">
+      <td className="px-4 py-2.5">
+        <span className="flex items-center gap-2"><span className="h-3 w-3 shrink-0 rounded-full" style={{ background: color }} aria-hidden />{label}</span>
+      </td>
+      {values.map((v, i) => (
+        <td key={members[i].id} className={`px-2 py-2.5 text-center tabular-nums ${v && v === top ? "font-bold" : v ? "" : "text-mute"}`}>
+          {v ? fmtNum(v) : "—"}
+        </td>
+      ))}
+    </tr>
+  );
+}

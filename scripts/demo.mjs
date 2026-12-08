@@ -50,6 +50,7 @@ const val = (v) =>
   v === null ? { nullValue: null }
   : v instanceof Date ? { timestampValue: v.toISOString() }
   : typeof v === "number" ? { integerValue: String(v) }
+  : typeof v === "object" ? { mapValue: { fields: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, val(x)])) } }
   : { stringValue: String(v) };
 async function put(path, obj) {
   const fields = Object.fromEntries(Object.entries(obj).map(([k, v]) => [k, val(v)]));
@@ -90,6 +91,16 @@ if (now > at(0, 4, 20)) plan.push(["demo-sayed", "ahd", 0, 4, 20]);
 for (const [uid, kind, d, h, m] of plan) {
   const t = at(d, h, m), day = key(t);
   await put(`readings/${uid}_${kind}_${day}`, { uid, kind, day, count: 1, firstAt: t, lastAt: t });
+}
+// أذكار الورد: اليوم وأمس
+for (const [uid, d, counts] of [
+  ["demo-sayed", 0, { salawat: 100, "ya-ali": 110, istighfar: 40 }],
+  ["demo-aria", 0, { salawat: 150, fatima: 100, faraj: 33 }],
+  ["demo-sayed", 1, { salawat: 100, "ya-hussain": 100 }],
+  ["demo-aria", 1, { salawat: 50 }],
+]) {
+  const day = key(at(d, 12, 0));
+  await put(`wird/${uid}_${day}`, { uid, day, counts, labels: {}, at: now });
 }
 console.log(`\n  ✓ بيانات تجريبية: ${plan.length} قراءة\n  ← افتح http://localhost:3000 واختر «دخول تجريبي»\n`);
 process.exit(await run("npx", ["next", "dev", "-p", "3000"]));

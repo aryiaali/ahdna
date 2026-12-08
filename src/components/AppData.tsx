@@ -7,6 +7,7 @@ import { db } from "@/lib/firebase";
 import { addDays, todayKey } from "@/lib/dates";
 import { indexReadings, type ReadingIndex } from "@/lib/stats";
 import WhoAmI from "./WhoAmI";
+import { wirdId, type WirdDay } from "@/lib/wird";
 import { MAX_COUNT, readingId, type Kind, type Profile, type Reading, type Settings } from "@/lib/types";
 
 type Ctx = {
@@ -21,6 +22,9 @@ type Ctx = {
   synced: boolean;
   error: string;
   setCount: (kind: Kind, day: string, count: number) => Promise<void>;
+  /** أذكار الورد لكل واحد باليوم */
+  wird: WirdDay[];
+  saveWird: (day: string, counts: Record<string, number>, labels: Record<string, string>) => Promise<void>;
   updateProfile: (patch: Partial<Pick<Profile, "name" | "photo">>) => Promise<void>;
   updateSettings: (patch: Partial<Settings>) => Promise<void>;
 };
@@ -38,6 +42,7 @@ const HISTORY_DAYS = 400;
 export default function AppData({ user, children }: { user: User; children: React.ReactNode }) {
   const [profiles, setProfiles] = useState<Profile[] | null>(null);
   const [readings, setReadings] = useState<Reading[]>([]);
+  const [wird, setWird] = useState<WirdDay[]>([]);
   const [settings, setSettings] = useState<Settings | null>(null);
   const [today, setToday] = useState(todayKey);
   const [synced, setSynced] = useState(false);
@@ -90,6 +95,9 @@ export default function AppData({ user, children }: { user: User; children: Reac
         setSynced(!s.metadata.fromCache);
         if (!s.metadata.fromCache) setError("");
       }, onErr),
+      onSnapshot(query(collection(db, "wird"), where("day", ">=", since)), (s) => {
+        setWird(s.docs.map((d) => ({ uid: d.get("uid"), day: d.get("day"), counts: d.get("counts") ?? {}, labels: d.get("labels") ?? {} })));
+      }, onErr),
       onSnapshot(doc(db, "settings", "shared"), (s) => {
         if (s.exists()) setSettings({ cycleStart: s.get("cycleStart"), hijriOffset: s.get("hijriOffset") ?? 0 });
       }, onErr),
@@ -111,6 +119,14 @@ export default function AppData({ user, children }: { user: User; children: Reac
       setError("ما انحفظت القراءة، حاول مرة ثانية");
     }
   }, [user.uid, readings]);
+
+  const saveWird = useCallback(async (day: string, counts: Record<string, number>, labels: Record<string, string>) => {
+    const ref = doc(db, "wird", wirdId(user.uid, day));
+    try {
+      if (!Object.keys(counts).length) await deleteDoc(ref);
+      else await setDoc(ref, { uid: user.uid, day, counts, labels, at: serverTimestamp() });
+    } catch {}
+  }, [user.uid]);
 
   const updateProfile = useCallback(async (patch: Partial<Pick<Profile, "name" | "photo">>) => {
     const cur = profiles?.find((p) => p.id === user.uid);
@@ -139,7 +155,7 @@ export default function AppData({ user, children }: { user: User; children: Reac
   const members = [me, ...profiles.filter((p) => p.id !== me.id).sort((a, b) => (a.id < b.id ? -1 : 1))];
 
   return (
-    <AppContext.Provider value={{ me, members, settings, index, readings, today, synced, error, setCount, updateProfile, updateSettings }}>
+    <AppContext.Provider value={{ me, members, settings, index, readings, wird, today, synced, error, setCount, saveWird, updateProfile, updateSettings }}>
       {children}
     </AppContext.Provider>
   );

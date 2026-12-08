@@ -1,74 +1,72 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useApp } from "./AppData";
 import { fmtNum } from "@/lib/dates";
 
-type Dhikr = { id: string; text: string; target: number };
-const DEFAULTS: Dhikr[] = [
-  { id: "salawat", text: "اللهم صلِّ على محمد وآل محمد", target: 100 },
-  { id: "fatima", text: "اللهم صلِّ على فاطمة وأبيها وبعلها وبنيها والسر المستودع فيها بعدد ما أحاط به علمك", target: 100 },
-  { id: "faraj", text: "اللهم عجّل لوليك الفرج", target: 100 },
-  { id: "istighfar", text: "أستغفر الله ربي وأتوب إليه", target: 100 },
-  { id: "tahlil", text: "لا إله إلا الله", target: 100 },
-  { id: "hawqala", text: "لا حول ولا قوة إلا بالله العلي العظيم", target: 100 },
-  { id: "subhan", text: "سبحان الله وبحمده سبحان الله العظيم", target: 100 },
-  { id: "ya-ali", text: "يا علي", target: 110 },
-  { id: "ya-hussain", text: "يا حسين", target: 100 },
-];
-/** لون لكل ذكر: [غامق، فاتح، لون الحلقة] */
-type Tone = { a: string; b: string; ring: string };
-const TONES: Record<string, Tone> = {
-  salawat: { a: "#0c4a3a", b: "#1f8a68", ring: "#f3d27a" },     // أخضر زمردي وذهبي
-  fatima: { a: "#5e1846", b: "#b04a8c", ring: "#ffd6f0" },     // فوشي وردي
-  faraj: { a: "#1b2a5c", b: "#3b5bb5", ring: "#b9cdfc" },       // أزرق ملكي
-  istighfar: { a: "#0f4f55", b: "#2a9d9a", ring: "#b8f1ea" },   // فيروزي
-  tahlil: { a: "#6b4a12", b: "#c08a2a", ring: "#ffe8a8" },      // ذهبي
-  hawqala: { a: "#3f1f5c", b: "#7b4bb0", ring: "#e2cdfb" },     // بنفسجي
-  subhan: { a: "#7a2741", b: "#c9567a", ring: "#ffd3df" },      // وردي
-  "ya-ali": { a: "#8a6400", b: "#f2c418", ring: "#fff6c2" },    // أصفر
-  "ya-hussain": { a: "#5a0f1c", b: "#a3243b", ring: "#ffc9d1" }, // أحمر
-};
-const EXTRA: Tone[] = [
-  { a: "#14405c", b: "#2f7fb0", ring: "#c4e6fb" },
-  { a: "#5c3a14", b: "#b0742f", ring: "#fbe0c4" },
-  { a: "#4a1f45", b: "#9a4590", ring: "#f6cdf0" },
-  { a: "#2e4a14", b: "#6a9a2f", ring: "#e2f6c4" },
-];
-const toneOf = (list: Dhikr[], id: string) => TONES[id] ?? EXTRA[Math.max(0, list.filter((d) => !TONES[d.id]).findIndex((d) => d.id === id)) % EXTRA.length];
-
-/** الأذكار الجديدة تنضاف للقائمة المحفوظة بعد الذكر اللي قبلها */
-function withDefaults(list: Dhikr[]): Dhikr[] {
-  const out = [...list];
-  DEFAULTS.forEach((d, i) => {
-    if (out.some((x) => x.id === d.id)) return;
-    const prev = i ? out.findIndex((x) => x.id === DEFAULTS[i - 1].id) : -1;
-    out.splice(prev + 1, 0, d);
-  });
-  return out;
-}
+import { DEFAULTS, toneOf, withDefaults, type Dhikr } from "@/lib/wird";
 
 type Store = { list: Dhikr[]; sel: string; day: string; counts: Record<string, number> };
 const KEY = "ahdna:wird";
 
 export default function Wird() {
-  const { today } = useApp();
+  const { today, me, wird, saveWird } = useApp();
   const [st, setSt] = useState<Store>({ list: DEFAULTS, sel: DEFAULTS[0].id, day: today, counts: {} });
   const [adding, setAdding] = useState(false);
   const [nt, setNt] = useState(""); const [ng, setNg] = useState("100");
 
+  // نقرأ المحفوظ مرة وحدة لكل يوم (React في وضع التطوير يشغّل التأثير مرتين)
+  const loaded = useRef("");
+  const dirty = useRef(false);
   useEffect(() => {
+    if (loaded.current === today) return;
+    loaded.current = today;
     try {
       const v = JSON.parse(localStorage.getItem(KEY) ?? "null") as Store | null;
+      // أعداد اليوم اللي انحسبت قبل ما يصير الجدول مشترك ترتفع بعد
+      if (v && v.day === today && Object.values(v.counts ?? {}).some((n) => n > 0)) dirty.current = true;
       if (v) setSt({ ...v, list: v.list?.length ? withDefaults(v.list) : DEFAULTS, ...(v.day !== today ? { day: today, counts: {} } : {}) });
     } catch {}
   }, [today]);
   useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {} }, [st]);
 
+  // نفس اليوم من جهاز ثاني: ناخذ الأكبر لكل ذكر (مرة وحدة لما توصل البيانات)
+  const merged = useRef("");
+  const remote = wird.find((w) => w.uid === me.id && w.day === today);
+  useEffect(() => {
+    if (!remote || merged.current === today) return;
+    merged.current = today;
+    setSt((p) => {
+      if (p.day !== today) return p;
+      const counts = { ...p.counts };
+      let list = p.list;
+      for (const [id, n] of Object.entries(remote.counts)) {
+        if (typeof n === "number" && n > (counts[id] ?? 0)) counts[id] = n;
+        if (!list.some((d) => d.id === id) && remote.labels[id]) list = [...list, { id, text: remote.labels[id], target: 0 }];
+      }
+      return { ...p, counts, list };
+    });
+  }, [remote, today]);
+
+  // نرفع العدد للجدول المشترك بعد ما يوقف الضغط شوي
+  useEffect(() => {
+    if (st.day !== today || !dirty.current) return;
+    const t = setTimeout(() => {
+      const counts: Record<string, number> = {}, labels: Record<string, string> = {};
+      for (const d of st.list) {
+        const n = st.counts[d.id] ?? 0;
+        if (n > 0) { counts[d.id] = Math.min(1_000_000, n); if (!DEFAULTS.some((x) => x.id === d.id)) labels[d.id] = d.text.slice(0, 120); }
+      }
+      const same = remote && JSON.stringify(remote.counts) === JSON.stringify(counts) && JSON.stringify(remote.labels) === JSON.stringify(labels);
+      if (!same && (Object.keys(counts).length || remote)) saveWird(today, counts, labels);
+    }, 1200);
+    return () => clearTimeout(t);
+  }, [st, today]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const cur = st.list.find((d) => d.id === st.sel) ?? st.list[0];
   const n = st.counts[cur.id] ?? 0;
   const done = cur.target > 0 && n >= cur.target;
-  const setN = (v: number) => setSt((p) => ({ ...p, counts: { ...p.counts, [cur.id]: Math.max(0, v) } }));
+  const setN = (v: number) => { dirty.current = true; setSt((p) => ({ ...p, counts: { ...p.counts, [cur.id]: Math.max(0, v) } })); };
   const tap = () => {
     const v = n + 1;
     try { navigator.vibrate?.(cur.target && v === cur.target ? [120, 60, 120] : 10); } catch {}
@@ -82,9 +80,10 @@ export default function Wird() {
   const add = () => {
     const text = nt.trim().slice(0, 120); if (!text) return;
     const d = { id: "c" + Date.now(), text, target: Math.max(0, Math.min(100000, parseInt(ng) || 0)) };
+    dirty.current = true;
     setSt((p) => ({ ...p, list: [...p.list, d], sel: d.id })); setNt(""); setNg("100"); setAdding(false);
   };
-  const remove = (id: string) => setSt((p) => { const list = p.list.filter((d) => d.id !== id); return { ...p, list: list.length ? list : DEFAULTS, sel: list[0]?.id ?? DEFAULTS[0].id }; });
+  const remove = (id: string) => { dirty.current = true; setSt((p) => { const list = p.list.filter((d) => d.id !== id); return { ...p, list: list.length ? list : DEFAULTS, sel: list[0]?.id ?? DEFAULTS[0].id }; }); };
 
   const tone = toneOf(st.list, cur.id);
   const R = 46, C = 2 * Math.PI * R, pct = cur.target ? Math.min(1, n / cur.target) : 0;

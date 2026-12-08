@@ -92,6 +92,21 @@ service cloud.firestore {
       allow delete: if isUs() && resource.data.uid == request.auth.uid;
     }
 
+    match /wird/{id} {
+      allow read: if isUs();
+      allow create, update: if isUs()
+        && request.resource.data.keys().hasOnly(['uid', 'day', 'counts', 'labels', 'at'])
+        && request.resource.data.uid == request.auth.uid
+        && isDay(request.resource.data.day)
+        && id == request.auth.uid + '_' + request.resource.data.day
+        && request.resource.data.counts is map
+        && request.resource.data.counts.size() <= 60
+        && request.resource.data.labels is map
+        && request.resource.data.labels.size() <= 60
+        && request.resource.data.at == request.time;
+      allow delete: if isUs() && resource.data.uid == request.auth.uid;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

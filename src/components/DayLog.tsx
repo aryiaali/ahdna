@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useApp } from "./AppData";
 import Avatar, { displayName } from "./Avatar";
+import Board from "./Board";
 import { addDays, fmtDay, fmtHijri } from "@/lib/dates";
 import { DEFAULT_END, DEFAULT_START, hourLabel, loadReminder } from "@/lib/reminders";
 import { KINDS, type Kind, type Reading } from "@/lib/types";
@@ -49,7 +50,10 @@ export default function DayLog() {
         <button className="btn w-11 px-0" onClick={() => setDay(addDays(day, 1))} disabled={isToday} aria-label="اليوم اللي بعد">←</button>
       </div>
 
-      <section className="card mt-4 p-4 sm:p-5">
+      <Board day={day} />
+
+      <h2 className="mt-8 font-serif text-2xl font-bold">أوقات القراءة</h2>
+      <section className="card mt-3 p-4 sm:p-5">
         {/* محور الساعات: من اليمين (منتصف الليل) لليسار */}
         <div className="relative ms-[112px] h-5 text-[11px] text-mute" aria-hidden>
           {TICKS.map((h) => (
