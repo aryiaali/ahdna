@@ -4,6 +4,7 @@
 // data.type:
 //   "remind"  تذكير بدعاء العهد، وفيه زر «قرأته ✓» يسجّل القراءة مباشرة
 //   "partner" إشعار إن الشريك قرأ
+//   "note"    رسالة جديدة في «أمان القائم»
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
@@ -13,6 +14,7 @@ self.addEventListener("push", (event) => {
   try { payload = event.data ? event.data.json() : {}; } catch { payload = {}; }
   const d = payload.data || payload.notification || {};
   const isRemind = (d.type || "remind") === "remind";
+  const isNote = d.type === "note";
   event.waitUntil(
     self.registration.showNotification(d.title || "دعاء العهد", {
       body: d.body || "صباح الخير، هذا تذكير بدعاء العهد",
@@ -21,11 +23,11 @@ self.addEventListener("push", (event) => {
       dir: "rtl",
       lang: "ar",
       // التذكير الجديد يستبدل القديم بدل ما تتكدّس
-      tag: isRemind ? "ahd-reminder" : `partner-${d.kind || "ahd"}`,
+      tag: isRemind ? "ahd-reminder" : isNote ? "note" : `partner-${d.kind || "ahd"}`,
       renotify: true,
       // الأزرار ما تطلع في الآيفون، هناك الضغط على الإشعار يفتح التطبيق مع زر التأكيد
       actions: isRemind ? [{ action: "done", title: "قرأته ✓" }] : [],
-      data: { url: isRemind ? "/?remind=ahd" : "/log/" },
+      data: { url: isRemind ? "/?remind=ahd" : isNote ? "/support/" : "/log/" },
     }),
   );
 });

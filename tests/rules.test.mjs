@@ -161,6 +161,34 @@ await no("B opens a circle he's not in", setDoc(doc(B, "users/b"), { circle: "c2
 await no("circles list too long", setDoc(doc(B, "users/b"), { circle: "c1", circles: Array.from({ length: 11 }, (_, i) => "c" + i), updatedAt: now() }));
 await no("circles not a list", setDoc(doc(B, "users/b"), { circle: "c1", circles: "c1", updatedAt: now() }));
 
+// --- معرض الصور (لآريا وسيد محمد بس) ---
+await env.withSecurityRulesDisabled(async (c) => {
+  const f = c.firestore();
+  await setDoc(doc(f, "circles/g1"), { name: "g", code: "GGGG22", owner: "a", memberCount: 3 });
+  for (const u of ["a", "b", "x"]) await setDoc(doc(f, "circles/g1/members", u), { name: u });
+  await setDoc(doc(f, "circles/g1/private/gallery"), { uids: ["a", "b"] });
+  await setDoc(doc(f, "circles/c9/private/gallery"), { uids: ["a"] });
+});
+const pic = (db, uid, id, over = {}) => {
+  const b = writeBatch(db);
+  b.set(doc(db, "circles/g1/gallery", id), { uid, thumb: jpeg, at: now(), ...over });
+  b.set(doc(db, "circles/g1/photos", id), { uid, photo: jpeg + "B".repeat(400000) });
+  return b.commit();
+};
+await ok("A adds a photo", pic(A, "a", "p1"));
+await ok("B lists gallery", getDocs(collection(B, "circles/g1/gallery")));
+await ok("B opens full photo", getDoc(doc(B, "circles/g1/photos/p1")));
+await no("X (member, not allowed) lists gallery", getDocs(collection(X, "circles/g1/gallery")));
+await no("X opens photo", getDoc(doc(X, "circles/g1/photos/p1")));
+await no("X adds a photo", pic(X, "x", "p2"));
+await no("B adds photo as A", pic(B, "a", "p3"));
+await no("thumb only, no full photo", setDoc(doc(B, "circles/g1/gallery/p4"), { uid: "b", thumb: jpeg, at: now() }));
+await no("not a jpeg", pic(B, "b", "p5", { thumb: "data:image/png;base64,AAAA" }));
+await no("B deletes A's photo", deleteDoc(doc(B, "circles/g1/gallery/p1")));
+await ok("A deletes own photo", deleteDoc(doc(A, "circles/g1/gallery/p1")));
+await ok("A deletes own full photo", deleteDoc(doc(A, "circles/g1/photos/p1")));
+await no("A not a member of c9 even if listed", getDocs(collection(A, "circles/c9/gallery")));
+
 // --- البيانات القديمة (قبل المجموعات) ما تنقرأ ---
 await no("A reads old top-level readings", getDocs(collection(A, "readings")));
 

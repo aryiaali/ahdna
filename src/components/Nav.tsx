@@ -2,6 +2,7 @@
 
 import Link from "./Link";
 import { usePathname } from "next/navigation";
+import { useUnread } from "./MessageAlert";
 
 const ITEMS = [
   { href: "/", label: "الرئيسية", d: "M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z" },
@@ -14,6 +15,7 @@ const ITEMS = [
 
 export default function Nav() {
   const path = usePathname();
+  const unread = useUnread();
   return (
     <nav
       aria-label="التنقل"
@@ -27,12 +29,13 @@ export default function Nav() {
               <Link
                 href={it.href}
                 aria-current={on ? "page" : undefined}
-                className={`flex min-h-16 flex-col items-center justify-center gap-1 text-xs ${on ? "text-ink" : "text-mute"}`}
+                className={`relative flex min-h-16 flex-col items-center justify-center gap-1 text-xs ${on ? "text-ink" : "text-mute"}`}
               >
                 <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={on ? 2.2 : 1.7} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                   <path d={it.d} />
                 </svg>
                 {it.label}
+                {it.href === "/support" && unread && <span className="absolute top-2 h-2.5 w-2.5 translate-x-3 rounded-full bg-ashura" aria-label="رسالة جديدة" />}
               </Link>
             </li>
           );

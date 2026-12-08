@@ -52,6 +52,7 @@ const val = (v) =>
   v === null ? { nullValue: null }
   : v instanceof Date ? { timestampValue: v.toISOString() }
   : typeof v === "number" ? { integerValue: String(v) }
+  : Array.isArray(v) ? { arrayValue: { values: v.map(val) } }
   : typeof v === "object" ? { mapValue: { fields: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, val(x)])) } }
   : { stringValue: String(v) };
 async function put(path, obj) {
@@ -81,6 +82,7 @@ const C = `circles/${CIRCLE}`;
 const inCircle = DEMO.slice(0, 2);
 await put(C, { name: "بيتنا", code: CODE, owner: inCircle[0].uid, createdAt: now, cycleStart: key(at(12, 0, 0)), hijriOffset: 0, memberCount: inCircle.length });
 await put(`codes/${CODE}`, { circle: CIRCLE });
+await put(`${C}/private/gallery`, { uids: inCircle.map((p) => p.uid) });
 for (const p of inCircle) {
   await put(`${C}/members/${p.uid}`, { name: p.name, photo: null, updatedAt: now, code: CODE });
   await put(`users/${p.uid}`, { circle: CIRCLE, updatedAt: now });

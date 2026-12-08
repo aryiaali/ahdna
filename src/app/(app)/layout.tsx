@@ -3,6 +3,7 @@
 import AuthGate from "@/components/AuthGate";
 import Nav from "@/components/Nav";
 import Surprise from "@/components/Surprise";
+import MessageAlert from "@/components/MessageAlert";
 import OccasionMood from "@/components/OccasionMood";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
@@ -12,6 +13,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <Nav />
       <Surprise />
       <OccasionMood />
+      <MessageAlert />
     </AuthGate>
   );
 }

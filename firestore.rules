@@ -150,6 +150,37 @@ service cloud.firestore {
         allow delete: if isMember(cid) && resource.data.uid == me();
       }
 
+      // معرض الصور المشترك: للأشخاص المكتوبين في private/gallery بس (آريا وسيد محمد)
+      function inGallery() {
+        let g = /databases/$(database)/documents/circles/$(cid)/private/gallery;
+        return isMember(cid) && exists(g) && me() in get(g).data.uids;
+      }
+      function jpeg(v, max) {
+        return v is string && v.size() < max && v.matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+$');
+      }
+      // gallery: الصورة المصغّرة والبيانات (تنعرض كقائمة)، photos: الصورة الكاملة بنفس الرقم
+      match /gallery/{id} {
+        allow read: if inGallery();
+        allow create: if inGallery()
+          && data().keys().hasOnly(['uid', 'thumb', 'at'])
+          && data().uid == me()
+          && jpeg(data().thumb, 150000)
+          && data().at == request.time
+          && getAfter(/databases/$(database)/documents/circles/$(cid)/photos/$(id)).data.uid == me();
+        allow update: if false;
+        allow delete: if inGallery() && resource.data.uid == me();
+      }
+      match /photos/{id} {
+        allow read: if inGallery();
+        allow create: if inGallery()
+          && data().keys().hasOnly(['uid', 'photo'])
+          && data().uid == me()
+          && jpeg(data().photo, 950000)
+          && existsAfter(/databases/$(database)/documents/circles/$(cid)/gallery/$(id));
+        allow update: if false;
+        allow delete: if inGallery() && resource.data.uid == me();
+      }
+
       // أشياء خاصة بالمجموعة (مثل صورة المفاجأة)، تنحط من لوحة التحكم بس
       match /private/{doc} {
         allow read: if isMember(cid);

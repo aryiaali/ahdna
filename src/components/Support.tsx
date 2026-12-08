@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { addDoc, collection, limit, onSnapshot, orderBy, query, serverTimestamp, type Timestamp } from "firebase/firestore";
+import { addDoc, collection, deleteDoc, doc, limit, onSnapshot, orderBy, query, serverTimestamp, type Timestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { useApp } from "./AppData";
 import Link from "./Link";
@@ -13,11 +13,11 @@ import { riwayaOf } from "@/lib/kamil";
 import { countOn } from "@/lib/stats";
 import { MAX_COUNT } from "@/lib/types";
 import { POINTS } from "@/lib/score";
+import { SEEN_KEY } from "./MessageAlert";
 import { FIRST_CIRCLE } from "@/lib/circle";
 
 type Note = { id: string; uid: string; text: string; at: Timestamp | null };
 const CHIPS = ["أنا فخورة فيك 🤍", "الله يقوّيك", "أنا معك دايماً", "ادعيلي", "تعبان اليوم", "احتاج أسمع صوتك"];
-export const SEEN_KEY = "ahdna:notesSeen";
 
 export default function Support() {
   const { me, members, today, circle, index, setCount } = useApp();
@@ -85,6 +85,10 @@ export default function Support() {
     setText(""); setErr("");
     try { await addDoc(collection(db, "circles", circle.id, "notes"), { uid: me.id, text: v, at: serverTimestamp() }); }
     catch { setErr("ما انرسلت، حاول مرة ثانية."); setText(v); }
+  };
+  const remove = async (id: string) => {
+    if (!confirm("تحذف هالرسالة؟ بتنحذف عند الكل.")) return;
+    try { await deleteDoc(doc(db, "circles", circle.id, "notes", id)); } catch { setErr("ما انحذفت، حاول مرة ثانية."); }
   };
   const who = (uid: string) => displayName(members.find((m) => m.id === uid), me.id);
   const time = (t: Timestamp | null) => t ? t.toDate().toLocaleString("ar-SA", { weekday: "short", hour: "numeric", minute: "2-digit" }) : "…";
@@ -175,7 +179,10 @@ export default function Support() {
             const mine = n.uid === me.id;
             return (
               <div key={n.id} className={`max-w-[85%] rounded-2xl border px-4 py-3 ${mine ? "ms-auto border-ahd/40 bg-card" : "me-auto border-line bg-empty"}`}>
-                <small className="block text-xs text-mute">{mine ? "أنا" : who(n.uid)} · {time(n.at)}</small>
+                <small className="flex items-center justify-between gap-3 text-xs text-mute">
+                  <span>{mine ? "أنا" : who(n.uid)} · {time(n.at)}</span>
+                  {mine && <button onClick={() => remove(n.id)} aria-label="حذف الرسالة" className="-m-2 p-2 text-mute hover:text-ashura">🗑 حذف</button>}
+                </small>
                 <p className="mt-1 whitespace-pre-wrap text-lg leading-relaxed">{n.text}</p>
               </div>
             );
