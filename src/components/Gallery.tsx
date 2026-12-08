@@ -7,6 +7,7 @@ import { useApp } from "./AppData";
 import Link from "./Link";
 import { displayName } from "./Avatar";
 import { fmtNum } from "@/lib/dates";
+import PushPrompt from "./PushPrompt";
 
 type Pic = { id: string; uid: string; thumb: string; at: Timestamp | null };
 
@@ -165,6 +166,7 @@ export default function Gallery() {
           <p className="text-center text-mute">{checked ? "هالمعرض خاص." : "لحظة…"}</p>
         ) : (
           <>
+            <PushPrompt />
             <label className={`flex cursor-pointer items-center justify-center gap-2 rounded-2xl bg-ahd px-5 py-4 text-lg font-bold text-white ${busy ? "pointer-events-none opacity-70" : ""}`}>
               {busy ? `جاري الرفع ${fmtNum(busy.i)} من ${fmtNum(busy.n)}…` : "＋ أضف صور"}
               <input type="file" accept="image/*" multiple className="sr-only" disabled={!!busy}

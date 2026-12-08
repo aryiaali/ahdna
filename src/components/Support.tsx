@@ -14,6 +14,7 @@ import { countOn } from "@/lib/stats";
 import { MAX_COUNT } from "@/lib/types";
 import { POINTS } from "@/lib/score";
 import { SEEN_KEY } from "./MessageAlert";
+import PushPrompt from "./PushPrompt";
 import { isOnline, lastSeenLabel, markSeen, usePresence } from "./Presence";
 import { FIRST_CIRCLE } from "@/lib/circle";
 
@@ -195,6 +196,7 @@ export default function Support() {
         </div>
       </header>
       <section className="mx-auto max-w-3xl px-4 py-5">
+        <PushPrompt />
         {others.length > 0 && (
           <div className="mb-4 flex flex-wrap gap-2">
             {others.map((m) => {

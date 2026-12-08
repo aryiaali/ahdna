@@ -50,6 +50,23 @@ export async function enableOnThisDevice(uid: string, start: number, end: number
   try { localStorage.setItem(TOKEN_KEY, token); } catch {}
 }
 
+/** يسجّل هذا الجهاز للإشعارات (الرسائل والصور) بدون ما يغيّر تذكير دعاء العهد. لازم ينادى من ضغطة زر. */
+export async function registerDevice(uid: string) {
+  const perm = await Notification.requestPermission();
+  if (perm !== "granted") throw new Error("permission");
+  const reg = await navigator.serviceWorker.register("/sw.js");
+  await navigator.serviceWorker.ready;
+  const { getMessaging, getToken } = await import("firebase/messaging");
+  const token = await getToken(getMessaging(app), { vapidKey: VAPID, serviceWorkerRegistration: reg });
+  if (!token) throw new Error("token");
+  const cur = await loadReminder(uid);
+  const others = (cur?.tokens ?? []).filter((t) => t !== token).slice(-4);
+  await setDoc(doc(db, "reminders", uid), {
+    enabled: cur?.enabled ?? false, start: cur?.start ?? DEFAULT_START, end: cur?.end ?? DEFAULT_END, tz: currentTz(), tokens: [...others, token],
+  });
+  try { localStorage.setItem(TOKEN_KEY, token); } catch {}
+}
+
 export async function updateHours(uid: string, start: number, end: number) {
   const cur = await loadReminder(uid);
   if (!cur) return;
