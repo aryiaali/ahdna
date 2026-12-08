@@ -6,67 +6,62 @@ import { fmtNum } from "@/lib/dates";
 
 import { DEFAULTS, toneOf, withDefaults, type Dhikr } from "@/lib/wird";
 
-type Store = { list: Dhikr[]; sel: string; day: string; counts: Record<string, number> };
+// على الجهاز: قائمة الأذكار والمختار بس. الأعداد على السيرفر (مشتركة بين كل أجهزتك)
+type Store = { list: Dhikr[]; sel: string; day?: string; counts?: Record<string, number> };
 const KEY = "ahdna:wird";
 
 export default function Wird() {
-  const { today, me, wird, saveWird } = useApp();
-  const [st, setSt] = useState<Store>({ list: DEFAULTS, sel: DEFAULTS[0].id, day: today, counts: {} });
+  const { today, me, wird, addWird } = useApp();
+  const [st, setSt] = useState<Store>({ list: DEFAULTS, sel: DEFAULTS[0].id });
   const [adding, setAdding] = useState(false);
   const [nt, setNt] = useState(""); const [ng, setNg] = useState("100");
+  // ضغطات لسه ما انرسلت (ننتظر يوقف الضغط شوي ونرسلها مرة وحدة)
+  const [pending, setPending] = useState<Record<string, number>>({});
 
-  // نقرأ المحفوظ مرة وحدة لكل يوم (React في وضع التطوير يشغّل التأثير مرتين)
-  const loaded = useRef("");
-  const dirty = useRef(false);
+  const loaded = useRef(false);
   useEffect(() => {
-    if (loaded.current === today) return;
-    loaded.current = today;
+    if (loaded.current) return;
+    loaded.current = true;
     try {
       const v = JSON.parse(localStorage.getItem(KEY) ?? "null") as Store | null;
-      // أعداد اليوم اللي انحسبت قبل ما يصير الجدول مشترك ترتفع بعد
-      if (v && v.day === today && Object.values(v.counts ?? {}).some((n) => n > 0)) dirty.current = true;
-      if (v) setSt({ ...v, list: v.list?.length ? withDefaults(v.list) : DEFAULTS, ...(v.day !== today ? { day: today, counts: {} } : {}) });
+      if (v) setSt({ list: v.list?.length ? withDefaults(v.list) : DEFAULTS, sel: v.sel });
     } catch {}
-  }, [today]);
-  useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {} }, [st]);
+  }, []);
+  useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify({ list: st.list, sel: st.sel })); } catch {} }, [st]);
 
-  // نفس اليوم من جهاز ثاني: ناخذ الأكبر لكل ذكر (مرة وحدة لما توصل البيانات)
-  const merged = useRef("");
   const remote = wird.find((w) => w.uid === me.id && w.day === today);
+  // أذكار خاصة سجّلها من جهاز ثاني: تطلع هنا بعد
   useEffect(() => {
-    if (!remote || merged.current === today) return;
-    merged.current = today;
-    setSt((p) => {
-      if (p.day !== today) return p;
-      const counts = { ...p.counts };
-      let list = p.list;
-      for (const [id, n] of Object.entries(remote.counts)) {
-        if (typeof n === "number" && n > (counts[id] ?? 0)) counts[id] = n;
-        if (!list.some((d) => d.id === id) && remote.labels[id]) list = [...list, { id, text: remote.labels[id], target: 0 }];
-      }
-      return { ...p, counts, list };
-    });
-  }, [remote, today]);
+    if (!remote) return;
+    const extra = Object.keys(remote.labels).filter((id) => (remote.counts[id] ?? 0) > 0 && !st.list.some((d) => d.id === id));
+    if (extra.length) setSt((p) => ({ ...p, list: [...p.list, ...extra.map((id) => ({ id, text: remote.labels[id], target: 0 }))] }));
+  }, [remote]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // نرفع العدد للجدول المشترك بعد ما يوقف الضغط شوي
+  const countOf = (id: string) => Math.max(0, (remote?.counts[id] ?? 0) + (pending[id] ?? 0));
+
+  // نرسل الضغطات بعد ما يوقف شوي. Firestore يحدّث العدد عندنا على طول، فنشيلها من «المعلّق» بعدها
+  const day = useRef(today);
   useEffect(() => {
-    if (st.day !== today || !dirty.current) return;
+    if (!Object.values(pending).some(Boolean)) return;
     const t = setTimeout(() => {
-      const counts: Record<string, number> = {}, labels: Record<string, string> = {};
-      for (const d of st.list) {
-        const n = st.counts[d.id] ?? 0;
-        if (n > 0) { counts[d.id] = Math.min(1_000_000, n); if (!DEFAULTS.some((x) => x.id === d.id)) labels[d.id] = d.text.slice(0, 120); }
+      const sent = pending;
+      const labels: Record<string, string> = {};
+      for (const id of Object.keys(sent)) {
+        const d = st.list.find((x) => x.id === id);
+        if (d && !DEFAULTS.some((x) => x.id === id)) labels[id] = d.text.slice(0, 120);
       }
-      const same = remote && JSON.stringify(remote.counts) === JSON.stringify(counts) && JSON.stringify(remote.labels) === JSON.stringify(labels);
-      if (!same && (Object.keys(counts).length || remote)) saveWird(today, counts, labels);
-    }, 1200);
+      addWird(day.current, sent, labels);
+      setTimeout(() => setPending((p) => Object.fromEntries(Object.entries(p).map(([id, n]) => [id, n - (sent[id] ?? 0)]).filter(([, n]) => n))), 0);
+    }, 800);
     return () => clearTimeout(t);
-  }, [st, today]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [pending]); // eslint-disable-line react-hooks/exhaustive-deps
+  // يوم جديد: الضغطات القديمة تنحسب لليوم اللي انضغطت فيه
+  useEffect(() => { if (day.current !== today) { if (Object.values(pending).some(Boolean)) addWird(day.current, pending, {}); setPending({}); day.current = today; } }, [today]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const cur = st.list.find((d) => d.id === st.sel) ?? st.list[0];
-  const n = st.counts[cur.id] ?? 0;
+  const n = countOf(cur.id);
   const done = cur.target > 0 && n >= cur.target;
-  const setN = (v: number) => { dirty.current = true; setSt((p) => ({ ...p, counts: { ...p.counts, [cur.id]: Math.max(0, v) } })); };
+  const setN = (v: number) => { const d = Math.max(0, v) - n; if (d) setPending((p) => ({ ...p, [cur.id]: (p[cur.id] ?? 0) + d })); };
   const tap = () => {
     const v = n + 1;
     try { navigator.vibrate?.(cur.target && v === cur.target ? [120, 60, 120] : 10); } catch {}
@@ -80,10 +75,9 @@ export default function Wird() {
   const add = () => {
     const text = nt.trim().slice(0, 120); if (!text) return;
     const d = { id: "c" + Date.now(), text, target: Math.max(0, Math.min(100000, parseInt(ng) || 0)) };
-    dirty.current = true;
     setSt((p) => ({ ...p, list: [...p.list, d], sel: d.id })); setNt(""); setNg("100"); setAdding(false);
   };
-  const remove = (id: string) => { dirty.current = true; setSt((p) => { const list = p.list.filter((d) => d.id !== id); return { ...p, list: list.length ? list : DEFAULTS, sel: list[0]?.id ?? DEFAULTS[0].id }; }); };
+  const remove = (id: string) => { const c = countOf(id); if (c) setPending((p) => ({ ...p, [id]: (p[id] ?? 0) - c })); setSt((p) => { const list = p.list.filter((d) => d.id !== id); return { ...p, list: list.length ? list : DEFAULTS, sel: list[0]?.id ?? DEFAULTS[0].id }; }); };
 
   const tone = toneOf(st.list, cur.id);
   const R = 46, C = 2 * Math.PI * R, pct = cur.target ? Math.min(1, n / cur.target) : 0;
@@ -94,7 +88,7 @@ export default function Wird() {
         <p className="mt-2 text-mute">اختر الذكر واضغط الدائرة. العدد يتصفّر كل يوم، ويقدر يتعدّى الهدف.</p>
         <ul className="mt-4 grid gap-2">
           {st.list.map((d) => {
-            const c = st.counts[d.id] ?? 0, ok = d.target > 0 && c >= d.target, t = toneOf(st.list, d.id);
+            const c = countOf(d.id), ok = d.target > 0 && c >= d.target, t = toneOf(st.list, d.id);
             return (
               <li key={d.id} className="flex items-center gap-2">
                 <button onClick={() => setSt((p) => ({ ...p, sel: d.id }))} aria-pressed={d.id === cur.id}

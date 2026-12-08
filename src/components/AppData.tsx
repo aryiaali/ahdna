@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { collection, deleteDoc, doc, onSnapshot, query, serverTimestamp, setDoc, updateDoc, where, type FirestoreError, type Timestamp } from "firebase/firestore";
+import { collection, deleteDoc, doc, increment, onSnapshot, query, serverTimestamp, setDoc, updateDoc, where, type FirestoreError, type Timestamp } from "firebase/firestore";
 import type { User } from "firebase/auth";
 import { db } from "@/lib/firebase";
 import { addDays, todayKey } from "@/lib/dates";
@@ -26,7 +26,8 @@ type Ctx = {
   setCount: (kind: Kind, day: string, count: number) => Promise<void>;
   /** أذكار الورد لكل واحد باليوم */
   wird: WirdDay[];
-  saveWird: (day: string, counts: Record<string, number>, labels: Record<string, string>) => Promise<void>;
+  /** يضيف (أو ينقص) من أعداد الورد على السيرفر، فالأجهزة اللي تعدّ بنفس الوقت تنجمع وما تمسح بعض */
+  addWird: (day: string, deltas: Record<string, number>, labels: Record<string, string>) => Promise<void>;
   updateProfile: (patch: Partial<Pick<Profile, "name" | "photo">>) => Promise<void>;
   updateSettings: (patch: Partial<Settings & { name: string }>) => Promise<void>;
   leave: () => Promise<void>;
@@ -131,12 +132,15 @@ function CircleData({ user, cid, children }: { user: User; cid: string; children
     }
   }, [cid, user.uid, readings]);
 
-  const saveWird = useCallback(async (day: string, counts: Record<string, number>, labels: Record<string, string>) => {
+  const addWird = useCallback(async (day: string, deltas: Record<string, number>, labels: Record<string, string>) => {
     const ref = doc(db, "circles", cid, "wird", wirdId(user.uid, day));
+    const counts = Object.fromEntries(Object.entries(deltas).filter(([, d]) => d).map(([id, d]) => [id, increment(d)]));
+    if (!Object.keys(counts).length) return;
     try {
-      if (!Object.keys(counts).length) await deleteDoc(ref);
-      else await setDoc(ref, { uid: user.uid, day, counts, labels, at: serverTimestamp() });
-    } catch {}
+      await setDoc(ref, { uid: user.uid, day, counts, labels, at: serverTimestamp() }, { merge: true });
+    } catch {
+      setError("ما انحفظ الورد، حاول مرة ثانية");
+    }
   }, [cid, user.uid]);
 
   const updateProfile = useCallback(async (patch: Partial<Pick<Profile, "name" | "photo">>) => {
@@ -166,7 +170,7 @@ function CircleData({ user, cid, children }: { user: User; cid: string; children
   const settings = { cycleStart: circle.cycleStart, hijriOffset: circle.hijriOffset };
 
   return (
-    <AppContext.Provider value={{ me, members, circle, settings, index, readings, wird, today, synced, error, setCount, saveWird, updateProfile, updateSettings, leave }}>
+    <AppContext.Provider value={{ me, members, circle, settings, index, readings, wird, today, synced, error, setCount, addWird, updateProfile, updateSettings, leave }}>
       {children}
     </AppContext.Provider>
   );
