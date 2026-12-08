@@ -416,3 +416,95 @@ export function goldRelief() {
     4,
   );
 }
+
+/* ───── رصيف حجري (طابوق مدوّر بألوان دافية) ───── */
+
+export function cobble() {
+  const rows = 8;
+  const stones = (() => {
+    const r = rng(21);
+    const out: { x: number; y: number; w: number; h: number; c: string }[] = [];
+    const s = 512;
+    const h = s / rows;
+    const cols = ["#d9cbb0", "#cbbb9c", "#e2d6bf", "#c4b293", "#d3c3a4", "#bfae8e"];
+    for (let j = 0; j < rows; j++) {
+      let x = (j % 2) * -h * 0.6;
+      while (x < s) {
+        const w = h * (0.9 + r() * 0.8);
+        out.push({ x, y: j * h, w, h, c: cols[Math.floor(r() * cols.length)] });
+        x += w;
+      }
+    }
+    return out;
+  })();
+  const draw = (g: CanvasRenderingContext2D, s: number, fill: (c: string) => string, gap: string) => {
+    g.fillStyle = gap;
+    g.fillRect(0, 0, s, s);
+    for (const st of stones)
+      for (const dx of [0, -s]) {
+        if (st.x + dx + st.w < 0) continue;
+        g.fillStyle = fill(st.c);
+        g.beginPath();
+        g.roundRect(st.x + dx + 3, st.y + 3, st.w - 6, st.h - 6, 10);
+        g.fill();
+      }
+  };
+  return makeSet(
+    "cobble",
+    512,
+    (g, s) => {
+      draw(g, s, (c) => c, "#9c8f78");
+      const r = rng(4);
+      for (let k = 0; k < 2500; k++) {
+        g.fillStyle = `rgba(90,70,40,${r() * 0.07})`;
+        g.fillRect(r() * s, r() * s, 2, 2);
+      }
+    },
+    (g, s) => {
+      draw(g, s, () => "#fff", "#000");
+      g.filter = "blur(3px)";
+      g.drawImage(g.canvas, 0, 0);
+    },
+    (g, s) => draw(g, s, () => "#bdbdbd", "#f0f0f0"),
+    3,
+  );
+}
+
+/* ───── عشب ───── */
+
+export function grass() {
+  return makeSet(
+    "grass",
+    256,
+    (g, s) => {
+      g.fillStyle = "#5ea83a";
+      g.fillRect(0, 0, s, s);
+      const r = rng(17);
+      for (let k = 0; k < 2200; k++) {
+        const v = r();
+        g.strokeStyle = v > 0.5 ? `rgba(140,200,80,${0.25 + r() * 0.3})` : `rgba(40,100,30,${0.2 + r() * 0.3})`;
+        g.lineWidth = 1.2;
+        const x = r() * s;
+        const y = r() * s;
+        g.beginPath();
+        g.moveTo(x, y);
+        g.lineTo(x + (r() - 0.5) * 3, y - 4 - r() * 5);
+        g.stroke();
+      }
+    },
+    (g, s) => {
+      g.fillStyle = "#808080";
+      g.fillRect(0, 0, s, s);
+      const r = rng(19);
+      for (let k = 0; k < 1500; k++) {
+        g.fillStyle = r() > 0.5 ? "#a0a0a0" : "#606060";
+        g.fillRect(r() * s, r() * s, 2, 3);
+      }
+    },
+    (g, s) => {
+      g.fillStyle = "#e8e8e8";
+      g.fillRect(0, 0, s, s);
+    },
+    1.5,
+  );
+}

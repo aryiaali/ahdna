@@ -17,13 +17,13 @@ const lowEnd = () => {
   return mobile;
 };
 
-export function createStage(canvas: HTMLCanvasElement, o: { elevation: number; azimuth: number; fov?: number; far?: number }) {
+export function createStage(canvas: HTMLCanvasElement, o: { elevation: number; azimuth: number; fov?: number; far?: number; exposure?: number }) {
   const low = lowEnd();
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.6;
+  renderer.toneMappingExposure = o.exposure ?? 0.6;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 

@@ -21,6 +21,20 @@ export type HolyPlace = {
   clock?: boolean;
 };
 
+// مباني مدينة الأحباب (المدخل/الباب المضيء جهة face)
+export type Building = {
+  id: string;
+  kind: "shrine" | "library" | "school" | "house" | "garden";
+  name: string;
+  sub: string;
+  x: number;
+  z: number;
+  w: number; // العرض (على امتداد الواجهة)
+  d: number; // العمق
+  face: "+z" | "+x" | "-x";
+  color: string;
+};
+
 export type Layout = {
   bounds: Rect; // وين يقدر يمشي الطفل
   starArea: Rect;
@@ -32,6 +46,10 @@ export type Layout = {
   fountain?: { x: number; z: number; r: number };
   view: Rect; // حدود الخريطة
   notes: { text: string; x: number; z: number }[]; // أسماء الأماكن على الخريطة
+  buildings?: Building[];
+  trees?: [number, number, number][]; // x, z, حجم
+  beds?: { x: number; z: number; w: number; d: number }[]; // أحواض ورد
+  benches?: [number, number, number][]; // x, z, اتجاه
 };
 
 export const shrineCenter = (h: HolyPlace) => ({ x: h.cx, z: h.cz + h.shrineZ * h.facing });
@@ -41,6 +59,35 @@ const karbalaPalms: [number, number][] = [];
 for (let z = -15; z <= 19; z += 8.5) karbalaPalms.push([-14, z], [14, z]);
 
 export const LAYOUTS: Record<PlaceId, Layout> = {
+  hub: {
+    bounds: { minX: -15, maxX: 15, minZ: -17, maxZ: 22 },
+    starArea: { minX: -10, maxX: 10, minZ: -11, maxZ: 18 },
+    plaza: { minX: -15, maxX: 15, minZ: -17, maxZ: 22 },
+    runner: { x: 0, z: 0, w: 0, d: 0 },
+    holy: [],
+    palms: [],
+    lamps: [[-4.6, 4], [4.6, 4], [-4.6, 13], [4.6, 13], [-8, -10], [8, -10]],
+    fountain: { x: 0, z: 0, r: 2.6 },
+    view: { minX: -27, maxX: 27, minZ: -34, maxZ: 26 },
+    notes: [],
+    buildings: [
+      { id: "hub-salam", kind: "shrine", name: "ساحة أهل البيت", sub: "تعرّف على أهل البيت عليهم السلام", x: 0, z: -25, w: 13, d: 13, face: "+z", color: "#1f8a4c" },
+      { id: "hub-library", kind: "library", name: "مكتبة المعرفة", sub: "اكتشف العلوم الدينية", x: -18, z: -4, w: 11, d: 7, face: "+x", color: "#2f6fc0" },
+      { id: "hub-school", kind: "school", name: "مدرسة الأخلاق", sub: "تعلّم السلوك الحسن", x: 17, z: -8, w: 11, d: 7, face: "-x", color: "#7b4bd6" },
+      { id: "hub-house", kind: "house", name: "بيت العائلة", sub: "تعرّف على آداب الأسرة", x: 18.5, z: 3, w: 8, d: 6, face: "-x", color: "#d9643a" },
+      { id: "hub-garden", kind: "garden", name: "حديقة التحديات", sub: "حلّ الألغاز والاختبارات", x: 17.5, z: 12, w: 9, d: 9, face: "-x", color: "#f2a516" },
+    ],
+    trees: [
+      [-9, 17, 1.3], [-13, 12, 1.1], [-21, 9, 1.3], [-23, -14, 1.2], [-12, -15, 1], [12, -16, 1], [23, -18, 1.2],
+      [9, 20, 1.1], [-4, 24, 1], [16, 21, 1.2], [24, 7, 1], [-25, 2, 1.1], [-19, 18, 1.2], [26, -6, 1],
+    ],
+    beds: [
+      { x: -6.5, z: 8.5, w: 3, d: 6 }, { x: 6.5, z: 8.5, w: 3, d: 6 },
+      { x: -9.5, z: -8, w: 3.2, d: 3.2 }, { x: 9.5, z: -12.5, w: 3, d: 3 },
+      { x: -11, z: 4.5, w: 2.4, d: 3 }, { x: 11, z: 7, w: 2.2, d: 2.6 },
+    ],
+    benches: [[-7, 2, Math.PI / 2], [7, 2.5, -Math.PI / 2], [-6.8, 14.5, Math.PI / 2], [7.5, -3.5, -Math.PI / 2]],
+  },
   karbala: {
     bounds: { minX: -15.5, maxX: 15.5, minZ: -46, maxZ: 44.5 },
     starArea: { minX: -13, maxX: 13, minZ: -19, maxZ: 21 },

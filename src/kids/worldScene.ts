@@ -3,7 +3,9 @@
 // والمساعد (علي أو فاطمة) واقف بالعالم يمشي جنبه
 
 import * as THREE from "three";
-import { cutoutSprite, label, lantern, palm, star } from "./bits";
+import { label, lantern, palm, star } from "./bits";
+import { makeCharacter } from "./characters";
+import { buildHub } from "./hub";
 import { PLACES, STATIONS, type Gender, type PlaceId, type Station } from "./data";
 import { LAYOUTS, citySpots, type HolyPlace, type Rect } from "./layout";
 import { createStage } from "./look";
@@ -19,6 +21,7 @@ type Opts = {
   onStation: (id: string) => void;
   onStar: () => void;
   onReady: () => void;
+  onNear?: (id: string | null) => void;
   done: string[];
 };
 
@@ -49,197 +52,6 @@ function canvasTexture(w: number, h: number, draw: (g: CanvasRenderingContext2D)
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.anisotropy = 4;
   return t;
-}
-
-/* ───── الطفل: شخصية واقعية بحجم طفل (نفس أسلوب الزوار)، ولد بدشداشة سودا وعصابة «يا حسين»، وبنت بعباية وحجاب ───── */
-
-function headbandTexture() {
-  return canvasTexture(512, 64, (c) => {
-    c.fillStyle = "#0f6b3a";
-    c.fillRect(0, 0, 512, 64);
-    c.fillStyle = "#d9b44a";
-    c.fillRect(0, 4, 512, 3);
-    c.fillRect(0, 57, 512, 3);
-    const amiri = getComputedStyle(document.documentElement).getPropertyValue("--font-amiri").trim() || "serif";
-    c.font = `bold 40px ${amiri}`;
-    c.fillStyle = "#fff6d8";
-    c.textAlign = "center";
-    c.textBaseline = "middle";
-    c.direction = "rtl";
-    c.fillText("يا حسين", 128, 34);
-    c.fillText("يا حسين", 384, 34);
-  });
-}
-
-function kidModel(gender: Gender) {
-  const g = new THREE.Group();
-  const girl = gender === "girl";
-  const skin = new THREE.MeshStandardMaterial({ color: 0xd8a47f, roughness: 0.62 });
-  const robe = new THREE.MeshStandardMaterial({ color: 0x141416, roughness: girl ? 0.72 : 0.88 });
-  const shoe = new THREE.MeshStandardMaterial({ color: girl ? 0x1a1a1a : 0x3a2a1e, roughness: 0.5 });
-  const trousers = new THREE.MeshStandardMaterial({ color: 0x1e1e22, roughness: 0.9 });
-
-  // الرجلين (تبين من تحت الدشداشة وهي تمشي)
-  const legs: THREE.Group[] = [];
-  for (const side of [-1, 1]) {
-    const hip = new THREE.Group();
-    hip.position.set(side * 0.075, 0.58, 0);
-    const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.048, 0.44, 4, 10), trousers);
-    leg.position.y = -0.27;
-    hip.add(leg);
-    const foot = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.06, 0.19), shoe);
-    foot.position.set(0, -0.55, 0.04);
-    hip.add(foot);
-    g.add(hip);
-    legs.push(hip);
-  }
-
-  // الجسم: دشداشة (أو عباية) بشكل طبيعي، أنحف من الجنب
-  const prof = (girl
-    ? [[0, 0.1], [0.24, 0.1], [0.22, 0.4], [0.18, 0.72], [0.165, 0.86], [0.18, 0.96], [0.155, 1.02], [0.06, 1.07]]
-    : [[0, 0.16], [0.2, 0.16], [0.18, 0.45], [0.155, 0.7], [0.16, 0.86], [0.175, 0.96], [0.15, 1.02], [0.055, 1.07]]
-  ).map(([x, y]) => new THREE.Vector2(x, y));
-  const body = new THREE.Mesh(new THREE.LatheGeometry(new THREE.SplineCurve(prof).getPoints(20), 28), robe);
-  body.scale.z = 0.74;
-  g.add(body);
-  if (!girl) {
-    // ياقة وأزرار
-    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.012, 6, 20), robe);
-    collar.rotation.x = Math.PI / 2;
-    collar.position.y = 1.065;
-    g.add(collar);
-    for (let i = 0; i < 3; i++) {
-      const b = new THREE.Mesh(new THREE.SphereGeometry(0.008, 6, 4), new THREE.MeshStandardMaterial({ color: 0x444444 }));
-      b.position.set(0, 1.03 - i * 0.05, 0.115);
-      g.add(b);
-    }
-  } else {
-    // شريط تطريز أخضر على طرف العباية
-    const trim = new THREE.Mesh(new THREE.TorusGeometry(0.235, 0.008, 4, 40), new THREE.MeshStandardMaterial({ color: 0x1f8a4c, roughness: 0.6 }));
-    trim.rotation.x = Math.PI / 2;
-    trim.scale.y = 0.74;
-    trim.position.y = 0.14;
-    g.add(trim);
-  }
-
-  // اليدين: كتف ← كوع ← كف
-  const arms: { sh: THREE.Group; el: THREE.Group }[] = [];
-  for (const side of [-1, 1]) {
-    const sh = new THREE.Group();
-    sh.position.set(side * 0.17, 0.99, 0);
-    const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.042, 0.2, 4, 10), robe);
-    upper.position.y = -0.13;
-    sh.add(upper);
-    const el = new THREE.Group();
-    el.position.y = -0.26;
-    const fore = new THREE.Mesh(new THREE.CapsuleGeometry(0.038, 0.18, 4, 10), robe);
-    fore.position.y = -0.11;
-    el.add(fore);
-    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.034, 12, 8), skin);
-    hand.scale.set(0.85, 1.2, 0.6);
-    hand.position.y = -0.25;
-    el.add(hand);
-    sh.add(el);
-    sh.rotation.z = side * 0.08;
-    g.add(sh);
-    arms.push({ sh, el });
-  }
-
-  // الرقبة والراس
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 0.08, 10), skin);
-  neck.position.y = 1.09;
-  g.add(neck);
-  const headY = 1.23;
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.105, 28, 20), skin);
-  head.scale.set(0.92, 1.08, 1);
-  head.position.y = headY;
-  g.add(head);
-  const jaw = new THREE.Mesh(new THREE.SphereGeometry(0.075, 20, 14), skin);
-  jaw.scale.set(1, 0.9, 0.95);
-  jaw.position.set(0, headY - 0.05, 0.02);
-  g.add(jaw);
-  const nose = new THREE.Mesh(new THREE.ConeGeometry(0.012, 0.03, 8), skin);
-  nose.rotation.x = Math.PI / 2;
-  nose.position.set(0, headY - 0.01, 0.105);
-  g.add(nose);
-  const eyeW = new THREE.MeshStandardMaterial({ color: 0xf6f3ee, roughness: 0.3 });
-  const eyeD = new THREE.MeshStandardMaterial({ color: 0x2a1a10, roughness: 0.15 });
-  const browM = new THREE.MeshStandardMaterial({ color: 0x241710, roughness: 0.9 });
-  for (const sd of [-1, 1]) {
-    const e = new THREE.Mesh(new THREE.SphereGeometry(0.016, 10, 8), eyeW);
-    e.scale.set(1.2, 0.85, 0.6);
-    e.position.set(sd * 0.036, headY + 0.018, 0.092);
-    g.add(e);
-    const ir = new THREE.Mesh(new THREE.SphereGeometry(0.0095, 10, 8), eyeD);
-    ir.position.set(sd * 0.036, headY + 0.018, 0.1);
-    g.add(ir);
-    const br = new THREE.Mesh(new THREE.CapsuleGeometry(0.004, 0.026, 3, 6), browM);
-    br.rotation.z = Math.PI / 2 + sd * 0.12;
-    br.position.set(sd * 0.037, headY + 0.045, 0.095);
-    g.add(br);
-    if (!girl) {
-      const ear = new THREE.Mesh(new THREE.SphereGeometry(0.022, 10, 8), skin);
-      ear.scale.set(0.5, 1, 0.8);
-      ear.position.set(sd * 0.098, headY, 0);
-      g.add(ear);
-    }
-  }
-  const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.016, 0.004, 4, 12, Math.PI), new THREE.MeshStandardMaterial({ color: 0x9a4a42 }));
-  mouth.rotation.z = Math.PI;
-  mouth.position.set(0, headY - 0.05, 0.088);
-  g.add(mouth);
-
-  if (!girl) {
-    // شعر قصير وعصابة خضرا مكتوب عليها «يا حسين»
-    const hair = new THREE.Mesh(new THREE.SphereGeometry(0.11, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.5), new THREE.MeshStandardMaterial({ color: 0x1c130d, roughness: 0.95 }));
-    hair.scale.set(0.95, 1.05, 1.04);
-    hair.position.set(0, headY + 0.012, -0.006);
-    hair.rotation.x = -0.18;
-    g.add(hair);
-    const bandT = headbandTexture();
-    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.104, 0.104, 0.034, 32, 1, true), new THREE.MeshStandardMaterial({ map: bandT, roughness: 0.75, side: THREE.DoubleSide }));
-    band.scale.set(0.95, 1, 1.03);
-    band.position.y = headY + 0.06;
-    band.rotation.y = Math.PI;
-    g.add(band);
-    const knot = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.1, 0.008), band.material);
-    knot.position.set(0.02, headY + 0.0, -0.11);
-    knot.rotation.z = 0.25;
-    g.add(knot);
-  } else {
-    // حجاب أسود يغطي الراس والرقبة، والوجه مفتوح
-    const hijabM = new THREE.MeshStandardMaterial({ color: 0x101012, roughness: 0.78, side: THREE.DoubleSide });
-    const hood = new THREE.Mesh(new THREE.SphereGeometry(0.122, 28, 20, Math.PI / 2 + 0.9, Math.PI * 2 - 1.8, 0, Math.PI * 0.8), hijabM);
-    hood.scale.set(0.95, 1.08, 1);
-    hood.position.set(0, headY + 0.005, -0.008);
-    g.add(hood);
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.083, 0.016, 8, 28), hijabM);
-    rim.scale.set(0.92, 1.22, 1);
-    rim.position.set(0, headY - 0.008, 0.07);
-    g.add(rim);
-    const cape = new THREE.Mesh(new THREE.ConeGeometry(0.21, 0.3, 28, 1, true), hijabM);
-    cape.scale.z = 0.8;
-    cape.position.y = headY - 0.2;
-    g.add(cape);
-  }
-
-  g.traverse((o) => {
-    if ((o as THREE.Mesh).isMesh) o.castShadow = true;
-  });
-
-  const animate = (walk: number, t: number) => {
-    const s = Math.sin(t * 9) * walk;
-    legs[0].rotation.x = s * 0.55;
-    legs[1].rotation.x = -s * 0.55;
-    arms[0].sh.rotation.x = -s * 0.45;
-    arms[1].sh.rotation.x = s * 0.45;
-    arms[0].el.rotation.x = -0.15 - Math.max(0, s) * 0.35;
-    arms[1].el.rotation.x = -0.15 - Math.max(0, -s) * 0.35;
-    body.rotation.y = s * 0.05;
-    // نفَس خفيف وهو واقف
-    head.position.y = headY + Math.sin(t * 2) * 0.003 * (1 - walk);
-  };
-  return { group: g, animate };
 }
 
 /* ───── موكب حسيني للمحطة: أعمدة خشب، سقف قماش أسود، لافتة باسم المحطة، وراية ───── */
@@ -579,9 +391,10 @@ const emptyBuilt = (bounds: Rect, starArea: Rect): Built => ({
   water: [],
 });
 
-function buildPlace(scene: THREE.Scene, place: PlaceId): Built {
+function buildPlace(scene: THREE.Scene, place: PlaceId): Built & { update?: (t: number) => void } {
   const L = LAYOUTS[place];
   const out = emptyBuilt(L.bounds, L.starArea);
+  if (place === "hub") return { ...out, update: buildHub(scene, out).update };
   floor(scene, L.plaza);
   for (const h of L.holy) holyPlace(scene, out, h);
   runner(scene, L.runner.x, L.runner.z, L.runner.w, L.runner.d);
@@ -620,10 +433,11 @@ function fountain(scene: THREE.Scene, out: Built, x: number, z: number) {
 /* ───── العالم ───── */
 
 export function startWorld(canvas: HTMLCanvasElement, opts: Opts) {
-  const stage = createStage(canvas, { elevation: 24, azimuth: 28, fov: 50 });
+  const hub = opts.place === "hub";
+  const stage = hub ? createStage(canvas, { elevation: 40, azimuth: 35, fov: 55, exposure: 0.72 }) : createStage(canvas, { elevation: 24, azimuth: 28, fov: 50 });
   const { scene, camera } = stage;
 
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(500, 500), new THREE.MeshStandardMaterial({ color: 0xd9c29a, roughness: 0.95 }));
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(500, 500), new THREE.MeshStandardMaterial({ color: hub ? 0x5ea83a : 0xd9c29a, roughness: 0.95 }));
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
   scene.add(ground);
@@ -655,10 +469,13 @@ export function startWorld(canvas: HTMLCanvasElement, opts: Opts) {
     const g = new THREE.Group();
     g.position.set(s.x, 0, s.z);
     const tag = label(s.title, hex(s.color));
-    const ring = glowRing(s.color, s.kind === "salam" ? 2 : 2.75);
+    const ring = glowRing(s.color, hub ? 1.4 : s.kind === "salam" ? 2 : 2.75);
     rings.push(ring);
     g.add(ring);
-    if (s.kind === "salam") {
+    if (hub) {
+      // بمدينة الأحباب المحطة هي الباب المضيء للمبنى، واللوحة الخشب تكفي
+      tag.visible = false;
+    } else if (s.kind === "salam") {
       const rugTex = canvasTexture(256, 160, (c) => {
         c.fillStyle = "#0f6b3a";
         c.fillRect(0, 0, 256, 160);
@@ -802,7 +619,7 @@ export function startWorld(canvas: HTMLCanvasElement, opts: Opts) {
     }
     return new THREE.Vector3(0, 0, 0);
   };
-  const crowdN = /Android|iPhone|iPad/i.test(navigator.userAgent) ? 14 : 26;
+  const crowdN = hub ? 0 : /Android|iPhone|iPad/i.test(navigator.userAgent) ? 14 : 26;
   for (let i = 0; i < crowdN; i++) {
     const g = pilgrim(i % 4);
     g.position.copy(pickSpot());
@@ -811,26 +628,22 @@ export function startWorld(canvas: HTMLCanvasElement, opts: Opts) {
   }
 
   // الطفل والمساعد
-  const kid = kidModel(opts.gender);
+  const kid = makeCharacter(opts.gender);
   const [sx, sz] = PLACES[opts.place].spawn;
   kid.group.position.set(sx, 0, sz);
   kid.group.rotation.y = Math.PI;
   scene.add(kid.group);
   const nameTag = label(opts.name, opts.gender === "boy" ? "#168a45" : "#c8336b");
   nameTag.scale.multiplyScalar(0.45);
-  nameTag.position.y = 1.62;
+  nameTag.position.y = 1.95;
   kid.group.add(nameTag);
 
-  const helper = cutoutSprite(opts.helperCut, 1.5);
-  helper.position.set(sx + 0.9, 0, sz + 0.4);
+  const helperChar = makeCharacter(opts.gender === "boy" ? "ali" : "fatima");
+  const helper = helperChar.group;
+  helper.position.set(sx + 1.1, 0, sz + 0.5);
+  helper.rotation.y = Math.PI;
   scene.add(helper);
-  const blob = new THREE.Mesh(
-    new THREE.CircleGeometry(0.33, 32),
-    new THREE.MeshBasicMaterial({ color: 0x3a2a10, transparent: true, opacity: 0.28, depthWrite: false }),
-  );
-  blob.rotation.x = -Math.PI / 2;
-  blob.position.y = 0.06;
-  scene.add(blob);
+  let helperWalk = 0;
 
   const marker = new THREE.Mesh(new THREE.RingGeometry(0.35, 0.5, 40), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, toneMapped: false }));
   marker.rotation.x = -Math.PI / 2;
@@ -890,6 +703,9 @@ export function startWorld(canvas: HTMLCanvasElement, opts: Opts) {
   window.addEventListener("keyup", ku);
 
   let nearStation: string | null = null;
+  const joy = { x: 0, y: 0 };
+  let running = false;
+  let nearAny: string | null = null;
   let paused = false;
   let ready = false;
   const clock = new THREE.Clock();
@@ -909,10 +725,12 @@ export function startWorld(canvas: HTMLCanvasElement, opts: Opts) {
 
     const fwd = (keys.has("arrowup") || keys.has("w") ? 1 : 0) - (keys.has("arrowdown") || keys.has("s") ? 1 : 0);
     const turn = (keys.has("arrowright") || keys.has("d") ? 1 : 0) - (keys.has("arrowleft") || keys.has("a") ? 1 : 0);
-    if (!paused && (fwd || turn)) {
+    const jf = fwd || -joy.y;
+    const jt = turn || joy.x;
+    if (!paused && (Math.abs(jf) > 0.08 || Math.abs(jt) > 0.08)) {
       const f = new THREE.Vector3(-Math.sin(camYaw), 0, -Math.cos(camYaw));
       const rgt = new THREE.Vector3(Math.cos(camYaw), 0, -Math.sin(camYaw));
-      path = [kp.clone().setY(0).add(f.multiplyScalar(fwd).add(rgt.multiplyScalar(turn)).setLength(1.5))];
+      path = [kp.clone().setY(0).add(f.multiplyScalar(jf).add(rgt.multiplyScalar(jt)).setLength(1.5))];
     }
 
     let walking = false;
@@ -924,7 +742,7 @@ export function startWorld(canvas: HTMLCanvasElement, opts: Opts) {
       else {
         to.normalize();
         const before = kp.clone().setY(0);
-        const step = Math.min(dist, 4.6 * dt);
+        const step = Math.min(dist, (running ? 7.5 : 4.6) * dt);
         const next = collide(before.clone().addScaledVector(to, step));
         if (next.distanceTo(before) < 0.2 * step) path = [];
         else {
@@ -944,19 +762,29 @@ export function startWorld(canvas: HTMLCanvasElement, opts: Opts) {
       }
     }
     walkAmt += ((walking ? 1 : 0) - walkAmt) * Math.min(1, 10 * dt);
-    kid.animate(walkAmt, t);
-    kp.y = walkAmt * Math.abs(Math.sin(t * 9)) * 0.025;
+    kid.animate(walkAmt, t, running ? 1.4 : 1);
+    kp.y = walkAmt * Math.abs(Math.sin(t * 10)) * 0.03;
 
     // المساعد
     const side = new THREE.Vector3(Math.cos(kid.group.rotation.y), 0, -Math.sin(kid.group.rotation.y));
     const back = new THREE.Vector3(-Math.sin(kid.group.rotation.y), 0, -Math.cos(kid.group.rotation.y));
-    const want = kp.clone().addScaledVector(side, 0.95).addScaledVector(back, 0.4);
+    const want = kp.clone().addScaledVector(side, 1.0).addScaledVector(back, 0.3);
     collide(want);
-    helper.position.x += (want.x - helper.position.x) * Math.min(1, 3 * dt);
-    helper.position.z += (want.z - helper.position.z) * Math.min(1, 3 * dt);
-    helper.position.y = Math.abs(Math.sin(t * 9)) * 0.025 * walkAmt;
-    blob.position.x = helper.position.x;
-    blob.position.z = helper.position.z;
+    const hx = (want.x - helper.position.x) * Math.min(1, 3.5 * dt);
+    const hz = (want.z - helper.position.z) * Math.min(1, 3.5 * dt);
+    helper.position.x += hx;
+    helper.position.z += hz;
+    const hSpeed = Math.hypot(hx, hz) / Math.max(dt, 1e-3);
+    helperWalk += ((hSpeed > 0.6 ? 1 : 0) - helperWalk) * Math.min(1, 8 * dt);
+    if (hSpeed > 0.6) {
+      const ha = Math.atan2(hx, hz);
+      helper.rotation.y += Math.atan2(Math.sin(ha - helper.rotation.y), Math.cos(ha - helper.rotation.y)) * Math.min(1, 8 * dt);
+    } else {
+      // واقف: يطالع نفس اتجاه الطفل
+      const ka = kid.group.rotation.y;
+      helper.rotation.y += Math.atan2(Math.sin(ka - helper.rotation.y), Math.cos(ka - helper.rotation.y)) * Math.min(1, 3 * dt);
+    }
+    helperChar.animate(helperWalk, t + 0.4, Math.min(1.4, 0.6 + hSpeed / 6));
 
     for (const s of pickups) {
       s.rotation.y = t * 2;
@@ -982,7 +810,17 @@ export function startWorld(canvas: HTMLCanvasElement, opts: Opts) {
     }
 
     let near: string | null = null;
-    for (const sp of spots) if (Math.hypot(sp.s.x - kp.x, sp.s.z - kp.z) < (sp.s.kind === "salam" ? 2.6 : 2.3)) near = sp.s.id;
+    let close: string | null = null;
+    for (const sp of spots) {
+      const dd = Math.hypot(sp.s.x - kp.x, sp.s.z - kp.z);
+      if (dd < (sp.s.kind === "salam" ? 2.6 : hub ? 1.8 : 2.3)) near = sp.s.id;
+      if (dd < 5) close = sp.s.id;
+    }
+    if (close !== nearAny) {
+      nearAny = close;
+      opts.onNear?.(close);
+    }
+    built.update?.(t);
     const pulse = 1 + Math.sin(t * 2.5) * 0.05;
     for (const r of rings) r.scale.set(pulse, pulse, 1);
     for (const b of beams.values()) (b.material as THREE.MeshBasicMaterial).opacity = 0.42 + Math.sin(t * 2) * 0.1;
@@ -1050,8 +888,8 @@ export function startWorld(canvas: HTMLCanvasElement, opts: Opts) {
 
     // الكاميرا: افتتاحية تنزل من فوق القبة، وبعدين تلحق الطفل
     const portrait = camera.aspect < 1;
-    const dist2 = 9;
-    const height = portrait ? 5 : 4.5;
+    const dist2 = hub ? (portrait ? 10 : 9) : 9;
+    const height = hub ? (portrait ? 5.6 : 4.8) : portrait ? 5 : 4.5;
     const camTo = new THREE.Vector3(kp.x + Math.sin(camYaw) * dist2, height, kp.z + Math.cos(camYaw) * dist2);
     // الكاميرا ما تدخل بجدار أو باب: تقرب من الطفل لين تطلع منه
     for (let k = 1; k > 0.25; k -= 0.04) {
@@ -1068,8 +906,8 @@ export function startWorld(canvas: HTMLCanvasElement, opts: Opts) {
       camera.fov = fov;
       camera.updateProjectionMatrix();
     }
-    const ahead = portrait ? 6 : 8;
-    const look = new THREE.Vector3(kp.x - Math.sin(camYaw) * ahead, portrait ? 4.5 : 4, kp.z - Math.cos(camYaw) * ahead);
+    const ahead = hub ? 6 : portrait ? 6 : 8;
+    const look = new THREE.Vector3(kp.x - Math.sin(camYaw) * ahead, hub ? (portrait ? 3.6 : 3.4) : portrait ? 4.5 : 4, kp.z - Math.cos(camYaw) * ahead);
     if (intro.t < intro.dur) {
       // الافتتاحية بالوقت الحقيقي (حتى لو الجهاز بطيء ما تطول)
       intro.t = Math.min(intro.dur, t - intro.start);
@@ -1097,6 +935,26 @@ export function startWorld(canvas: HTMLCanvasElement, opts: Opts) {
     // للخريطة: مكان الطفل واتجاهه
     getPose() {
       return { x: kid.group.position.x, z: kid.group.position.z, heading: kid.group.rotation.y, cam: camYaw };
+    },
+    // عصا التحكم: x يمين/يسار، y فوق/تحت (-1 قدّام)
+    setMove(x: number, y: number) {
+      joy.x = x;
+      joy.y = y;
+    },
+    setRun(r: boolean) {
+      running = r;
+    },
+    // زر اليد: يفتح المحطة القريبة، أو يمشي لأقرب وحدة
+    interact() {
+      if (paused) return;
+      const kp = kid.group.position;
+      const best = [...stations].sort((a, b) => Math.hypot(a.x - kp.x, a.z - kp.z) - Math.hypot(b.x - kp.x, b.z - kp.z))[0];
+      if (!best) return;
+      if (Math.hypot(best.x - kp.x, best.z - kp.z) < 5) {
+        nearStation = best.id;
+        path = [];
+        opts.onStation(best.id);
+      } else walkTo(best.x, best.z);
     },
     setDone(ids: string[]) {
       for (const [id, b] of beams) b.visible = !ids.includes(id);

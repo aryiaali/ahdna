@@ -141,7 +141,7 @@ function amiri() {
   return v || "serif";
 }
 
-function pointedArch(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) {
+export function pointedArch(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) {
   const s = y + h - w * 0.75; // مستوى بداية القوس
   g.beginPath();
   g.moveTo(x, y + h);
@@ -304,7 +304,7 @@ export function drumTexture(text: string) {
   });
 }
 
-function clockTexture() {
+export function clockTexture() {
   return canvasTex(256, 256, (g) => {
     g.fillStyle = "#1f5fae";
     g.fillRect(0, 0, 256, 256);
@@ -356,7 +356,7 @@ export function onionDome(radius: number, kind: "karbala" | "najaf") {
   return dome;
 }
 
-function finial(h: number) {
+export function finial(h: number) {
   const g = new THREE.Group();
   const spike = new THREE.Mesh(new THREE.CylinderGeometry(0.04 * h, 0.1 * h, h, 10), shinyGold());
   spike.position.y = h / 2;

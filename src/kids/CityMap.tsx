@@ -99,9 +99,10 @@ function CityArt({ L, detail }: { L: Layout; detail: boolean }) {
         y={v.minZ - 10}
         width={v.maxX - v.minX + 20}
         height={v.maxZ - v.minZ + 20}
-        fill="#e9d9b6"
+        fill={L.buildings ? "#8fca5e" : "#e9d9b6"}
       />
-      {houses.map((h, i) => (
+      {L.buildings && <HubArt L={L} detail={detail} />}
+      {!L.buildings && houses.map((h, i) => (
         <g key={i} filter="url(#soft)">
           <rect
             x={h.x - h.w / 2}
@@ -125,16 +126,16 @@ function CityArt({ L, detail }: { L: Layout; detail: boolean }) {
       ))}
 
       {/* الساحة */}
-      <rect
+      {!L.buildings && <rect
         x={L.plaza.minX}
         y={L.plaza.minZ}
         width={L.plaza.maxX - L.plaza.minX}
         height={L.plaza.maxZ - L.plaza.minZ}
         fill="url(#tiles)"
-      />
+      />}
 
       {/* الممشى الأخضر */}
-      <rect
+      {L.runner.w > 0 && <><rect
         x={L.runner.x - L.runner.w / 2}
         y={L.runner.z - L.runner.d / 2}
         width={L.runner.w}
@@ -149,7 +150,7 @@ function CityArt({ L, detail }: { L: Layout; detail: boolean }) {
         fill="none"
         stroke="#e1b04a"
         strokeWidth=".2"
-      />
+      /></>}
 
       {/* الصحون والحرم */}
       {L.holy.map((h) => {
@@ -352,6 +353,52 @@ function CityArt({ L, detail }: { L: Layout; detail: boolean }) {
   );
 }
 
+/* ───── مدينة الأحباب: عشب، ساحة حجر، مباني ملوّنة وأشجار ───── */
+
+const HUB_STONES: [number, number, number, number][] = [
+  [0, 17, 7, 14], [0, -16, 30, 8], [-14, -4, 6, 7], [13, -8, 6, 7], [14, 3, 5, 5], [12.5, 12, 4, 5],
+];
+const HUB_ROOF: Record<string, string> = { shrine: "#2f6fc0", library: "#3b82d6", school: "#c96a3b", house: "#d64a2f", garden: "#6dbb48" };
+
+function HubArt({ L, detail }: { L: Layout; detail: boolean }) {
+  return (
+    <g>
+      {HUB_STONES.map(([x, z, w, d], i) => (
+        <rect key={i} x={x - w / 2} y={z - d / 2} width={w} height={d} rx=".6" fill="#e8dcc4" />
+      ))}
+      <circle cx="0" cy="0" r="13" fill="#eee3cc" stroke="#cdbb98" strokeWidth=".35" />
+      {L.beds?.map((b, i) => (
+        <rect key={i} x={b.x - b.w / 2} y={b.z - b.d / 2} width={b.w} height={b.d} rx="1" fill="#4f9a3a" stroke="#e86a8a" strokeWidth=".35" strokeDasharray=".4 .6" />
+      ))}
+      {L.buildings!.map((b) => {
+        const rot = b.face === "+x" ? 90 : b.face === "-x" ? -90 : 0;
+        return (
+          <g key={b.id} filter="url(#soft)">
+            <rect x={b.x - b.w / 2} y={b.z - b.d / 2} width={b.w} height={b.d} rx=".8" fill={b.kind === "garden" ? "#5fae45" : "#f1e2c2"} stroke={HUB_ROOF[b.kind]} strokeWidth=".6" />
+            {b.kind === "shrine" && <circle cx={b.x} cy={b.z} r={b.w * 0.28} fill="url(#gold)" stroke="#9b6c0c" strokeWidth=".15" />}
+            {b.kind === "library" && <circle cx={b.x} cy={b.z} r={b.d * 0.32} fill="url(#tileBlue)" />}
+            {b.kind === "school" && <circle cx={b.x} cy={b.z} r="1.4" fill="#fffaf0" stroke="#7b4bd6" strokeWidth=".4" />}
+            {b.kind === "house" && <path d={`M${b.x - b.w / 2} ${b.z}h${b.w}`} stroke="#b23a22" strokeWidth={b.d * 0.9} opacity=".8" transform={`rotate(${rot} ${b.x} ${b.z})`} />}
+            {b.kind === "garden" && <path d={`M${b.x} ${b.z - 1.4}l.6 1.6h-1.2z M${b.x - 0.9} ${b.z + 0.4}h1.8v.6h-1.8z`} fill="url(#gold)" />}
+            {detail && (
+              <text x={b.x} y={b.z + (b.kind === "shrine" ? b.d * 0.42 : 0)} textAnchor="middle" dominantBaseline="middle" fontSize={b.kind === "shrine" ? 1.9 : 1.35} fontWeight="700" fill="#3a2a10" stroke="#fffaf0" strokeWidth=".35" paintOrder="stroke" style={{ fontFamily: "var(--font-plex)" }}>
+                {b.name}
+              </text>
+            )}
+          </g>
+        );
+      })}
+      {L.trees?.map(([x, z, k], i) => (
+        <g key={i} transform={`translate(${x} ${z})`}>
+          <circle r={1.9 * k} fill="#2f7d32" opacity=".35" transform="translate(.4 .5)" />
+          <circle r={1.8 * k} fill="#46a043" />
+          <circle r={1 * k} cx={-0.5 * k} cy={-0.5 * k} fill="#69c255" />
+        </g>
+      ))}
+    </g>
+  );
+}
+
 /* ───── سهم الطفل ───── */
 
 function KidArrow({ color, size }: { color: string; size: number }) {
@@ -489,7 +536,7 @@ export function MiniMap({
   return (
     <button
       onClick={onOpen}
-      className="group relative block h-[118px] w-[118px] overflow-hidden rounded-[26px] bg-[#e9d9b6] shadow-[0_10px_28px_-10px_rgba(60,35,5,.6)] ring-[3px] ring-white sm:h-[150px] sm:w-[150px]"
+      className="group relative block h-[112px] w-[112px] overflow-hidden rounded-full bg-[#e9d9b6] shadow-[0_10px_28px_-10px_rgba(60,35,5,.6)] ring-[5px] ring-[#8a5a2b] outline outline-2 outline-[#f3cf6a] sm:h-[140px] sm:w-[140px]"
       aria-label="افتح الخريطة"
     >
       <div className="absolute left-1/2 top-1/2">
@@ -518,19 +565,9 @@ export function MiniMap({
       <div ref={arrow} className="absolute left-1/2 top-1/2">
         <KidArrow color={color} size={24} />
       </div>
-      <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-1 bg-gradient-to-t from-[#2b2114]/70 to-transparent pb-1.5 pt-4 text-[11px] font-bold text-white">
-        <svg
-          viewBox="0 0 24 24"
-          className="h-3.5 w-3.5"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={2.2}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d="M9 4L3 6.5v13L9 17l6 2.5 6-2.5v-13L15 6.5zM9 4v13M15 6.5v13" />
-        </svg>
-        الخريطة
+      {/* علامة الشمال */}
+      <span className="absolute left-1/2 top-1 grid h-5 w-5 -translate-x-1/2 place-items-center rounded-full bg-[#8a5a2b] text-[10px] font-black text-[#ffe08a] ring-1 ring-[#f3cf6a]">
+        N
       </span>
     </button>
   );

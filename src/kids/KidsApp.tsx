@@ -6,11 +6,11 @@ import type { World } from "./worldScene";
 import { FullMap, MiniMap } from "./CityMap";
 
 const TIPS = [
-  "اضغط على أي مكان بالأرض حتى نمشي له",
+  "حرّك العصا حتى تمشي، أو اضغط على أي مكان بالأرض",
   "اسحب الشاشة يمين ويسار حتى تلف وتشوف كل شي",
   "اجمع النجوم الذهبية، كل نجمة لك!",
-  "افتح الخريطة وأنا أوصلك لأي مكان، والأعمدة الملوّنة تدلّك على الأماكن الباقية",
-  "ادخل من باب الصحن ووقف على السجادة الخضراء قدّام الحرم حتى نسلّم",
+  "اضغط زر اليد وأنا أوصلك لأقرب مكان، والأبواب المضيئة تدلّك على الأماكن الباقية",
+  "اضغط على «مهمتك الحالية» فوق وأنا أمشي وياك لها",
   "شفت الحمام الأبيض يطير حوالين القبة؟",
 ];
 
@@ -81,6 +81,63 @@ function Icon({ name, className = "h-5 w-5" }: { name: IconName; className?: str
 
 const KIND_ICON: Record<Station["kind"], IconName> = { story: "book", quiz: "quiz", salam: "heart", tasbih: "beads" };
 const KIND_NAME: Record<Station["kind"], string> = { story: "حكاية", quiz: "أسئلة", salam: "زيارة وسلام", tasbih: "تسبيح" };
+
+const MISSION_VERB: Record<Station["kind"], string> = { salam: "زور", story: "اسمع", quiz: "حلّ", tasbih: "سبّح عند" };
+const PLACE_SUB: Record<PlaceId, string> = {
+  hub: "المكتبة والمدرسة وبيت العائلة والحديقة",
+  karbala: "حرم الحسين والعباس وبين الحرمين",
+  najaf: "حرم أمير المؤمنين وبرج الساعة",
+};
+const SIGNS = [
+  { id: "tasks" as const, name: "المهام اليومية", icon: "📜" },
+  { id: "rewards" as const, name: "المكافآت", icon: "🎁" },
+  { id: "settings" as const, name: "الإعدادات", icon: "⚙️" },
+];
+
+// عصا التحكم: تسحب الإصبع داخل الدائرة
+function Joystick({ onMove }: { onMove: (x: number, y: number) => void }) {
+  const base = useRef<HTMLDivElement>(null);
+  const [k, setK] = useState({ x: 0, y: 0 });
+  const id = useRef<number | null>(null);
+  const R = 44;
+  const move = (e: React.PointerEvent) => {
+    const r = base.current!.getBoundingClientRect();
+    let x = e.clientX - (r.left + r.width / 2);
+    let y = e.clientY - (r.top + r.height / 2);
+    const l = Math.hypot(x, y);
+    if (l > R) {
+      x = (x / l) * R;
+      y = (y / l) * R;
+    }
+    setK({ x, y });
+    onMove(x / R, y / R);
+  };
+  const end = () => {
+    id.current = null;
+    setK({ x: 0, y: 0 });
+    onMove(0, 0);
+  };
+  return (
+    <div
+      ref={base}
+      onPointerDown={(e) => {
+        id.current = e.pointerId;
+        (e.target as HTMLElement).setPointerCapture(e.pointerId);
+        move(e);
+      }}
+      onPointerMove={(e) => id.current === e.pointerId && move(e)}
+      onPointerUp={end}
+      onPointerCancel={end}
+      className="absolute bottom-[max(18px,env(safe-area-inset-bottom))] left-4 grid h-32 w-32 touch-none place-items-center rounded-full bg-white/25 ring-4 ring-white/60 backdrop-blur-sm sm:left-8"
+      aria-label="عصا التحكم"
+    >
+      <div
+        className="pointer-events-none h-14 w-14 rounded-full bg-[linear-gradient(180deg,#ffffff,#d9d2c4)] shadow-[0_6px_14px_-4px_rgba(0,0,0,.5)] ring-2 ring-white"
+        style={{ transform: `translate(${k.x}px, ${k.y}px)` }}
+      />
+    </div>
+  );
+}
 
 function DomeMark({ className = "h-10 w-10" }: { className?: string }) {
   return (
@@ -267,7 +324,7 @@ function Login({ onDone }: { onDone: (k: Kid) => void }) {
                   السلام عليكم يا {clean}! أنا {helper.name}، راح أكون وياك بالرحلة لكربلاء والنجف.
                 </div>
               </div>
-              <PrimaryButton onClick={() => onDone({ name: clean, gender, stars: 0, done: [], place: "karbala" })} color={helper.color}>
+              <PrimaryButton onClick={() => onDone({ name: clean, gender, stars: 0, done: [], place: "hub" })} color={helper.color}>
                 <Icon name="sparkle" className="h-5 w-5" /> يلا نبدأ الرحلة
               </PrimaryButton>
               <TextButton onClick={() => setStep(1)}>رجوع</TextButton>
@@ -317,8 +374,11 @@ function WorldScreen({ kid, update }: { kid: Kid; update: (k: Kid | null) => voi
   const canvas = useRef<HTMLCanvasElement>(null);
   const world = useRef<World | null>(null);
   const helper = HELPERS[kid.gender];
-  const place: PlaceId = kid.place ?? "karbala";
-  const other: PlaceId = place === "karbala" ? "najaf" : "karbala";
+  const place: PlaceId = kid.place ?? "hub";
+  const others = (["hub", "karbala", "najaf"] as PlaceId[]).filter((p) => p !== place);
+  const [run, setRun] = useState(false);
+  const [nearId, setNearId] = useState<string | null>(null);
+  const [panelOpen, setPanelOpen] = useState<"tasks" | "rewards" | "settings" | null>(null);
   const [say, setSay] = useState(PLACES[place].arrive(kid.name));
   const [open, setOpen] = useState<Station | null>(null);
   const [sheet, setSheet] = useState(false);
@@ -358,6 +418,7 @@ function WorldScreen({ kid, update }: { kid: Kid; update: (k: Kid | null) => voi
           addStars(1);
           setSay(["ممتاز! نجمة جديدة", "برافو عليك!", "عاشت إيدك!", "شاطر! كمّل"][Math.floor(Math.random() * 4)]);
         },
+        onNear: setNearId,
         onStation: (id) => {
           const st = STATIONS.find((s) => s.id === id)!;
           setSay(st.intro(kid.name));
@@ -431,83 +492,186 @@ function WorldScreen({ kid, update }: { kid: Kid; update: (k: Kid | null) => voi
     world.current?.setDone(kid.done);
   }, [kid.done]);
   const doneHere = here.filter((s) => kid.done.includes(s.id)).length;
+  const mission = here.find((s) => !kid.done.includes(s.id)) ?? null;
+  const hearts = Math.round((doneHere / Math.max(1, here.length)) * 5);
 
   return (
     <div className="fixed inset-0 overflow-hidden select-none" dir="rtl">
       <canvas ref={canvas} className="absolute inset-0 h-full w-full touch-none" />
       <Splash text={`نجهّز لك ${PLACES[place].name}…`} fading={loaded && !travel} />
 
-      {/* الشريط العلوي */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-3 pt-[max(12px,env(safe-area-inset-top))] sm:p-4">
-        <div className={`pointer-events-auto flex items-center gap-2.5 rounded-full py-1.5 pe-5 ps-1.5 ${panel}`}>
-          <HelperAvatar helper={helper} className="h-11 w-11" />
-          <span className="leading-tight">
-            <span className="block text-[17px] font-bold text-[#2b2114]">{kid.name}</span>
-            <span className="flex items-center gap-0.5 text-xs font-semibold text-[#8a7557]">
-              <Icon name="pin" className="h-3.5 w-3.5" /> {PLACES[place].name} · {doneHere}/{here.length}
-            </span>
-          </span>
-        </div>
-        <div className="pointer-events-auto flex items-center gap-2">
-          <div key={pop} className="kids-pop flex items-center gap-1.5 rounded-full bg-[linear-gradient(180deg,#ffd35c,#e9a514)] px-4 py-2 text-lg font-bold text-[#4a2c00] shadow-[inset_0_1px_0_rgba(255,255,255,.6),0_8px_20px_-8px_rgba(160,100,0,.8)] ring-1 ring-[#b97a0c]/30">
-            <Icon name="star" className="h-5 w-5 text-[#fff6d6] drop-shadow" />
-            {kid.stars.toLocaleString("ar")}
-          </div>
-          <div className="relative">
-            <button onClick={() => setMenu((m) => !m)} className={`grid h-11 w-11 place-items-center rounded-full text-[#5a4526] ${panel}`} aria-label="القائمة">
-              <Icon name="exit" />
-            </button>
-            {menu && (
-              <div className={`kids-pop absolute left-0 top-14 w-48 rounded-2xl p-2 ${panel}`}>
-                <button
-                  onClick={() => update(null)}
-                  className="w-full rounded-xl px-3 py-2.5 text-right text-[15px] font-semibold text-[#2b2114] hover:bg-[#2b2114]/5"
-                >
-                  تبديل اللاعب
-                </button>
-                <button onClick={() => setMenu(false)} className="w-full rounded-xl px-3 py-2.5 text-right text-[15px] font-semibold text-[#8a7557] hover:bg-[#2b2114]/5">
-                  إلغاء
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* المساعد يتكلم + أزرار الرحلة */}
-      {!open && !sheet && (
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-3 p-3 pb-[max(12px,env(safe-area-inset-bottom))] sm:flex-row sm:items-end sm:justify-between sm:p-4">
-          <div className="flex max-w-xl items-end">
-            <button onClick={() => setBubble((b) => !b)} className="pointer-events-auto relative z-10 -me-6 shrink-0" aria-label={helper.name}>
-              <img src={helper.cut} alt={helper.name} className="kids-float h-28 drop-shadow-[0_10px_14px_rgba(0,0,0,.3)] sm:h-40" />
-            </button>
-            {bubble && (
-              <div key={say} className={`kids-pop mb-3 rounded-3xl rounded-br-lg px-5 py-3 ps-8 ${panel}`}>
-                <span className="block text-[13px] font-bold" style={{ color: helper.color }}>
-                  {helper.name}
+      {/* ───── واجهة اللعب ───── */}
+      {!open && !sheet && !travel && loaded && (
+        <>
+          {/* فوق يسار: صورة اللاعب، النجوم، القلوب */}
+          <div className="pointer-events-none absolute left-2 top-[max(8px,env(safe-area-inset-top))] flex items-center gap-2 sm:left-4 sm:top-4" dir="ltr">
+            <div className="relative">
+              <HelperAvatar helper={helper} className="h-14 w-14 ring-[4px] ring-[#f3cf6a] sm:h-[68px] sm:w-[68px]" />
+              <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#8a5a2b] px-2 text-[11px] font-bold text-white ring-1 ring-[#f3cf6a]">{kid.name}</span>
+            </div>
+            <div className="flex flex-col gap-1">
+              <div key={pop} className="kids-pop flex items-center gap-1 self-start rounded-full bg-[#3b2510]/75 py-0.5 pe-3 ps-1 text-[15px] font-black text-[#ffe08a] ring-1 ring-[#f3cf6a]/60">
+                <span className="grid h-6 w-6 place-items-center rounded-full bg-[linear-gradient(180deg,#ffd35c,#e9a514)]">
+                  <Icon name="star" className="h-4 w-4 text-white" />
                 </span>
-                <p className="text-[15px] font-semibold leading-7 text-[#2b2114] sm:text-[16px]">{say}</p>
+                {kid.stars.toLocaleString("ar")}
               </div>
-            )}
+              <div className="flex gap-0.5">
+                {Array.from({ length: 5 }, (_, i) => (
+                  <Icon key={i} name="heart" className={`h-5 w-5 drop-shadow ${i < hearts ? "text-[#ef3d4f]" : "text-[#ef3d4f]/25"}`} />
+                ))}
+              </div>
+            </div>
           </div>
-          <div className="pointer-events-auto flex gap-2 self-stretch sm:self-auto">
-            <button onClick={() => setSheet(true)} className={`flex flex-1 items-center justify-center gap-2 rounded-2xl px-5 py-3.5 text-[16px] font-bold text-[#2b2114] sm:flex-none ${panel}`}>
-              <Icon name="map" className="h-5 w-5 text-[#c98a12]" /> الخريطة
+
+          {/* فوق بالنص: مهمتك الحالية */}
+          <button
+            onClick={() => mission && pick(mission)}
+            className="kids-pop absolute left-1/2 top-[calc(max(8px,env(safe-area-inset-top))+128px)] max-w-[80vw] -translate-x-1/2 rounded-2xl bg-[linear-gradient(180deg,#fff8e6,#f6e2b6)] px-4 py-1.5 text-center shadow-[0_8px_20px_-8px_rgba(60,35,5,.6)] ring-2 ring-[#c98a12] sm:top-4 sm:max-w-md sm:px-6 sm:py-2"
+          >
+            <span className="block text-[12px] font-bold text-[#8a5a2b] sm:text-[13px]">مهمتك الحالية</span>
+            <span className="block truncate text-[14px] font-black text-[#2b2114] sm:text-[17px]">
+              {mission ? `${MISSION_VERB[mission.kind]} ${mission.title}` : `خلّصت ${PLACES[place].name}! روح لمكان ثاني`}
+            </span>
+          </button>
+
+          {/* فوق يمين: الخريطة الدائرية وزر الإيقاف */}
+          <div className="absolute right-2 top-[max(8px,env(safe-area-inset-top))] flex items-start gap-2 sm:right-4 sm:top-4" dir="ltr">
+            <button onClick={() => setMenu(true)} className="grid h-11 w-11 place-items-center rounded-full bg-[linear-gradient(180deg,#a46a32,#6e4219)] text-[#ffe08a] shadow-lg ring-2 ring-[#f3cf6a]" aria-label="إيقاف">
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.2" /><rect x="14" y="5" width="4" height="14" rx="1.2" /></svg>
+            </button>
+            <MiniMap place={place} stations={here} done={kid.done} color={helper.color} getPose={getPose} onOpen={() => setSheet(true)} />
+          </div>
+
+          {/* يسار: لوحة خشب بالقائمة */}
+          <div className="absolute left-2 top-[calc(max(8px,env(safe-area-inset-top))+196px)] flex flex-col items-start sm:left-4 sm:top-[110px]" dir="ltr">
+            <span className="absolute left-5 top-0 h-full w-2.5 rounded-full bg-[linear-gradient(90deg,#6e4219,#a46a32,#6e4219)]" />
+            {SIGNS.map((g, i) => (
+              <button
+                key={g.id}
+                onClick={() => setPanelOpen(g.id)}
+                className="relative mb-2 flex items-center gap-1.5 rounded-lg bg-[linear-gradient(180deg,#c98d4e,#9c6329)] py-1.5 pe-3 ps-2 text-[13px] font-bold text-[#fff6dc] shadow-[0_6px_12px_-6px_rgba(0,0,0,.6),inset_0_1px_0_rgba(255,255,255,.25)] ring-1 ring-[#5a3612] sm:text-[14px]"
+                style={{ transform: `rotate(${i % 2 ? 2 : -2}deg)`, clipPath: "polygon(0 0, 88% 0, 100% 50%, 88% 100%, 0 100%)", paddingRight: 22 }}
+                dir="rtl"
+              >
+                <span className="text-base">{g.icon}</span> {g.name}
+              </button>
+            ))}
+          </div>
+
+          {/* فقاعة المساعد */}
+          {bubble && (
+            <button
+              onClick={() => setBubble(false)}
+              key={say}
+              className={`kids-pop absolute right-2 top-[calc(max(8px,env(safe-area-inset-top))+196px)] flex max-w-[calc(100vw-160px)] items-center sm:left-1/2 sm:right-auto sm:top-auto sm:-translate-x-1/2 gap-2 rounded-3xl py-2 pe-4 ps-2 text-right sm:bottom-6 sm:max-w-lg ${panel}`}
+            >
+              <HelperAvatar helper={helper} className="h-10 w-10" />
+              <span>
+                <span className="block text-[12px] font-bold" style={{ color: helper.color }}>{helper.name}</span>
+                <span className="block text-[14px] font-semibold leading-6 text-[#2b2114] sm:text-[15px]">{say}</span>
+              </span>
+            </button>
+          )}
+
+          {/* تحت يسار: عصا التحكم */}
+          <Joystick onMove={(x, y) => world.current?.setMove(x, y)} />
+
+          {/* تحت يمين: ركض + تفاعل */}
+          <div className="absolute bottom-[max(18px,env(safe-area-inset-bottom))] right-4 flex items-end gap-3 sm:right-8" dir="ltr">
+            <button
+              onClick={() => {
+                const r = !run;
+                setRun(r);
+                world.current?.setRun(r);
+              }}
+              className={`grid h-16 w-16 place-items-center rounded-full text-white shadow-[0_10px_20px_-8px_rgba(0,0,0,.6),inset_0_-5px_10px_rgba(0,0,0,.2),inset_0_4px_8px_rgba(255,255,255,.3)] ring-4 ring-white/80 transition ${run ? "scale-95 bg-[linear-gradient(180deg,#ffb347,#e86a10)]" : "bg-[linear-gradient(180deg,#5fb3f0,#2a6fc4)]"}`}
+              aria-label="ركض"
+            >
+              <svg viewBox="0 0 24 24" className="h-8 w-8" fill="currentColor"><circle cx="14.5" cy="4.5" r="2.2" /><path d="M10 8.5l4-1 3 3.5 3 .5-.3 2-4-.8-1.6-1.6-1.3 3.3 3 2.6-1 5-2-.3.7-3.8-3.3-2.4-1.6 3.4L4 18l-.6-1.9 4.1-1.3 2.6-5.8-1.8.6-1.5 2.6-1.8-1z" /></svg>
             </button>
             <button
-              onClick={() => go(other)}
-              className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-[linear-gradient(180deg,#1f7a4a,#0f5a33)] px-5 py-3.5 text-[16px] font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,.25),0_10px_24px_-10px_rgba(10,60,30,.8)] sm:flex-none"
+              onClick={() => world.current?.interact()}
+              className={`grid h-20 w-20 place-items-center rounded-full text-white shadow-[0_10px_20px_-8px_rgba(0,0,0,.6),inset_0_-6px_12px_rgba(0,0,0,.2),inset_0_5px_10px_rgba(255,255,255,.35)] ring-4 ring-white/80 bg-[linear-gradient(180deg,#ffd35c,#e9a514)] ${nearId ? "kids-float ring-[#fff3b0]" : ""}`}
+              aria-label="تفاعل"
             >
-              <Icon name="bus" className="h-5 w-5" /> روح لـ{PLACES[other].name}
+              <svg viewBox="0 0 24 24" className="h-10 w-10" fill="currentColor"><path d="M8.5 11V4.5a1.5 1.5 0 013 0V10h.5V3.5a1.5 1.5 0 013 0V10h.5V5a1.5 1.5 0 013 0v8.5c0 4.5-3 7.5-7 7.5-2.6 0-4.4-1.2-5.8-3.3L3 13.5a1.5 1.5 0 012.5-1.6l3 2.6z" /></svg>
             </button>
+          </div>
+        </>
+      )}
+
+      {/* قائمة الإيقاف: تبديل اللاعب والرحلات */}
+      {menu && (
+        <div className="absolute inset-0 z-20 grid place-items-center bg-[#1c1206]/50 p-4 backdrop-blur-[2px]" onClick={() => setMenu(false)}>
+          <div onClick={(e) => e.stopPropagation()} className={`kids-rise w-full max-w-sm rounded-[28px] p-4 ${panel}`}>
+            <h2 className="mb-3 text-center text-xl font-black text-[#2b2114]">استراحة</h2>
+            <button onClick={() => setMenu(false)} className="mb-2 w-full rounded-2xl bg-[linear-gradient(180deg,#1f7a4a,#0f5a33)] py-3 text-[16px] font-bold text-white">كمّل اللعب</button>
+            <p className="mb-1.5 mt-3 text-[13px] font-bold text-[#8a7557]">رحلة إلى</p>
+            {others.map((o) => (
+              <button key={o} onClick={() => { setMenu(false); go(o); }} className="mb-2 flex w-full items-center gap-3 rounded-2xl bg-[#2b2114]/5 p-3 text-right hover:bg-[#2b2114]/10">
+                <span className="grid h-10 w-10 place-items-center rounded-xl bg-[linear-gradient(180deg,#ffd35c,#e9a514)] text-white"><Icon name="bus" /></span>
+                <span>
+                  <span className="block text-[15px] font-bold text-[#2b2114]">{PLACES[o].name}</span>
+                  <span className="block text-[12px] text-[#8a7557]">{PLACE_SUB[o]}</span>
+                </span>
+              </button>
+            ))}
+            <button onClick={() => update(null)} className="mt-2 w-full rounded-2xl py-2.5 text-[15px] font-semibold text-[#8a7557] hover:bg-[#2b2114]/5">تبديل اللاعب</button>
           </div>
         </div>
       )}
 
-      {/* الخريطة الصغيرة: تلحق الطفل، والضغط عليها يفتح الخريطة الكاملة */}
-      {!open && !sheet && !travel && loaded && (
-        <div className="kids-pop absolute right-3 top-[calc(max(12px,env(safe-area-inset-top))+64px)] sm:right-4 sm:top-[84px]">
-          <MiniMap place={place} stations={here} done={kid.done} color={helper.color} getPose={getPose} onOpen={() => setSheet(true)} />
+      {/* لوحات القائمة الخشبية */}
+      {panelOpen && (
+        <div className="absolute inset-0 z-20 grid place-items-center bg-[#1c1206]/50 p-4 backdrop-blur-[2px]" onClick={() => setPanelOpen(null)}>
+          <div onClick={(e) => e.stopPropagation()} className={`kids-rise max-h-[80vh] w-full max-w-md overflow-y-auto rounded-[28px] p-4 ${panel}`}>
+            <h2 className="mb-3 text-center text-xl font-black text-[#2b2114]">{SIGNS.find((g) => g.id === panelOpen)!.icon} {SIGNS.find((g) => g.id === panelOpen)!.name}</h2>
+            {panelOpen === "tasks" &&
+              here.map((s) => (
+                <button key={s.id} onClick={() => { setPanelOpen(null); pick(s); }} className="mb-2 flex w-full items-center gap-3 rounded-2xl bg-[#2b2114]/5 p-2.5 text-right hover:bg-[#2b2114]/10">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-white" style={{ background: hex(s.color) }}><Icon name={KIND_ICON[s.kind]} /></span>
+                  <span className="flex-1">
+                    <span className="block text-[15px] font-bold text-[#2b2114]">{s.title}</span>
+                    <span className="block text-[12px] text-[#8a7557]">{KIND_NAME[s.kind]}</span>
+                  </span>
+                  {kid.done.includes(s.id) ? (
+                    <span className="grid h-7 w-7 place-items-center rounded-full bg-emerald-600 text-white"><Icon name="check" className="h-4 w-4" /></span>
+                  ) : (
+                    <span className="text-[12px] font-bold text-[#c98a12]">+نجوم</span>
+                  )}
+                </button>
+              ))}
+            {panelOpen === "rewards" && (
+              <div>
+                <div className="mb-3 flex items-center justify-center gap-2 text-3xl font-black text-[#c98a12]"><Icon name="star" className="h-8 w-8" /> {kid.stars.toLocaleString("ar")}</div>
+                {(["hub", "karbala", "najaf"] as PlaceId[]).map((p) => {
+                  const all = STATIONS.filter((s) => s.place === p);
+                  const d = all.filter((s) => kid.done.includes(s.id)).length;
+                  const full = d === all.length;
+                  return (
+                    <div key={p} className="mb-2 flex items-center gap-3 rounded-2xl bg-[#2b2114]/5 p-2.5">
+                      <span className={`grid h-11 w-11 place-items-center rounded-full text-xl ${full ? "bg-[linear-gradient(180deg,#ffd35c,#e9a514)]" : "bg-[#2b2114]/10 grayscale"}`}>🏅</span>
+                      <span className="flex-1">
+                        <span className="block text-[15px] font-bold text-[#2b2114]">وسام {PLACES[p].name}</span>
+                        <span className="mt-1 block h-2 overflow-hidden rounded-full bg-[#2b2114]/10"><span className="block h-full rounded-full bg-[#e9a514]" style={{ width: `${(d / all.length) * 100}%` }} /></span>
+                      </span>
+                      <span className="text-[13px] font-bold text-[#8a7557]">{d}/{all.length}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+            {panelOpen === "settings" && (
+              <div className="flex flex-col gap-2">
+                <div className="rounded-2xl bg-[#2b2114]/5 p-3 text-[14px] leading-7 text-[#5a4526]">
+                  حرّك العصا (أو الأسهم بالكيبورد) حتى تمشي، واسحب الشاشة حتى تلف. زر الركض يخليك أسرع، وزر اليد يفتح المكان القريب منك.
+                </div>
+                <button onClick={() => update(null)} className="w-full rounded-2xl bg-[#2b2114]/5 py-3 text-[15px] font-bold text-[#2b2114] hover:bg-[#2b2114]/10">تبديل اللاعب</button>
+              </div>
+            )}
+            <button onClick={() => setPanelOpen(null)} className="mt-3 w-full rounded-2xl bg-[linear-gradient(180deg,#1f7a4a,#0f5a33)] py-3 text-[16px] font-bold text-white">تمام</button>
+          </div>
         </div>
       )}
 
@@ -568,16 +732,18 @@ function WorldScreen({ kid, update }: { kid: Kid; update: (k: Kid | null) => voi
                   );
                 })}
               </div>
-              <button onClick={() => go(other)} className="flex w-full items-center gap-3 rounded-2xl bg-[linear-gradient(180deg,#1f7a4a,#0f5a33)] p-3 text-right text-white">
-                <span className="grid h-10 w-10 place-items-center rounded-xl bg-white/15">
-                  <Icon name="bus" className="h-5 w-5" />
-                </span>
-                <span className="flex-1">
-                  <span className="block text-[15px] font-bold">رحلة إلى {PLACES[other].name}</span>
-                  <span className="block text-[12px] text-white/75">{other === "najaf" ? "حرم أمير المؤمنين وبرج الساعة" : "حرم الحسين والعباس وبين الحرمين"}</span>
-                </span>
-                <Icon name="next" className="h-5 w-5 text-white/70" />
-              </button>
+              {others.map((o) => (
+                <button key={o} onClick={() => go(o)} className="mb-2 flex w-full items-center gap-3 rounded-2xl bg-[linear-gradient(180deg,#1f7a4a,#0f5a33)] p-3 text-right text-white">
+                  <span className="grid h-10 w-10 place-items-center rounded-xl bg-white/15">
+                    <Icon name="bus" className="h-5 w-5" />
+                  </span>
+                  <span className="flex-1">
+                    <span className="block text-[15px] font-bold">رحلة إلى {PLACES[o].name}</span>
+                    <span className="block text-[12px] text-white/75">{PLACE_SUB[o]}</span>
+                  </span>
+                  <Icon name="next" className="h-5 w-5 text-white/70" />
+                </button>
+              ))}
             </div>
           </div>
         </div>
