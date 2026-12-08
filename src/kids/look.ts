@@ -2,8 +2,13 @@
 
 import * as THREE from "three";
 import { Sky } from "three/examples/jsm/objects/Sky.js";
+import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
+import { GTAOPass } from "three/examples/jsm/postprocessing/GTAOPass.js";
+import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
+import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { disposeScene } from "./bits";
-import { shinyGold } from "./shrines";
+import { reliefGold, shinyGold } from "./shrines";
 
 export type Stage = ReturnType<typeof createStage>;
 
@@ -15,7 +20,7 @@ const lowEnd = () => {
 export function createStage(canvas: HTMLCanvasElement, o: { elevation: number; azimuth: number; fov?: number; far?: number }) {
   const low = lowEnd();
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, low ? 1.5 : 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.6;
@@ -52,7 +57,8 @@ export function createStage(canvas: HTMLCanvasElement, o: { elevation: number; a
   scene.environmentIntensity = 0.15;
   const gold = shinyGold();
   gold.envMap = envRT.texture;
-  gold.envMapIntensity = 0.7;
+  gold.envMapIntensity = 0.4;
+  reliefGold().envMap = envRT.texture;
   pmrem.dispose();
   envSky.geometry.dispose();
   envSky.material.dispose();
@@ -85,10 +91,39 @@ export function createStage(canvas: HTMLCanvasElement, o: { elevation: number; a
     if (dbg?.gold !== undefined) gold.envMapIntensity = dbg.gold;
   } catch {}
 
+  // المعالجة بعد الرسم (للأجهزة القوية): ظل التلامس بالزوايا (AO)، لمعة خفيفة للذهب والفوانيس، وتنعيم الحواف
+  let composer: EffectComposer | null = null;
+  let ao: GTAOPass | null = null;
+  if (!low) {
+    const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
+    composer = new EffectComposer(renderer, rt);
+    composer.addPass(new RenderPass(scene, camera));
+    ao = new GTAOPass(scene, camera, 1, 1);
+    ao.updateGtaoMaterial({ radius: 1.6, distanceExponent: 1.4, thickness: 1.5, scale: 1.1, samples: 16 });
+    ao.blendIntensity = 0.9;
+    // الأشياء الشفافة (لافتات، الشخصيات المقصوصة، سعف النخل، أعمدة الضوء) ما ناخذ لها ظل زوايا وإلا تطلع مربعات غامقة
+    const aoAny = ao as unknown as { _overrideVisibility: () => void; _visibilityCache: THREE.Object3D[] };
+    aoAny._overrideVisibility = () => {
+      scene.traverse((o) => {
+        const m = (o as THREE.Mesh).material as THREE.Material | undefined;
+        const skip = (o as THREE.Sprite).isSprite || (o as THREE.Points).isPoints || (o as THREE.Line).isLine || (m && !Array.isArray(m) && (m.transparent || m.alphaTest > 0));
+        if (skip && o.visible) {
+          o.visible = false;
+          aoAny._visibilityCache.push(o);
+        }
+      });
+    };
+    composer.addPass(ao);
+    composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), 0.12, 0.3, 2.6));
+    composer.addPass(new OutputPass());
+  }
+
   const resize = () => {
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
     renderer.setSize(w, h, false);
+    composer?.setPixelRatio(renderer.getPixelRatio());
+    composer?.setSize(w, h);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
   };
@@ -109,11 +144,13 @@ export function createStage(canvas: HTMLCanvasElement, o: { elevation: number; a
     sun,
     sunDir,
     follow,
-    render: () => renderer.render(scene, camera),
+    render: () => (composer ? composer.render() : renderer.render(scene, camera)),
     dispose() {
       window.removeEventListener("resize", resize);
       disposeScene(scene);
       envRT.dispose();
+      ao?.dispose();
+      composer?.dispose();
       renderer.dispose();
     },
   };

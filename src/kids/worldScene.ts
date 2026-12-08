@@ -7,6 +7,7 @@ import { cutoutSprite, label, lantern, palm, star } from "./bits";
 import { PLACES, STATIONS, type Gender, type PlaceId, type Station } from "./data";
 import { LAYOUTS, citySpots, type HolyPlace, type Rect } from "./layout";
 import { createStage } from "./look";
+import { marble, pbrMaterial } from "./pbr";
 import { cityBlocks, marbleTexture, pigeons, sahn, shinyGold, shrineBuilding, type Box } from "./shrines";
 
 type Opts = {
@@ -343,6 +344,62 @@ function planter(scene: THREE.Scene, out: Built, x: number, z: number) {
   out.circles.push({ x, z, r: 0.9 });
 }
 
+/* ───── الزوار ───── */
+
+let robeGeo: THREE.LatheGeometry | null = null;
+function pilgrim(kind: number) {
+  robeGeo ??= new THREE.LatheGeometry(
+    new THREE.SplineCurve([
+      new THREE.Vector2(0.0, 0),
+      new THREE.Vector2(0.3, 0.02),
+      new THREE.Vector2(0.27, 0.4),
+      new THREE.Vector2(0.22, 0.85),
+      new THREE.Vector2(0.21, 1.1),
+      new THREE.Vector2(0.24, 1.28),
+      new THREE.Vector2(0.2, 1.37),
+      new THREE.Vector2(0.08, 1.43),
+    ]).getPoints(16),
+    20,
+  );
+  const g = new THREE.Group();
+  // 0 عباية سودا، 1 دشداشة بيضا، 2 دشداشة رصاصي، 3 ملابس سود
+  const robeColor = [0x141414, 0xf2f0ea, 0x8d8f93, 0x222222][kind];
+  const robe = new THREE.Mesh(robeGeo, new THREE.MeshStandardMaterial({ color: robeColor, roughness: kind === 0 ? 0.75 : 0.9 }));
+  robe.castShadow = true;
+  robe.scale.z = 0.72; // الجسم أنحف من الجنب
+  g.add(robe);
+  for (const side of [-1, 1]) {
+    const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.065, 0.5, 4, 8), robe.material);
+    arm.position.set(side * 0.25, 1.02, 0.02);
+    arm.rotation.z = side * 0.12;
+    arm.castShadow = true;
+    g.add(arm);
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 6), new THREE.MeshStandardMaterial({ color: 0xc89a74, roughness: 0.7 }));
+    hand.position.set(side * 0.28, 0.7, 0.03);
+    g.add(hand);
+  }
+  const skin = new THREE.MeshStandardMaterial({ color: [0xc89a74, 0xb5835c, 0xd2a37c][Math.floor(Math.random() * 3)], roughness: 0.7 });
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.13, 14, 10), kind === 0 ? robe.material : skin);
+  head.position.y = 1.55;
+  head.scale.set(1, 1.15, 1);
+  head.castShadow = true;
+  g.add(head);
+  if (kind === 0) {
+    const face = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 8), skin);
+    face.position.set(0, 1.55, 0.07);
+    face.scale.set(1, 1.2, 0.6);
+    g.add(face);
+  } else if (Math.random() < 0.5) {
+    // شماغ أو عرقجين
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: Math.random() < 0.5 ? 0xffffff : 0x1d1d1d, roughness: 0.9 }));
+    cap.position.y = 1.58;
+    g.add(cap);
+  }
+  const s = 0.95 + Math.random() * 0.15;
+  g.scale.setScalar(s);
+  return g;
+}
+
 /* ───── الأماكن ───── */
 
 function holyPlace(
@@ -378,9 +435,7 @@ function holyPlace(
 function floor(scene: THREE.Scene, r: Rect, tint?: string) {
   const w = r.maxX - r.minX;
   const d = r.maxZ - r.minZ;
-  const t = marbleTexture(tint);
-  t.repeat.set(w / 4, d / 4);
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshStandardMaterial({ map: t, roughness: 0.42, metalness: 0.02 }));
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), pbrMaterial(marble(tint), [w / 6, d / 6]));
   m.rotation.x = -Math.PI / 2;
   m.position.set((r.minX + r.maxX) / 2, 0.02, (r.minZ + r.maxZ) / 2);
   m.receiveShadow = true;
@@ -634,6 +689,25 @@ export function startWorld(canvas: HTMLCanvasElement, opts: Opts) {
     }
   };
 
+  // زوار يمشون بالساحة وبعضهم واقف يسلّم قبال الحرم
+  const crowd: { g: THREE.Group; to: THREE.Vector3; sp: number; wait: number; ph: number }[] = [];
+  const pickSpot = () => {
+    const a = built.starArea;
+    for (let tries = 0; tries < 40; tries++) {
+      const x = a.minX + Math.random() * (a.maxX - a.minX);
+      const z = a.minZ + Math.random() * (a.maxZ - a.minZ);
+      if (!blocked(x, z) && !stations.some((st) => Math.hypot(x - st.x, z - st.z) < 4)) return new THREE.Vector3(x, 0, z);
+    }
+    return new THREE.Vector3(0, 0, 0);
+  };
+  const crowdN = /Android|iPhone|iPad/i.test(navigator.userAgent) ? 14 : 26;
+  for (let i = 0; i < crowdN; i++) {
+    const g = pilgrim(i % 4);
+    g.position.copy(pickSpot());
+    scene.add(g);
+    crowd.push({ g, to: pickSpot(), sp: 0.9 + Math.random() * 0.5, wait: Math.random() < 0.35 ? 4 + Math.random() * 10 : 0, ph: Math.random() * 10 });
+  }
+
   // الطفل والمساعد
   const kid = kidModel(opts.gender);
   const [sx, sz] = PLACES[opts.place].spawn;
@@ -822,6 +896,36 @@ export function startWorld(canvas: HTMLCanvasElement, opts: Opts) {
       }
     }
 
+    for (const c of crowd) {
+      const p = c.g.position;
+      if (c.wait > 0) {
+        c.wait -= dt;
+        // واقف يطالع القبة
+        const d = built.domes.reduce((a, b) => (a.distanceTo(p) < b.distanceTo(p) ? a : b));
+        const ang = Math.atan2(d.x - p.x, d.z - p.z);
+        c.g.rotation.y += Math.atan2(Math.sin(ang - c.g.rotation.y), Math.cos(ang - c.g.rotation.y)) * Math.min(1, 2 * dt);
+        p.y = 0;
+        continue;
+      }
+      const to = new THREE.Vector3(c.to.x - p.x, 0, c.to.z - p.z);
+      const dist = to.length();
+      if (dist < 0.4) {
+        c.to = pickSpot();
+        if (Math.random() < 0.4) c.wait = 3 + Math.random() * 8;
+        continue;
+      }
+      to.normalize();
+      // يفسح للطفل
+      const away = new THREE.Vector3(p.x - kp.x, 0, p.z - kp.z);
+      if (away.length() < 1.6) to.addScaledVector(away.normalize(), 1.2).normalize();
+      const next = collide(p.clone().setY(0).addScaledVector(to, c.sp * dt));
+      if (next.distanceTo(p.clone().setY(0)) < 0.3 * c.sp * dt) c.to = pickSpot();
+      p.x = next.x;
+      p.z = next.z;
+      p.y = Math.abs(Math.sin(t * 6 * c.sp + c.ph)) * 0.04;
+      const ang = Math.atan2(to.x, to.z);
+      c.g.rotation.y += Math.atan2(Math.sin(ang - c.g.rotation.y), Math.cos(ang - c.g.rotation.y)) * Math.min(1, 5 * dt);
+    }
     for (const b of birds) b.update(t, dt);
     for (const [i, l] of built.lanterns.entries()) l.rotation.y = Math.sin(t * 0.6 + i) * 0.3;
     for (const w of built.water) w.position.y = 0.58 + Math.sin(t * 2) * 0.01;

@@ -3,7 +3,8 @@
 import * as THREE from "three";
 import { lantern, palm } from "./bits";
 import { createStage } from "./look";
-import { cityBlocks, marbleTexture, pigeons, shrineBuilding } from "./shrines";
+import { marble, pbrMaterial } from "./pbr";
+import { cityBlocks, pigeons, shrineBuilding } from "./shrines";
 
 export function startLoginScene(canvas: HTMLCanvasElement) {
   const stage = createStage(canvas, { elevation: 16, azimuth: 35, fov: 42 });
@@ -13,9 +14,7 @@ export function startLoginScene(canvas: HTMLCanvasElement) {
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
   scene.add(ground);
-  const t = marbleTexture();
-  t.repeat.set(22, 22);
-  const plaza = new THREE.Mesh(new THREE.CircleGeometry(46, 64), new THREE.MeshStandardMaterial({ map: t, roughness: 0.4 }));
+  const plaza = new THREE.Mesh(new THREE.CircleGeometry(46, 64), pbrMaterial(marble(), [15, 15]));
   plaza.rotation.x = -Math.PI / 2;
   plaza.position.y = 0.02;
   plaza.receiveShadow = true;

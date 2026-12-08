@@ -2,12 +2,120 @@
 // صحن بأروقة وأقواس، باب الصحن (وبرج الساعة بالنجف)، حمام طاير، وبيوت المدينة القديمة
 
 import * as THREE from "three";
+import { brick, goldRelief, hammeredGold, kashi, marble, pbrMaterial, wood } from "./pbr";
 
 /* ───── خامات ───── */
 
 let goldMat: THREE.MeshStandardMaterial | null = null;
-export const shinyGold = () =>
-  (goldMat ??= new THREE.MeshStandardMaterial({ color: 0xf7c14d, metalness: 1, roughness: 0.2, emissive: 0x2a1800, emissiveIntensity: 0.15 }));
+export const shinyGold = () => {
+  if (!goldMat) {
+    const g = hammeredGold();
+    for (const t of [g.normalMap, g.roughnessMap]) t.repeat.set(4, 4);
+    goldMat = new THREE.MeshStandardMaterial({
+      color: 0xdea236,
+      metalness: 1,
+      roughness: 0.85,
+      roughnessMap: g.roughnessMap,
+      normalMap: g.normalMap,
+      normalScale: new THREE.Vector2(0.35, 0.35),
+      emissive: 0x2a1800,
+      emissiveIntensity: 0.12,
+    });
+  }
+  return goldMat;
+};
+
+// ذهب منقوش للسطوح المستوية (الإيوان، الأبواب، حواف الأقواس): الذهب الأملس يطلع باهت على السطح المستوي
+let reliefMat: THREE.MeshStandardMaterial | null = null;
+export const reliefGold = () =>
+  (reliefMat ??= pbrMaterial(goldRelief(), [0.3, 0.3], { color: 0xd9992a, metalness: 1, roughness: 1.6, envMap: shinyGold().envMap, envMapIntensity: 0.32 }));
+
+/* ───── جدار أروقة حقيقي: أقواس بارزة من كاشي، حافة ذهب، وأبواب خشب غاطسة ───── */
+
+const kashiMat = (deep: boolean, rep = 0.5) => pbrMaterial(kashi(deep), [rep, rep], { roughness: 1 });
+
+// الجدار ممدود على محور x، وجهه الأمامي +z. faces: أي وجه عليه أقواس
+export function arcadeWall(len: number, H: number, T: number, o: { storeys?: number; faces?: (1 | -1)[]; core?: boolean; parapet?: boolean } = {}) {
+  const storeys = o.storeys ?? 2;
+  const faces = o.faces ?? [1, -1];
+  const g = new THREE.Group();
+  const sH = H / storeys;
+  const count = Math.max(1, Math.round(len / 3.2));
+  const bw = len / count;
+  const holeW = bw * 0.6;
+  const holeH = sH * 0.78;
+  const fd = 0.28;
+
+  if (o.core !== false) {
+    const deep = kashiMat(true, 0.5);
+    (deep.map as THREE.Texture).repeat.set(len / 2, H / 2);
+    (deep.normalMap as THREE.Texture).repeat.set(len / 2, H / 2);
+    (deep.roughnessMap as THREE.Texture).repeat.set(len / 2, H / 2);
+    const br = pbrMaterial(brick(), [len / 4, H / 4]);
+    const core = new THREE.Mesh(new THREE.BoxGeometry(len, H, T), [br, br, br, br, deep, deep]);
+    core.position.y = H / 2;
+    core.castShadow = core.receiveShadow = true;
+    g.add(core);
+  }
+
+  const frameGeo = archFrame(bw, sH, holeW, holeH, fd, new THREE.MeshBasicMaterial()).geometry;
+  const trimGeo = archFrame(holeW + 0.22, holeH + 0.14, holeW, holeH, fd + 0.06, new THREE.MeshBasicMaterial()).geometry;
+  const doorGeo = new THREE.BoxGeometry(holeW * 0.62, holeH * 0.62, 0.12);
+  doorGeo.translate(0, holeH * 0.31, 0);
+  const n = count * storeys * faces.length;
+  const frames = new THREE.InstancedMesh(frameGeo, kashiMat(false, 0.5), n);
+  const trims = new THREE.InstancedMesh(trimGeo, reliefGold(), n);
+  const doors = new THREE.InstancedMesh(doorGeo, pbrMaterial(wood(), [1, 1], { roughness: 1 }), count * faces.length);
+  const m = new THREE.Matrix4();
+  const q = new THREE.Quaternion();
+  const one = new THREE.Vector3(1, 1, 1);
+  let k = 0;
+  let d = 0;
+  for (const f of faces) {
+    q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), f === 1 ? 0 : Math.PI);
+    for (let st = 0; st < storeys; st++)
+      for (let i = 0; i < count; i++) {
+        const x = -len / 2 + bw * (i + 0.5);
+        const z = f * (T / 2 + fd / 2);
+        m.compose(new THREE.Vector3(x, st * sH, z), q, one);
+        frames.setMatrixAt(k, m);
+        trims.setMatrixAt(k, m);
+        k++;
+        if (st === 0) {
+          m.compose(new THREE.Vector3(x, 0, f * (T / 2 + 0.06)), q, one);
+          doors.setMatrixAt(d++, m);
+        }
+      }
+    // حزام ذهبي بين الطوابق وتحت السطح
+    for (let st = 1; st <= storeys; st++) {
+      const band = new THREE.Mesh(new THREE.BoxGeometry(len, 0.16, 0.12), shinyGold());
+      band.position.set(0, st * sH - 0.08, f * (T / 2 + fd + 0.06));
+      g.add(band);
+    }
+  }
+  for (const im of [frames, trims, doors]) {
+    im.castShadow = im.receiveShadow = true;
+    g.add(im);
+  }
+  if (o.parapet !== false) {
+    const capMat = pbrMaterial(brick("#efe3c8"), [len / 4, 0.2]);
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(len + 0.3, 0.4, T + fd * 2 + 0.2), capMat);
+    cap.position.y = H + 0.2;
+    cap.castShadow = true;
+    g.add(cap);
+    // شرفات صغيرة فوق
+    const mGeo = new THREE.BoxGeometry(0.45, 0.5, T * 0.6);
+    const mc = Math.floor(len / 1.1);
+    const merl = new THREE.InstancedMesh(mGeo, capMat, mc);
+    for (let i = 0; i < mc; i++) {
+      m.makeTranslation(-len / 2 + (len / mc) * (i + 0.5), H + 0.65, 0);
+      merl.setMatrixAt(i, m);
+    }
+    merl.castShadow = true;
+    g.add(merl);
+  }
+  return g;
+}
 
 function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) {
   const c = document.createElement("canvas");
@@ -335,15 +443,18 @@ export function shrineBuilding(spec: ShrineSpec) {
   const g = new THREE.Group();
   const w = spec.size;
   const h = w * 0.55;
-  const wallTex = arcadeTexture();
-  wallTex.repeat.set(Math.round(w / 3), 1.4);
-  const walls = new THREE.Mesh(
-    new THREE.BoxGeometry(w, h, w),
-    new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.7 }),
-  );
+  // جسم الحرم: كاشي غامق، وعلى كل جهة أقواس بارزة
+  const deep = kashiMat(true, 0.5);
+  for (const t of [deep.map, deep.normalMap, deep.roughnessMap]) t!.repeat.set(w / 2, h / 2);
+  const walls = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), deep);
   walls.position.y = h / 2;
   walls.castShadow = walls.receiveShadow = true;
   g.add(walls);
+  for (let i = 0; i < 4; i++) {
+    const face = arcadeWall(w, h, w, { storeys: 2, faces: [1], core: false, parapet: false });
+    face.rotation.y = (i * Math.PI) / 2;
+    g.add(face);
+  }
   const trim = new THREE.Mesh(new THREE.BoxGeometry(w + 0.3, 0.35, w + 0.3), shinyGold());
   trim.position.y = h;
   g.add(trim);
@@ -387,17 +498,24 @@ export function shrineBuilding(spec: ShrineSpec) {
   // الإيوان الذهبي
   const iw = w * 0.55;
   const ih = h * 1.3;
-  const iwan = archFrame(iw, ih, iw * 0.62, ih * 0.78, 1, shinyGold());
+  const iwanMat = pbrMaterial(goldRelief(), [0.3, 0.3], { color: 0xd9992a, metalness: 1, roughness: 1.6, envMap: shinyGold().envMap, envMapIntensity: 0.32 });
+  const iwan = archFrame(iw, ih, iw * 0.62, ih * 0.78, 1, iwanMat);
   iwan.position.set(0, 0, w / 2 + 0.5);
   g.add(iwan);
-  const recess = new THREE.Mesh(
-    new THREE.PlaneGeometry(iw * 0.62, ih * 0.78),
-    new THREE.MeshStandardMaterial({ map: (() => { const t = arcadeTexture(); t.repeat.set(1, 1); return t; })(), roughness: 0.6 }),
-  );
-  recess.position.set(0, ih * 0.39, w / 2 + 0.02);
+  // داخل الإيوان: ذهب بنقوش ونصف قبة (مقرنص) فوق
+  const relief = pbrMaterial(goldRelief(), [1.5, 2], { color: 0xd9992a, metalness: 1, roughness: 1.6, envMap: shinyGold().envMap, envMapIntensity: 0.32 });
+  const recess = new THREE.Mesh(new THREE.BoxGeometry(iw * 0.62, ih * 0.78, 1.2), relief);
+  recess.position.set(0, ih * 0.39, w / 2 + 0.1);
   g.add(recess);
-  const door = new THREE.Mesh(new THREE.BoxGeometry(iw * 0.3, ih * 0.38, 0.2), shinyGold());
-  door.position.set(0, ih * 0.19, w / 2 + 0.1);
+  const conchMat = shinyGold().clone();
+  conchMat.side = THREE.DoubleSide;
+  const cr = iw * 0.31;
+  const conch = new THREE.Mesh(new THREE.SphereGeometry(cr, 32, 12, Math.PI, Math.PI, 0, Math.PI / 2), conchMat);
+  conch.scale.set(1, 1.2, 0.8);
+  conch.position.set(0, ih * 0.78 - cr * 1.2, w / 2 + 1.0);
+  g.add(conch);
+  const door = new THREE.Mesh(new THREE.BoxGeometry(iw * 0.3, ih * 0.38, 0.2), pbrMaterial(wood(), [1, 1]));
+  door.position.set(0, ih * 0.19, w / 2 + 0.75);
   g.add(door);
 
   for (const x of [-1, 1]) {
@@ -416,21 +534,13 @@ export function sahn(width: number, depth: number, gate: number, opts: { clock?:
   const g = new THREE.Group();
   const H = 6;
   const T = 1.4;
-  const tex = arcadeTexture();
   const boxes: Box[] = [];
   const wall = (cx: number, cz: number, lx: number, lz: number) => {
-    const len = Math.max(lx, lz);
-    const t = tex.clone();
-    t.repeat.set(Math.max(1, Math.round(len / 3.2)), 1);
-    t.needsUpdate = true;
-    const mat = new THREE.MeshStandardMaterial({ map: t, roughness: 0.75 });
-    const m = new THREE.Mesh(new THREE.BoxGeometry(lx, H, lz), mat);
-    m.position.set(cx, H / 2, cz);
-    m.castShadow = m.receiveShadow = true;
-    g.add(m);
-    const cap = new THREE.Mesh(new THREE.BoxGeometry(lx + 0.2, 0.3, lz + 0.2), shinyGold());
-    cap.position.set(cx, H + 0.15, cz);
-    g.add(cap);
+    const alongZ = lz > lx;
+    const w = arcadeWall(alongZ ? lz : lx, H, T);
+    w.position.set(cx, 0, cz);
+    if (alongZ) w.rotation.y = Math.PI / 2;
+    g.add(w);
     boxes.push({ x: cx, z: cz, hw: lx / 2, hd: lz / 2 });
   };
   const hw = width / 2;
@@ -443,9 +553,7 @@ export function sahn(width: number, depth: number, gate: number, opts: { clock?:
   wall(gate / 2 + side / 2, hd, side + T, T);
 
   // أرضية الصحن رخام
-  const mt = marbleTexture();
-  mt.repeat.set(width / 3, depth / 3);
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(width, depth), new THREE.MeshStandardMaterial({ map: mt, roughness: 0.3 }));
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(width, depth), pbrMaterial(marble("#f1e9da"), [width / 5, depth / 5]));
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = 0.03;
   floor.receiveShadow = true;
@@ -454,11 +562,11 @@ export function sahn(width: number, depth: number, gate: number, opts: { clock?:
   // باب الصحن
   const gw = gate + 3;
   const gh = 10;
-  const frameMat = new THREE.MeshStandardMaterial({ map: (() => { const t = arcadeTexture(); t.repeat.set(2, 2); return t; })(), roughness: 0.6 });
+  const frameMat = kashiMat(false, 0.4);
   const frame = archFrame(gw, gh, gate, gh * 0.8, T + 0.6, frameMat);
   frame.position.set(0, 0, hd);
   g.add(frame);
-  const goldArch = archFrame(gate + 0.6, gh * 0.8 + 0.3, gate, gh * 0.8, T + 0.8, shinyGold());
+  const goldArch = archFrame(gate + 0.6, gh * 0.8 + 0.3, gate, gh * 0.8, T + 0.8, reliefGold());
   goldArch.position.set(0, 0, hd);
   g.add(goldArch);
   const gateCap = new THREE.Mesh(new THREE.BoxGeometry(gw + 0.3, 0.4, T + 0.9), shinyGold());
