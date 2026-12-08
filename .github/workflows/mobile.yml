@@ -15,6 +15,9 @@ on:
     paths: ["src/**", "android/**", "ios/**", "capacitor.config.ts", "package.json", ".github/workflows/mobile.yml"]
   workflow_dispatch: {}
 
+permissions:
+  contents: write  # عشان ننشر ملف APK في Releases
+
 concurrency:
   group: mobile-${{ github.ref }}
   cancel-in-progress: true
@@ -43,11 +46,12 @@ jobs:
           if [ -n "$KS_B64" ]; then
             echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
             export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/upload.jks"
-            ./gradlew --no-daemon assembleRelease bundleRelease
+            ./gradlew --no-daemon --stacktrace assembleRelease bundleRelease
             rm -f "$RUNNER_TEMP/upload.jks"
+            echo "SIGNED=1" >> "$GITHUB_ENV"
           else
             echo "::warning::ما فيه مفتاح توقيع، بنبني نسخة تجريبية بس"
-            ./gradlew --no-daemon assembleDebug
+            ./gradlew --no-daemon --stacktrace assembleDebug
           fi
       - uses: actions/upload-artifact@v4
         with:
@@ -56,6 +60,16 @@ jobs:
             android/app/build/outputs/apk/**/*.apk
             android/app/build/outputs/bundle/release/*.aab
           if-no-files-found: error
+      # تنزيل مباشر بدون متجر: https://github.com/<owner>/<repo>/releases/download/android-latest/ahdna.apk
+      - name: نشر APK للتنزيل المباشر
+        if: env.SIGNED == '1' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk ahdna.apk
+          gh release delete android-latest --yes --cleanup-tag || true
+          gh release create android-latest ahdna.apk --title "عهدنا للأندرويد" --latest \
+            --notes "نزّل ahdna.apk على جوال الأندرويد وافتحه. إذا طلب، اسمح بتثبيت التطبيقات من هذا المصدر."
 
   ios:
     runs-on: macos-latest

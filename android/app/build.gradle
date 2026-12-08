@@ -13,7 +13,7 @@ android {
     defaultConfig {
         applicationId "com.aryiaali.ahdna"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode (System.getenv("VERSION_CODE") ?: "1") as int
+        versionCode Integer.parseInt(System.getenv("VERSION_CODE") ?: "1")
         versionName "1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
@@ -23,20 +23,20 @@ android {
         }
     }
     // التوقيع: المفتاح يجي من أسرار GitHub (ANDROID_KEYSTORE_B64 ...) وقت البناء، وما ينحفظ في الكود
-    signingConfigs {
-        upload {
-            def ks = System.getenv("ANDROID_KEYSTORE_PATH")
-            if (ks) {
-                storeFile file(ks)
-                storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
-                keyAlias "upload"
-                keyPassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+    def ks = System.getenv("ANDROID_KEYSTORE_PATH")
+    if (ks) {
+        signingConfigs {
+            upload {
+                storeFile = file(ks)
+                storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias = "upload"
+                keyPassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
             }
         }
     }
     buildTypes {
         release {
-            if (System.getenv("ANDROID_KEYSTORE_PATH")) signingConfig signingConfigs.upload
+            if (ks) signingConfig = signingConfigs.upload
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
