@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   description: "نسخة تجريبية خاصة",
   // نسخة تجريبية: ما تطلع في محركات البحث
   robots: { index: false, follow: false, nocache: true, googleBot: { index: false, follow: false } },
-  icons: { icon: "/icon.svg" },
+  icons: { icon: "/icon.png" },
   appleWebApp: { capable: true, title: "عهدنا", statusBarStyle: "black-translucent" },
 };
 

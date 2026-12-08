@@ -46,7 +46,7 @@ function SignIn() {
   return (
     <main className="grid min-h-dvh place-items-center bg-band px-4 py-10 text-band-ink">
       <div className="w-full max-w-sm text-center">
-        <img src="/icon.svg" alt="" className="mx-auto mb-5 h-20 w-20 rounded-3xl" />
+        <img src="/icon-512.png" alt="" className="mx-auto mb-5 h-28 w-28 rounded-[28px] shadow-lg" />
         <h1 className="font-serif text-5xl font-bold">عهدنا</h1>
         <p className="mt-2 text-band-mute">زيارة عاشوراء ودعاء العهد والورد، نحسبها مع أهلنا وأحبابنا</p>
         {ios && (
