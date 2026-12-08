@@ -58,7 +58,7 @@ export function AmaalTile() {
   return (
     <section className="mx-auto max-w-5xl px-4 pt-6" aria-label="أعمال اليوم">
       <Link href="/amaal/" className="amaal-box flex items-center gap-4 rounded-3xl p-4">
-        <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-[#f6ead9] shadow-md ring-1 ring-[#d9b896]"><ClayBeads size={50} /></span>
+        <ClayBeads size={60} className="shrink-0" />
         <span className="flex-1 leading-tight">
           <b className="block font-serif text-2xl">أعمال اليوم</b>
           <small className="text-mute">
