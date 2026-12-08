@@ -30,6 +30,24 @@ export default function Support() {
   useEffect(() => { try { setReadSet(JSON.parse(localStorage.getItem(readKey) || "[]")); } catch { setReadSet([]); } }, [readKey]);
   const readToday = countOn(index, me.id, "riwaya", today);
   const isRead = readSet.includes(r.i);
+  // اختبار قبل النقاط: سؤال عن الرواية نفسها. الغلط يقفل الرواية لليوم (عشان ما ينجرّب كل الأجوبة)
+  const failKey = `ahdna:riwayaFail:${today}`;
+  const [failSet, setFailSet] = useState<number[]>([]);
+  useEffect(() => { try { setFailSet(JSON.parse(localStorage.getItem(failKey) || "[]")); } catch { setFailSet([]); } }, [failKey]);
+  const isFailed = failSet.includes(r.i);
+  const [quiz, setQuiz] = useState<"off" | "ask" | "right">("off");
+  useEffect(() => setQuiz("off"), [rshift, today]);
+  // الأجوبة مخلوطة، وترتيبها ثابت لنفس الرواية
+  const options = [r.quiz.a, ...r.quiz.w];
+  const rot = r.i % 3;
+  const shuffled = [...options.slice(rot), ...options.slice(0, rot)];
+  const answer = async (o: string) => {
+    if (o === r.quiz.a) { setQuiz("right"); await markRead(); return; }
+    const next = [...failSet, r.i];
+    setFailSet(next);
+    try { localStorage.setItem(failKey, JSON.stringify(next)); } catch {}
+    setQuiz("off");
+  };
   const markRead = async () => {
     if (isRead) return;
     const next = [...readSet, r.i];
@@ -94,15 +112,34 @@ export default function Support() {
               <span>🕊️ {rshift ? "رواية أخرى" : "رواية اليوم"}</span>
               <span>كامل الزيارات لابن قولويه</span>
             </figcaption>
-            <blockquote className="mt-3 font-serif text-xl leading-[1.9] sm:text-2xl">«{r.ar.replace(/[.،]$/, "")}»</blockquote>
-            <p className="mt-2 text-sm text-band-mute">— {r.by}</p>
-            <p className="text-xs text-band-mute/80">باب: {r.bab}</p>
+            {quiz === "ask" ? (
+              <div className="mt-3" role="group" aria-label="سؤال عن الرواية">
+                <p className="text-sm text-band-mute">قبل النقاط، سؤال صغير عن الرواية (جواب واحد بس):</p>
+                <p className="mt-2 font-serif text-xl leading-relaxed">{r.quiz.q}</p>
+                <div className="mt-3 grid gap-2">
+                  {shuffled.map((o) => (
+                    <button key={o} onClick={() => answer(o)} className="rounded-2xl border border-white/25 bg-white/5 px-4 py-3 text-start leading-relaxed hover:bg-white/10">{o}</button>
+                  ))}
+                </div>
+                <button onClick={() => setQuiz("off")} className="mt-3 text-sm text-band-mute underline">رجوع للرواية</button>
+              </div>
+            ) : (
+              <>
+                <blockquote className="mt-3 font-serif text-xl leading-[1.9] sm:text-2xl">«{r.ar.replace(/[.،]$/, "")}»</blockquote>
+                <p className="mt-2 text-sm text-band-mute">— {r.by}</p>
+                <p className="text-xs text-band-mute/80">باب: {r.bab}</p>
+              </>
+            )}
+            {quiz === "right" && <p className="mt-3 rounded-2xl bg-white/10 px-4 py-2 text-sm">أحسنت! جوابك صح، +{fmtNum(POINTS.riwaya)} نقطة 🤍</p>}
+            {isFailed && !isRead && <p className="mt-3 rounded-2xl bg-white/10 px-4 py-2 text-sm">الجواب ما كان صح، فهالرواية ما تنحسب اليوم. اقرأها بتمعّن وجرّب رواية ثانية 🤍</p>}
             {readToday > 0 && <p className="mt-2 text-sm">قريت اليوم {fmtNum(readToday)} {readToday === 1 ? "رواية" : readToday === 2 ? "روايتين" : "روايات"} · {fmtNum(readToday * POINTS.riwaya)} نقطة 🤍</p>}
-            <div className="mt-4 flex flex-wrap gap-2">
-              <button onClick={markRead} disabled={isRead} className={`rounded-full px-4 py-2 text-sm font-semibold ${isRead ? "bg-white/15 text-band-mute" : "bg-white text-band"}`}>{isRead ? "✓ قريتها" : `قريتها ✓ +${fmtNum(POINTS.riwaya)} نقطة`}</button>
+            {quiz !== "ask" && <div className="mt-4 flex flex-wrap gap-2">
+              {isRead ? <span className="rounded-full bg-white/15 px-4 py-2 text-sm font-semibold text-band-mute">✓ قريتها</span>
+                : isFailed ? <span className="rounded-full bg-white/15 px-4 py-2 text-sm text-band-mute">ما انحسبت اليوم</span>
+                : <button onClick={() => setQuiz("ask")} className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-band">قريتها ✓ +{fmtNum(POINTS.riwaya)} نقطة</button>}
               <button onClick={() => setRshift((v) => v + 1)} className="rounded-full border border-white/25 px-4 py-2 text-sm">رواية ثانية ↻</button>
               <button onClick={() => send(`«${r.ar.replace(/[.،]$/, "")}»\n— ${r.by}، كامل الزيارات`)} className="rounded-full border border-white/25 px-4 py-2 text-sm">{sendLabel}</button>
-            </div>
+            </div>}
           </figure>
 
           {/* أدعية من الصحيفة السجادية، وطب الأئمة */}
