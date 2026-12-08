@@ -14,9 +14,10 @@ import { countOn } from "@/lib/stats";
 import { MAX_COUNT } from "@/lib/types";
 import { POINTS } from "@/lib/score";
 import { SEEN_KEY } from "./MessageAlert";
+import { isOnline, lastSeenLabel, markSeen, usePresence } from "./Presence";
 import { FIRST_CIRCLE } from "@/lib/circle";
 
-type Note = { id: string; uid: string; text: string; at: Timestamp | null };
+type Note = { id: string; uid: string; text: string; at: Timestamp | null; pending: boolean };
 const CHIPS = ["أنا فخورة فيك 🤍", "الله يقوّيك", "أنا معك دايماً", "ادعيلي", "تعبان اليوم", "احتاج أسمع صوتك"];
 
 export default function Support() {
@@ -66,11 +67,22 @@ export default function Support() {
 
   useEffect(() => {
     const q = query(collection(db, "circles", circle.id, "notes"), orderBy("at", "desc"), limit(200));
-    return onSnapshot(q, (s) => {
-      setNotes(s.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<Note, "id">) })).reverse());
+    return onSnapshot(q, { includeMetadataChanges: true }, (s) => {
+      setNotes(s.docs.map((d) => ({ id: d.id, uid: String(d.get("uid")), text: String(d.get("text") ?? ""), at: d.get("at") as Timestamp | null, pending: d.metadata.hasPendingWrites })).reverse());
       try { localStorage.setItem(SEEN_KEY, String(Date.now())); } catch {}
+      if (document.visibilityState === "visible") markSeen(circle.id, me.id);
     }, () => setErr("تعذّر تحميل الرسائل."));
-  }, [circle.id]);
+  }, [circle.id, me.id]);
+  // رجعت للتطبيق وأنا في المحادثة: أسجّل إني شفت
+  useEffect(() => {
+    const onVis = () => { if (document.visibilityState === "visible") markSeen(circle.id, me.id); };
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, [circle.id, me.id]);
+  const presence = usePresence();
+  const others = members.filter((m) => m.id !== me.id);
+  // ✓ وصلت للسيرفر، ✓✓ شافها الكل
+  const seenByAll = (n: Note) => !!n.at && others.length > 0 && others.every((m) => (presence[m.id]?.seen ?? 0) >= n.at!.toMillis());
   // أول تحميل نخلي الصفحة من فوق (حكمة اليوم)، وبعدها أي رسالة جديدة ننزل لها
   const loadedCount = useRef(-1);
   useEffect(() => {
@@ -173,6 +185,20 @@ export default function Support() {
         </div>
       </header>
       <section className="mx-auto max-w-3xl px-4 py-5">
+        {others.length > 0 && (
+          <div className="mb-4 flex flex-wrap gap-2">
+            {others.map((m) => {
+              const p = presence[m.id], on = isOnline(p), label = lastSeenLabel(p);
+              return (
+                <span key={m.id} className="flex items-center gap-2 rounded-full border border-line bg-card px-3 py-1.5 text-sm">
+                  <span className={`h-2.5 w-2.5 rounded-full ${on ? "bg-green-500" : "bg-line"}`} aria-hidden />
+                  <b>{who(m.id)}</b>
+                  {label && <span className={on ? "text-green-600" : "text-mute"}>· {label}</span>}
+                </span>
+              );
+            })}
+          </div>
+        )}
         <div className="grid gap-3">
           {notes.length === 0 && <p className="text-center text-mute">لا توجد رسائل بعد. اكتب أول كلمة طيبة 🤍</p>}
           {notes.map((n) => {
@@ -180,7 +206,12 @@ export default function Support() {
             return (
               <div key={n.id} className={`max-w-[85%] rounded-2xl border px-4 py-3 ${mine ? "ms-auto border-ahd/40 bg-card" : "me-auto border-line bg-empty"}`}>
                 <small className="flex items-center justify-between gap-3 text-xs text-mute">
-                  <span>{mine ? "أنا" : who(n.uid)} · {time(n.at)}</span>
+                  <span>
+                    {mine ? "أنا" : who(n.uid)} · {time(n.at)}
+                    {mine && (n.pending ? <span className="ms-1.5" aria-label="تنرسل">🕓</span>
+                      : seenByAll(n) ? <b className="ms-1.5 tracking-[-0.25em] text-sky-500" aria-label="انقرت">✓✓</b>
+                      : <b className="ms-1.5 text-mute" aria-label="وصلت">✓</b>)}
+                  </span>
                   {mine && <button onClick={() => remove(n.id)} aria-label="حذف الرسالة" className="-m-2 p-2 text-mute hover:text-ashura">حذف</button>}
                 </small>
                 <p className="mt-1 whitespace-pre-wrap text-lg leading-relaxed">{n.text}</p>

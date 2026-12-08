@@ -169,6 +169,14 @@ await env.withSecurityRulesDisabled(async (c) => {
   await setDoc(doc(f, "circles/g1/private/gallery"), { uids: ["a", "b"] });
   await setDoc(doc(f, "circles/c9/private/gallery"), { uids: ["a"] });
 });
+// --- الحضور ---
+await ok("A sets own presence", setDoc(doc(A, "circles/g1/presence/a"), { at: now(), active: true }, { merge: true }));
+await ok("A marks seen", setDoc(doc(A, "circles/g1/presence/a"), { at: now(), active: true, seen: now() }, { merge: true }));
+await ok("B reads A's presence", getDoc(doc(B, "circles/g1/presence/a")));
+await no("B writes A's presence", setDoc(doc(B, "circles/g1/presence/a"), { at: now(), active: true }));
+await no("A fakes a future seen", setDoc(doc(A, "circles/g1/presence/a"), { at: now(), active: true, seen: new Date(Date.now() + 864e5) }));
+await no("A extra field", setDoc(doc(A, "circles/g1/presence/a"), { at: now(), active: true, x: 1 }));
+
 const pic = (db, uid, id, over = {}) => {
   const b = writeBatch(db);
   b.set(doc(db, "circles/g1/gallery", id), { uid, thumb: jpeg, at: now(), ...over });
