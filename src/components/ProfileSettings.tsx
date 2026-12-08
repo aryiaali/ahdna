@@ -149,22 +149,20 @@ function Invite({ code, name }: { code: string; name: string }) {
   );
 }
 
-const APK = "https://github.com/aryiaali/ahdna/releases/download/android-latest/ahdna.apk";
-
-/** تنزيل التطبيق بدون متجر: أندرويد ملف APK، وآيفون «إضافة للشاشة الرئيسية» */
+/** تثبيت الموقع كتطبيق على الجوال (بدون متجر) */
 function GetApp() {
   return (
     <section className="card grid gap-3 p-5">
-      <h2 className="font-serif text-2xl font-bold">التطبيق على جوالك</h2>
-      <div className="grid gap-2 rounded-2xl bg-empty/50 p-4">
-        <b>أندرويد</b>
-        <a className="btn-solid text-center" href={APK}>حمّل تطبيق عهدنا (APK)</a>
-        <p className="text-sm text-mute">افتح الملف بعد ما يتحمّل. إذا الجوال طلب، اسمح «بتثبيت تطبيقات من هذا المصدر».</p>
-      </div>
+      <h2 className="font-serif text-2xl font-bold">ثبّت عهدنا على جوالك</h2>
       <div className="grid gap-1 rounded-2xl bg-empty/50 p-4">
         <b>آيفون</b>
-        <p className="text-sm">افتح الموقع في <b>Safari</b> ← زر المشاركة <span aria-hidden>⎋</span> ← <b>«إضافة إلى الشاشة الرئيسية»</b>. يطلع لك أيقونة عهدنا ويفتح مثل التطبيق.</p>
+        <p className="text-sm">افتح الموقع في <b>Safari</b> ← زر المشاركة (المربع والسهم) ← <b>«إضافة إلى الشاشة الرئيسية»</b>.</p>
       </div>
+      <div className="grid gap-1 rounded-2xl bg-empty/50 p-4">
+        <b>أندرويد</b>
+        <p className="text-sm">افتح الموقع في <b>Chrome</b> ← القائمة (⋮) ← <b>«تثبيت التطبيق»</b> أو «إضافة إلى الشاشة الرئيسية».</p>
+      </div>
+      <p className="text-sm text-mute">تطلع لك أيقونة عهدنا، ويفتح بشاشة كاملة مثل أي تطبيق.</p>
     </section>
   );
 }
