@@ -10,7 +10,8 @@ type Tab = (typeof TABS)[number]["id"];
 
 export default function CounterTabs() {
   const [tab, setTab] = useState<Tab>("zahra");
-  useEffect(() => { try { const t = localStorage.getItem("ahdna:counterTab"); if (t === "ashura" || t === "zahra" || t === "wird") setTab(t); } catch {} }, []);
+  // ?tab=zahra من زر «اقرأ» في الرئيسية يغلب على آخر تبويب محفوظ
+  useEffect(() => { try { const t = new URLSearchParams(location.search).get("tab") ?? localStorage.getItem("ahdna:counterTab"); if (t === "ashura" || t === "zahra" || t === "wird") setTab(t); } catch {} }, []);
   const pick = (t: Tab) => { setTab(t); try { localStorage.setItem("ahdna:counterTab", t); } catch {} };
   return (
     <div className="pt-[calc(16px+env(safe-area-inset-top))]">

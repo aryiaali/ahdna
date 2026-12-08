@@ -34,8 +34,8 @@ export default function TodayCard({ kind, title, hint, color }: { kind: Kind; ti
           <small className="text-mute">{n ? "تمّت، تقبّل الله" : hint}</small>
         </span>
       </button>
-      {(READ_SLUGS as readonly string[]).includes(kind) && (
-        <Link href={`/read/${kind}`} className="grid h-11 shrink-0 place-items-center rounded-xl border px-3 text-sm font-medium" style={{ borderColor: color, color }} aria-label={`اقرأ ${title}`}>
+      {((READ_SLUGS as readonly string[]).includes(kind) || kind === "zahra") && (
+        <Link href={kind === "zahra" ? "/counter?tab=zahra" : `/read/${kind}`} className="grid h-11 shrink-0 place-items-center rounded-xl border px-3 text-sm font-medium" style={{ borderColor: color, color }} aria-label={`اقرأ ${title}`}>
           📖 اقرأ
         </Link>
       )}
