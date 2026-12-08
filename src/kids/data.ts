@@ -6,9 +6,7 @@ export type Kid = { name: string; gender: Gender; stars: number; done: string[];
 
 export type Helper = {
   name: string;
-  face: string; // صورة دائرية للوجه
-  full: string; // صورة كاملة تطلع في العالم ثلاثي الأبعاد
-  hello: string; // صورة الترحيب
+  cut: string; // الشخصية مقصوصة بدون خلفية (تطلع واقفة بالعالم وبالواجهات)
   color: string;
 };
 
@@ -16,17 +14,13 @@ export type Helper = {
 export const HELPERS: Record<Gender, Helper> = {
   boy: {
     name: "علي",
-    face: "/kids/ali-face.jpg",
-    full: "/kids/ali-full.jpg",
-    hello: "/kids/ali-hello.jpg",
-    color: "#1f8a4c",
+    cut: "/kids/ali-cut.webp",
+    color: "#168a45",
   },
   girl: {
     name: "فاطمة",
-    face: "/kids/fatima-face.jpg",
-    full: "/kids/fatima-full.jpg",
-    hello: "/kids/fatima-hello.jpg",
-    color: "#d9467a",
+    cut: "/kids/fatima-cut.webp",
+    color: "#c8336b",
   },
 };
 

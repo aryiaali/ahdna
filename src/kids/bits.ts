@@ -1,71 +1,17 @@
-// قطع ثلاثية الأبعاد مشتركة بين شاشة الدخول والعالم: سماء، غيوم، بالونات، فوانيس، نخيل، نجوم
+// قطع ثلاثية الأبعاد مشتركة: فوانيس، نجوم، نخيل، الشخصية المقصوصة، واللافتات
 
 import * as THREE from "three";
-
-export function skyTexture(top: string, mid: string, bottom: string) {
-  const c = document.createElement("canvas");
-  c.width = 4;
-  c.height = 256;
-  const g = c.getContext("2d")!;
-  const grad = g.createLinearGradient(0, 0, 0, 256);
-  grad.addColorStop(0, top);
-  grad.addColorStop(0.55, mid);
-  grad.addColorStop(1, bottom);
-  g.fillStyle = grad;
-  g.fillRect(0, 0, 4, 256);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
 
 const toon = (color: number, extra: Partial<THREE.MeshStandardMaterialParameters> = {}) =>
   new THREE.MeshStandardMaterial({ color, roughness: 0.55, metalness: 0.05, ...extra });
 
-export const gold = () => toon(0xffc93d, { metalness: 0.55, roughness: 0.3, emissive: 0x7a4f00, emissiveIntensity: 0.45 });
-
-export function cloud() {
-  const g = new THREE.Group();
-  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, emissive: 0xffffff, emissiveIntensity: 0.25 });
-  const parts: [number, number, number, number][] = [
-    [0, 0, 0, 1.2], [1.1, -0.15, 0.1, 0.9], [-1.1, -0.2, 0, 0.85], [0.5, 0.55, 0, 0.8], [-0.5, 0.4, 0.2, 0.7],
-  ];
-  for (const [x, y, z, r] of parts) {
-    const s = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 14), m);
-    s.position.set(x, y, z);
-    g.add(s);
-  }
-  return g;
-}
-
-const BALLOON_COLORS = [0xff5d8f, 0xffc93c, 0x4fc3f7, 0x7ed957, 0xb388ff, 0xff8a3d];
-
-export function balloon(i: number) {
-  const g = new THREE.Group();
-  const color = BALLOON_COLORS[i % BALLOON_COLORS.length];
-  const body = new THREE.Mesh(
-    new THREE.SphereGeometry(0.5, 24, 20),
-    toon(color, { roughness: 0.25, emissive: color, emissiveIntensity: 0.12 }),
-  );
-  body.scale.set(1, 1.2, 1);
-  g.add(body);
-  const knot = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.14, 8), toon(color));
-  knot.position.y = -0.62;
-  knot.rotation.x = Math.PI;
-  g.add(knot);
-  const string = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.008, 0.008, 1.4, 4),
-    new THREE.MeshBasicMaterial({ color: 0xffffff }),
-  );
-  string.position.y = -1.38;
-  g.add(string);
-  return g;
-}
+const gold = () => new THREE.MeshStandardMaterial({ color: 0xf7c14d, metalness: 1, roughness: 0.22 });
 
 export function lantern(color = 0xffb347) {
   const g = new THREE.Group();
   const glass = new THREE.Mesh(
     new THREE.CylinderGeometry(0.22, 0.28, 0.6, 6),
-    new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 1.1, transparent: true, opacity: 0.9 }),
+    new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 2.6, transparent: true, opacity: 0.95 }),
   );
   g.add(glass);
   const cap = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.3, 6), gold());
@@ -113,86 +59,85 @@ export function palm() {
   return g;
 }
 
-// صورة (المساعد) بإطار دائري لامع تطلع كأنها شخصية واقفة بالعالم
-export function portraitSprite(url: string, ring: string) {
-  const size = 512;
-  const c = document.createElement("canvas");
-  c.width = size;
-  c.height = size;
-  const g = c.getContext("2d")!;
-  const tex = new THREE.CanvasTexture(c);
+// الشخصية المقصوصة (بدون خلفية) واقفة بالعالم: رجولها على الأرض ودايماً تطالع الكاميرا
+export function cutoutSprite(url: string, height: number) {
+  const tex = new THREE.TextureLoader().load(url, (t) => {
+    const img = t.image as HTMLImageElement;
+    sprite.scale.set((img.width / img.height) * height, height, 1);
+  });
   tex.colorSpace = THREE.SRGBColorSpace;
-  const draw = (img?: HTMLImageElement) => {
-    g.clearRect(0, 0, size, size);
-    g.save();
+  tex.anisotropy = 4;
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, alphaTest: 0.35 }));
+  sprite.center.set(0.5, 0);
+  sprite.scale.set(height * 0.45, height, 1);
+  return sprite;
+}
+
+function fontFamily(v: string, fallback: string) {
+  const f = getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  return f || fallback;
+}
+
+// لافتة أنيقة: بطاقة بيضا، نقطة ملوّنة، وسهم صغير تحت
+export function label(text: string, color: string, sub?: string) {
+  const c = document.createElement("canvas");
+  const g = c.getContext("2d")!;
+  const plex = fontFamily("--font-plex", "system-ui, sans-serif");
+  const big = `600 56px ${plex}`;
+  const small = `500 34px ${plex}`;
+  g.font = big;
+  let w = g.measureText(text).width;
+  if (sub) {
+    g.font = small;
+    w = Math.max(w, g.measureText(sub).width);
+  }
+  const W = Math.ceil(w) + 150;
+  const H = sub ? 168 : 120;
+  c.width = W;
+  c.height = H + 24;
+  const draw = () => {
+    g.clearRect(0, 0, c.width, c.height);
+    g.shadowColor = "rgba(40,25,5,.25)";
+    g.shadowBlur = 14;
+    g.shadowOffsetY = 4;
+    g.fillStyle = "rgba(255,252,245,.96)";
     g.beginPath();
-    g.arc(size / 2, size / 2, size / 2 - 22, 0, Math.PI * 2);
-    g.closePath();
-    g.fillStyle = "#fff6dc";
+    g.roundRect(8, 6, W - 16, H - 12, 40);
     g.fill();
-    g.clip();
-    if (img) {
-      // الشخصية كاملة من الراس للرجل داخل الدائرة
-      const s = Math.min((size - 60) / img.width, (size - 60) / img.height);
-      const w = img.width * s;
-      const h = img.height * s;
-      g.drawImage(img, (size - w) / 2, (size - h) / 2 + 10, w, h);
+    g.beginPath();
+    g.moveTo(W / 2 - 16, H - 7);
+    g.lineTo(W / 2, H + 14);
+    g.lineTo(W / 2 + 16, H - 7);
+    g.fill();
+    g.shadowColor = "transparent";
+    g.fillStyle = color;
+    g.beginPath();
+    g.arc(W - 52, sub ? 62 : H / 2, 16, 0, Math.PI * 2);
+    g.fill();
+    g.direction = "rtl";
+    g.textAlign = "right";
+    g.textBaseline = "middle";
+    g.fillStyle = "#2b2114";
+    g.font = big;
+    g.fillText(text, W - 84, sub ? 62 : H / 2 + 2);
+    if (sub) {
+      g.font = small;
+      g.fillStyle = "#8a7557";
+      g.fillText(sub, W - 84, 118);
     }
-    g.restore();
-    g.lineWidth = 22;
-    g.strokeStyle = ring;
-    g.beginPath();
-    g.arc(size / 2, size / 2, size / 2 - 12, 0, Math.PI * 2);
-    g.stroke();
-    g.lineWidth = 6;
-    g.strokeStyle = "#ffd75e";
-    g.beginPath();
-    g.arc(size / 2, size / 2, size / 2 - 26, 0, Math.PI * 2);
-    g.stroke();
     tex.needsUpdate = true;
   };
-  draw();
-  const img = new Image();
-  img.onload = () => draw(img);
-  img.src = url;
-  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
-  return sprite;
-}
-
-export function textSprite(text: string, bg: string) {
-  const c = document.createElement("canvas");
-  const g = c.getContext("2d")!;
-  const font = "bold 64px 'IBM Plex Sans Arabic', system-ui, sans-serif";
-  g.font = font;
-  const w = Math.ceil(g.measureText(text).width) + 80;
-  c.width = w;
-  c.height = 120;
-  g.font = font;
-  g.fillStyle = bg;
-  g.beginPath();
-  g.roundRect(0, 0, w, 120, 60);
-  g.fill();
-  g.fillStyle = "#fff";
-  g.textAlign = "center";
-  g.textBaseline = "middle";
-  g.direction = "rtl";
-  g.fillText(text, w / 2, 64);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
-  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
-  sprite.scale.set((w / 120) * 0.7, 0.7, 1);
+  tex.anisotropy = 4;
+  draw();
+  document.fonts?.ready.then(draw);
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, fog: false }));
+  sprite.center.set(0.5, 0);
+  const k = 0.0105;
+  sprite.scale.set(c.width * k, c.height * k, 1);
+  sprite.renderOrder = 10;
   return sprite;
-}
-
-export function makeRenderer(canvas: HTMLCanvasElement) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  return renderer;
 }
 
 export function disposeScene(scene: THREE.Scene) {

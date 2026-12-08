@@ -1,23 +1,27 @@
 // العالم ثلاثي الأبعاد: كربلاء (حرم الحسين، بين الحرمين، حرم العباس) والنجف (حرم أمير المؤمنين وبرج الساعة)
-// الطفل يمشي باللمس أو الأسهم، يسحب الشاشة حتى يلف الكاميرا، والمساعد يمشي وياه
+// سما حقيقية بضوء العصر، ذهب يلمع، الطفل يمشي باللمس أو الأسهم أو من قائمة «وين نروح؟»،
+// والمساعد (علي أو فاطمة) واقف بالعالم يمشي جنبه
 
 import * as THREE from "three";
-import { balloon, cloud, disposeScene, lantern, makeRenderer, palm, portraitSprite, skyTexture, star, textSprite } from "./bits";
-import { PLACES, STATIONS, type Gender, type PlaceId } from "./data";
-import { addEnvironment, cityBlocks, marbleTexture, pigeons, sahn, shinyGold, shrineBuilding, type Box } from "./shrines";
+import { cutoutSprite, label, lantern, palm, star } from "./bits";
+import { PLACES, STATIONS, type Gender, type PlaceId, type Station } from "./data";
+import { createStage } from "./look";
+import { cityBlocks, marbleTexture, pigeons, sahn, shinyGold, shrineBuilding, type Box } from "./shrines";
 
 type Opts = {
   place: PlaceId;
   gender: Gender;
-  helperImg: string;
+  helperCut: string;
   helperColor: string;
   name: string;
   onStation: (id: string) => void;
   onStar: () => void;
+  onReady: () => void;
 };
 
 type Rect = { minX: number; maxX: number; minZ: number; maxZ: number };
 type Circle = { x: number; z: number; r: number };
+type Gate = { x: number; z: number; facing: 1 | -1; rect: Rect };
 
 type Built = {
   boxes: Box[];
@@ -26,106 +30,320 @@ type Built = {
   starArea: Rect;
   domes: THREE.Vector3[];
   flags: THREE.Mesh[];
+  gates: Gate[];
+  lanterns: THREE.Object3D[];
+  water: THREE.Mesh[];
 };
 
-/* ───── الطفل والخيمة ───── */
+const hex = (n: number) => `#${n.toString(16).padStart(6, "0")}`;
+
+function canvasTexture(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) {
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  draw(c.getContext("2d")!);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = 4;
+  return t;
+}
+
+/* ───── الطفل (شخصية ثلاثية الأبعاد بأسلوب الكرتون) ───── */
 
 function kidModel(gender: Gender) {
   const g = new THREE.Group();
-  const skin = new THREE.MeshStandardMaterial({ color: 0xf6d2b8, roughness: 0.7 });
-  const robe = new THREE.MeshStandardMaterial({ color: 0x1d1d22, roughness: 0.8 });
-  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.62, 1.4, 20), robe);
-  body.position.y = 0.75;
+  const skin = new THREE.MeshStandardMaterial({ color: 0xf3cdb0, roughness: 0.6 });
+  const robe = new THREE.MeshStandardMaterial({ color: 0x1b1b20, roughness: 0.75 });
+  const dark = new THREE.MeshStandardMaterial({ color: 0x111114, roughness: 0.4 });
+
+  // الدشداشة (شكل جرس)
+  const bell = [[0.6, 0], [0.6, 0.08], [0.52, 0.5], [0.44, 0.95], [0.38, 1.18], [0.22, 1.3], [0, 1.32]].map(([x, y]) => new THREE.Vector2(x, y));
+  const body = new THREE.Mesh(new THREE.LatheGeometry(new THREE.SplineCurve(bell).getPoints(24), 32), robe);
+  body.position.y = 0.12;
   g.add(body);
-  const sash = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.07, 8, 24), new THREE.MeshStandardMaterial({ color: 0xb3122e, roughness: 0.6 }));
-  sash.position.y = 1.0;
-  sash.rotation.set(Math.PI / 2 - 0.5, 0, 0);
+  const sash = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.055, 8, 40), new THREE.MeshStandardMaterial({ color: 0xa3122a, roughness: 0.55 }));
+  sash.position.y = 0.95;
+  sash.rotation.set(Math.PI / 2 - 0.55, 0.2, 0);
+  sash.scale.set(1, 1, 0.9);
   g.add(sash);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 18), skin);
-  head.position.y = 1.78;
-  g.add(head);
-  for (const x of [-0.14, 0.14]) {
-    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), new THREE.MeshBasicMaterial({ color: 0x2a1c12 }));
-    eye.position.set(x, 1.82, 0.38);
-    g.add(eye);
+  const belt = new THREE.Mesh(new THREE.TorusGeometry(0.47, 0.035, 6, 40), shinyGold());
+  belt.position.y = 0.72;
+  belt.rotation.x = Math.PI / 2;
+  g.add(belt);
+
+  const feet: THREE.Mesh[] = [];
+  for (const x of [-0.19, 0.19]) {
+    const f = new THREE.Mesh(new THREE.SphereGeometry(0.15, 14, 10), dark);
+    f.scale.set(1, 0.6, 1.5);
+    f.position.set(x, 0.08, 0.08);
+    g.add(f);
+    feet.push(f);
   }
-  const smile = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.022, 6, 12, Math.PI), new THREE.MeshBasicMaterial({ color: 0xc0566a }));
-  smile.position.set(0, 1.66, 0.4);
+
+  const arms: THREE.Group[] = [];
+  for (const side of [-1, 1]) {
+    const pivot = new THREE.Group();
+    pivot.position.set(side * 0.36, 1.2, 0);
+    const sleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.38, 6, 12), robe);
+    sleeve.position.y = -0.26;
+    sleeve.rotation.z = side * 0.18;
+    pivot.add(sleeve);
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.1, 14, 10), skin);
+    hand.position.set(side * 0.09, -0.52, 0);
+    pivot.add(hand);
+    g.add(pivot);
+    arms.push(pivot);
+  }
+
+  // الراس والوجه
+  const headY = 1.78;
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.5, 32, 24), skin);
+  head.position.y = headY;
+  head.scale.set(1, 0.96, 0.94);
+  g.add(head);
+  const white = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 });
+  const iris = new THREE.MeshStandardMaterial({ color: 0x3b2a1c, roughness: 0.2 });
+  for (const s of [-1, 1]) {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.11, 18, 14), white);
+    eye.scale.set(1, 1.18, 0.55);
+    eye.position.set(s * 0.18, headY + 0.03, 0.41);
+    g.add(eye);
+    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 12), iris);
+    pupil.scale.set(1, 1.15, 0.5);
+    pupil.position.set(s * 0.18, headY + 0.01, 0.46);
+    g.add(pupil);
+    const shine = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    shine.position.set(s * 0.18 + 0.025, headY + 0.05, 0.495);
+    g.add(shine);
+    const brow = new THREE.Mesh(new THREE.CapsuleGeometry(0.018, 0.1, 4, 8), new THREE.MeshStandardMaterial({ color: 0x5a3a22 }));
+    brow.rotation.z = Math.PI / 2 + s * 0.15;
+    brow.position.set(s * 0.18, headY + 0.19, 0.44);
+    g.add(brow);
+    const cheek = new THREE.Mesh(new THREE.CircleGeometry(0.07, 16), new THREE.MeshBasicMaterial({ color: 0xf29aa5, transparent: true, opacity: 0.45 }));
+    cheek.position.set(s * 0.27, headY - 0.1, 0.43);
+    cheek.rotation.y = s * 0.5;
+    g.add(cheek);
+  }
+  const smile = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.018, 6, 16, Math.PI), new THREE.MeshStandardMaterial({ color: 0xb4505f }));
+  smile.position.set(0, headY - 0.17, 0.46);
   smile.rotation.z = Math.PI;
   g.add(smile);
 
   if (gender === "boy") {
-    const green = new THREE.MeshStandardMaterial({ color: 0x1f8a4c, roughness: 0.6 });
-    const turban = new THREE.Mesh(new THREE.SphereGeometry(0.47, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2), green);
-    turban.position.y = 1.86;
-    turban.scale.y = 1.1;
-    g.add(turban);
-    const band = new THREE.Mesh(new THREE.TorusGeometry(0.44, 0.07, 8, 24), shinyGold());
-    band.position.y = 1.95;
-    band.rotation.x = Math.PI / 2 - 0.15;
+    const hair = new THREE.Mesh(new THREE.SphereGeometry(0.52, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.42), new THREE.MeshStandardMaterial({ color: 0x5b3820, roughness: 0.8 }));
+    hair.position.y = headY + 0.02;
+    hair.rotation.x = -0.25;
+    g.add(hair);
+    const green = new THREE.MeshStandardMaterial({ color: 0x168a45, roughness: 0.65 });
+    for (const [y, r, t] of [[0.27, 0.5, 0.12], [0.37, 0.47, 0.12], [0.46, 0.41, 0.11]] as const) {
+      const wrap = new THREE.Mesh(new THREE.TorusGeometry(r, t, 12, 36), green);
+      wrap.position.y = headY + y;
+      wrap.rotation.set(Math.PI / 2 + (y > 0.3 ? 0.12 : -0.08), 0, y * 0.4);
+      g.add(wrap);
+    }
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), green);
+    cap.position.y = headY + 0.42;
+    cap.scale.y = 0.6;
+    g.add(cap);
+    const band = new THREE.Mesh(new THREE.TorusGeometry(0.49, 0.03, 6, 40), shinyGold());
+    band.position.y = headY + 0.3;
+    band.rotation.x = Math.PI / 2 - 0.08;
     g.add(band);
-    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.8, 0.06), green);
-    tail.position.set(-0.3, 1.45, -0.3);
-    tail.rotation.z = 0.2;
+    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.9, 0.05), green);
+    tail.position.set(-0.32, headY - 0.25, -0.32);
+    tail.rotation.set(0.2, 0.5, 0.15);
     g.add(tail);
   } else {
-    const hijabMat = new THREE.MeshStandardMaterial({ color: 0x1a1a1e, roughness: 0.8 });
-    const hijab = new THREE.Mesh(new THREE.SphereGeometry(0.5, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.62), hijabMat);
-    hijab.position.set(0, 1.8, -0.04);
+    const hijabMat = new THREE.MeshStandardMaterial({ color: 0x16161a, roughness: 0.85, side: THREE.DoubleSide });
+    // حجاب بفتحة للوجه
+    const hijab = new THREE.Mesh(new THREE.SphereGeometry(0.58, 32, 24, Math.PI / 2 + 0.95, Math.PI * 2 - 1.9), hijabMat);
+    hijab.position.set(0, headY + 0.02, -0.03);
     g.add(hijab);
-    const drape = new THREE.Mesh(new THREE.ConeGeometry(0.62, 0.8, 24, 1, true), hijabMat);
-    drape.position.y = 1.35;
+    const frame = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.08, 10, 40), hijabMat);
+    frame.position.set(0, headY + 0.0, 0.3);
+    frame.scale.set(0.95, 1.15, 1);
+    g.add(frame);
+    const drape = new THREE.Mesh(new THREE.ConeGeometry(0.7, 0.9, 32, 1, true), hijabMat);
+    drape.position.y = headY - 0.55;
     g.add(drape);
   }
-  g.traverse((o) => (o.castShadow = true));
-  return g;
+  g.traverse((o) => {
+    if ((o as THREE.Mesh).isMesh) o.castShadow = true;
+  });
+
+  const animate = (walk: number, t: number) => {
+    const s = Math.sin(t * 11) * walk;
+    arms[0].rotation.x = s * 0.7;
+    arms[1].rotation.x = -s * 0.7;
+    feet[0].position.z = 0.08 + s * 0.2;
+    feet[1].position.z = 0.08 - s * 0.2;
+    feet[0].position.y = 0.08 + Math.max(0, s) * 0.08;
+    feet[1].position.y = 0.08 + Math.max(0, -s) * 0.08;
+  };
+  return { group: g, animate };
 }
 
-function tent(color: number) {
+/* ───── جناح المحطة: قماش مخطّط، أعمدة ذهبية، سجادة ───── */
+
+function pavilion(s: Station) {
   const g = new THREE.Group();
-  const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.6 });
-  const white = new THREE.MeshStandardMaterial({ color: 0xfffaf0, roughness: 0.7, side: THREE.DoubleSide });
-  const roof = new THREE.Mesh(new THREE.ConeGeometry(2.2, 1.6, 8), mat);
-  roof.position.y = 3;
-  g.add(roof);
-  const cloth = new THREE.Mesh(new THREE.CylinderGeometry(2, 2, 2.2, 8, 1, true), white);
-  cloth.position.y = 1.1;
-  g.add(cloth);
-  const door = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.8), mat);
-  door.position.set(0, 0.9, 2.0);
-  g.add(door);
-  const knob = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 10), shinyGold());
-  knob.position.y = 3.9;
-  g.add(knob);
-  g.traverse((o) => (o.castShadow = true));
+  const col = hex(s.color);
+  const stripes = canvasTexture(512, 64, (c) => {
+    for (let i = 0; i < 16; i++) {
+      c.fillStyle = i % 2 ? "#fbf4e4" : col;
+      c.fillRect(i * 32, 0, 32, 64);
+    }
+  });
+  const fabric = new THREE.MeshStandardMaterial({ map: stripes, roughness: 0.8, side: THREE.DoubleSide });
+  const canopy = new THREE.Mesh(new THREE.ConeGeometry(3, 1.5, 16, 1, true), fabric);
+  canopy.position.y = 3.35;
+  canopy.castShadow = true;
+  g.add(canopy);
+  const scallop = canvasTexture(512, 64, (c) => {
+    c.clearRect(0, 0, 512, 64);
+    c.fillStyle = col;
+    c.fillRect(0, 0, 512, 22);
+    for (let i = 0; i < 16; i++) {
+      c.beginPath();
+      c.arc(i * 32 + 16, 22, 16, 0, Math.PI);
+      c.fill();
+    }
+    c.fillStyle = "#e7b53c";
+    c.fillRect(0, 0, 512, 6);
+  });
+  const valance = new THREE.Mesh(
+    new THREE.CylinderGeometry(3, 3, 0.55, 16, 1, true),
+    new THREE.MeshStandardMaterial({ map: scallop, transparent: true, alphaTest: 0.3, side: THREE.DoubleSide, roughness: 0.8 }),
+  );
+  valance.position.y = 2.36;
+  g.add(valance);
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 2.6, 8), shinyGold());
+    pole.position.set(Math.cos(a) * 2.7, 1.3, Math.sin(a) * 2.7);
+    pole.castShadow = true;
+    g.add(pole);
+  }
+  const fin = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 12), shinyGold());
+  fin.position.y = 4.15;
+  g.add(fin);
+
+  const rugTex = canvasTexture(256, 256, (c) => {
+    c.fillStyle = "#e7b53c";
+    c.beginPath();
+    c.arc(128, 128, 128, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = col;
+    c.beginPath();
+    c.arc(128, 128, 116, 0, Math.PI * 2);
+    c.fill();
+    c.strokeStyle = "rgba(255,245,220,.75)";
+    c.lineWidth = 4;
+    for (const r of [96, 60]) {
+      c.beginPath();
+      c.arc(128, 128, r, 0, Math.PI * 2);
+      c.stroke();
+    }
+    c.fillStyle = "rgba(255,245,220,.85)";
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      c.beginPath();
+      c.arc(128 + Math.cos(a) * 78, 128 + Math.sin(a) * 78, 7, 0, Math.PI * 2);
+      c.fill();
+    }
+  });
+  const rug = new THREE.Mesh(new THREE.CircleGeometry(2.5, 48), new THREE.MeshStandardMaterial({ map: rugTex, roughness: 0.95 }));
+  rug.rotation.x = -Math.PI / 2;
+  rug.position.y = 0.05;
+  rug.receiveShadow = true;
+  g.add(rug);
+
+  // رمز المحطة بالنص يطفو ويلف
+  const icon = new THREE.Group();
+  if (s.kind === "story") {
+    const page = new THREE.MeshStandardMaterial({ color: 0xfffaf0, roughness: 0.6 });
+    const cover = new THREE.MeshStandardMaterial({ color: s.color, roughness: 0.5 });
+    for (const side of [-1, 1]) {
+      const p = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.04, 0.66), page);
+      p.position.x = side * 0.26;
+      p.rotation.z = -side * 0.22;
+      icon.add(p);
+      const c = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.03, 0.7), cover);
+      c.position.set(side * 0.27, -0.035, 0);
+      c.rotation.z = -side * 0.22;
+      icon.add(c);
+    }
+    icon.rotation.x = 0.5;
+  } else if (s.kind === "tasbih") {
+    const bead = new THREE.MeshStandardMaterial({ color: 0x8a5a3a, roughness: 0.35 });
+    for (let i = 0; i < 33; i++) {
+      const a = (i / 33) * Math.PI * 2;
+      const b = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), bead);
+      b.position.set(Math.cos(a) * 0.5, Math.sin(a) * 0.5, 0);
+      icon.add(b);
+    }
+    const tassel = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.3, 10), shinyGold());
+    tassel.position.y = -0.72;
+    icon.add(tassel);
+  } else {
+    const q = label("؟", col);
+    q.scale.multiplyScalar(1.4);
+    q.position.y = -0.4;
+    icon.add(q);
+  }
+  icon.position.y = 1.45;
+  icon.name = "icon";
+  g.add(icon);
   return g;
 }
 
-function glowRing(color: number) {
-  const ring = new THREE.Mesh(
-    new THREE.RingGeometry(2.4, 2.7, 48),
-    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.6 }),
-  );
+function glowRing(color: number, r = 2.5) {
+  const ring = new THREE.Mesh(new THREE.RingGeometry(r, r + 0.18, 64), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.85, toneMapped: false }));
   ring.rotation.x = -Math.PI / 2;
-  ring.position.y = 0.06;
+  ring.position.y = 0.07;
   return ring;
 }
 
-function lampPost(scene: THREE.Scene, x: number, z: number, color: number) {
-  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, 3, 8), shinyGold());
-  post.position.set(x, 1.5, z);
-  post.castShadow = true;
-  scene.add(post);
-  const l = lantern(color);
-  l.position.set(x, 3.3, z);
-  l.scale.setScalar(0.8);
-  scene.add(l);
-  return l;
+function lampPost(scene: THREE.Scene, out: Built, x: number, z: number) {
+  const g = new THREE.Group();
+  const iron = new THREE.MeshStandardMaterial({ color: 0x24211c, roughness: 0.45, metalness: 0.6 });
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 0.5, 12), iron);
+  base.position.y = 0.25;
+  g.add(base);
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.1, 3.2, 10), iron);
+  post.position.y = 1.9;
+  g.add(post);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.03, 6, 16), shinyGold());
+  ring.rotation.x = Math.PI / 2;
+  ring.position.y = 3.4;
+  g.add(ring);
+  const l = lantern(0xffc46b);
+  l.position.y = 3.85;
+  l.scale.setScalar(0.85);
+  g.add(l);
+  g.position.set(x, 0, z);
+  g.traverse((o) => (o.castShadow = true));
+  scene.add(g);
+  out.lanterns.push(l);
+  out.circles.push({ x, z, r: 0.3 });
+}
+
+function planter(scene: THREE.Scene, out: Built, x: number, z: number) {
+  const box = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.6, 1.4), new THREE.MeshStandardMaterial({ map: marbleTexture("#d9c7a5"), roughness: 0.6 }));
+  box.position.set(x, 0.3, z);
+  box.castShadow = box.receiveShadow = true;
+  scene.add(box);
+  const p = palm();
+  p.position.set(x, 0.55, z);
+  p.scale.setScalar(1.35);
+  p.traverse((o) => (o.castShadow = true));
+  scene.add(p);
+  out.circles.push({ x, z, r: 0.9 });
 }
 
 /* ───── الأماكن ───── */
 
-// صحن وحرم بمكان (cx,cz)، والباب يطالع +z أو -z
 function holyPlace(
   scene: THREE.Scene,
   out: Built,
@@ -137,6 +355,12 @@ function holyPlace(
   s.group.rotation.y = rot;
   scene.add(s.group);
   for (const b of s.boxes) out.boxes.push({ x: o.cx + b.x * o.facing, z: o.cz + b.z * o.facing, hw: b.hw, hd: b.hd });
+  out.gates.push({
+    x: o.cx,
+    z: o.cz + (o.facing * o.sahnD) / 2,
+    facing: o.facing,
+    rect: { minX: o.cx - o.sahnW / 2, maxX: o.cx + o.sahnW / 2, minZ: o.cz - o.sahnD / 2, maxZ: o.cz + o.sahnD / 2 },
+  });
 
   const sh = shrineBuilding({ size: o.size, dome: o.dome, text: o.text, flag: o.flag });
   const sz = o.cz + o.shrineZ * o.facing;
@@ -154,10 +378,35 @@ function floor(scene: THREE.Scene, r: Rect, tint?: string) {
   const w = r.maxX - r.minX;
   const d = r.maxZ - r.minZ;
   const t = marbleTexture(tint);
-  t.repeat.set(w / 3, d / 3);
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshStandardMaterial({ map: t, roughness: 0.55 }));
+  t.repeat.set(w / 4, d / 4);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshStandardMaterial({ map: t, roughness: 0.42, metalness: 0.02 }));
   m.rotation.x = -Math.PI / 2;
   m.position.set((r.minX + r.maxX) / 2, 0.02, (r.minZ + r.maxZ) / 2);
+  m.receiveShadow = true;
+  scene.add(m);
+}
+
+function runner(scene: THREE.Scene, x: number, z: number, w: number, d: number) {
+  const t = canvasTexture(128, 256, (c) => {
+    c.fillStyle = "#0f6b3a";
+    c.fillRect(0, 0, 128, 256);
+    c.fillStyle = "#e1b04a";
+    c.fillRect(6, 0, 6, 256);
+    c.fillRect(116, 0, 6, 256);
+    c.strokeStyle = "rgba(225,176,74,.55)";
+    c.lineWidth = 3;
+    c.beginPath();
+    c.moveTo(64, 30);
+    c.lineTo(100, 128);
+    c.lineTo(64, 226);
+    c.lineTo(28, 128);
+    c.closePath();
+    c.stroke();
+  });
+  t.repeat.set(1, d / 4);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshStandardMaterial({ map: t, roughness: 0.95 }));
+  m.rotation.x = -Math.PI / 2;
+  m.position.set(x, 0.04, z);
   m.receiveShadow = true;
   scene.add(m);
 }
@@ -166,98 +415,77 @@ function citySpots(bounds: Rect, pad: number) {
   const spots: { x: number; z: number; w: number; d: number }[] = [];
   let k = 0;
   const rnd = () => ((Math.sin(++k * 12.9898) * 43758.5453) % 1 + 1) % 1;
-  for (let z = bounds.minZ - 14; z <= bounds.maxZ + 30; z += 6.5) {
-    for (const side of [-1, 1]) {
-      for (let row = 0; row < 3; row++) {
-        const x = side * (bounds.maxX + pad + row * 7 + rnd() * 1.5);
-        spots.push({ x, z: z + rnd() * 2, w: 4.5 + rnd() * 2, d: 4.5 + rnd() * 1.5 });
-      }
-    }
-  }
+  for (let z = bounds.minZ - 14; z <= bounds.maxZ + 30; z += 6.5)
+    for (const side of [-1, 1])
+      for (let row = 0; row < 3; row++)
+        spots.push({ x: side * (bounds.maxX + pad + row * 7 + rnd() * 1.5), z: z + rnd() * 2, w: 4.5 + rnd() * 2, d: 4.5 + rnd() * 1.5 });
   for (let x = bounds.minX - 6; x <= bounds.maxX + 6; x += 7)
     for (const zEdge of [bounds.minZ - pad, bounds.maxZ + pad + 22])
       for (let row = 0; row < 2; row++) spots.push({ x: x + rnd() * 2, z: zEdge + Math.sign(zEdge) * row * 7, w: 5 + rnd() * 1.5, d: 5 });
   return spots;
 }
 
-function buildKarbala(scene: THREE.Scene, lanterns: THREE.Group[]): Built {
-  const out: Built = {
-    boxes: [],
-    circles: [],
-    bounds: { minX: -15.5, maxX: 15.5, minZ: -46, maxZ: 44.5 },
-    starArea: { minX: -14, maxX: 14, minZ: -19, maxZ: 21 },
-    domes: [],
-    flags: [],
-  };
-  // بين الحرمين
-  floor(scene, { minX: -16, maxX: 16, minZ: -21, maxZ: 23 }, "#f0e4cc");
+const emptyBuilt = (bounds: Rect, starArea: Rect): Built => ({
+  boxes: [],
+  circles: [],
+  bounds,
+  starArea,
+  domes: [],
+  flags: [],
+  gates: [],
+  lanterns: [],
+  water: [],
+});
+
+function buildKarbala(scene: THREE.Scene): Built {
+  const out = emptyBuilt({ minX: -15.5, maxX: 15.5, minZ: -46, maxZ: 44.5 }, { minX: -13, maxX: 13, minZ: -19, maxZ: 21 });
+  floor(scene, { minX: -16, maxX: 16, minZ: -21, maxZ: 23 });
   holyPlace(scene, out, { cx: 0, cz: -34, facing: 1, sahnW: 30, sahnD: 26, gate: 7, size: 12, dome: "karbala", text: "يا حسين", flag: 0xc0122c, shrineZ: -2 });
   holyPlace(scene, out, { cx: 0, cz: 34, facing: -1, sahnW: 26, sahnD: 22, gate: 7, size: 10, dome: "karbala", text: "يا أبا الفضل العباس", flag: 0x1f8a4c, shrineZ: -2 });
-
-  // ممشى أخضر بالنص وفوانيس ونخيل على الجانبين
-  const carpet = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 42), new THREE.MeshStandardMaterial({ color: 0x2e9e5b, roughness: 0.9 }));
-  carpet.rotation.x = -Math.PI / 2;
-  carpet.position.set(0, 0.04, 1);
-  carpet.receiveShadow = true;
-  scene.add(carpet);
-  for (let z = -17; z <= 19; z += 6) {
-    lanterns.push(lampPost(scene, -3.2, z, [0xffb347, 0x7ee8a2, 0xff8fb1][Math.abs(z) % 3]));
-    lanterns.push(lampPost(scene, 3.2, z, [0x8fd3ff, 0xffe27a, 0xffb347][Math.abs(z) % 3]));
-    out.circles.push({ x: -3.2, z, r: 0.3 }, { x: 3.2, z, r: 0.3 });
+  runner(scene, 0, 1, 3.4, 44);
+  for (let z = -16; z <= 18; z += 8.5) {
+    lampPost(scene, out, -3.4, z);
+    lampPost(scene, out, 3.4, z);
   }
-  for (let z = -16; z <= 20; z += 9) {
-    for (const x of [-14.5, 14.5]) {
-      const p = palm();
-      p.position.set(x, 0, z);
-      p.scale.setScalar(1.3);
-      p.traverse((o) => (o.castShadow = true));
-      scene.add(p);
-      out.circles.push({ x, z, r: 0.5 });
-    }
+  for (let z = -15; z <= 19; z += 8.5) {
+    planter(scene, out, -14, z);
+    planter(scene, out, 14, z);
   }
   scene.add(cityBlocks(citySpots(out.bounds, 5)));
   return out;
 }
 
-function buildNajaf(scene: THREE.Scene, lanterns: THREE.Group[]): Built {
-  const out: Built = {
-    boxes: [],
-    circles: [],
-    bounds: { minX: -17.5, maxX: 17.5, minZ: -34, maxZ: 27 },
-    starArea: { minX: -15, maxX: 15, minZ: -3, maxZ: 25 },
-    domes: [],
-    flags: [],
-  };
-  floor(scene, { minX: -18, maxX: 18, minZ: -5, maxZ: 28 }, "#efe2c8");
+function buildNajaf(scene: THREE.Scene): Built {
+  const out = emptyBuilt({ minX: -17.5, maxX: 17.5, minZ: -34, maxZ: 27 }, { minX: -15, maxX: 15, minZ: -3, maxZ: 25 });
+  floor(scene, { minX: -18, maxX: 18, minZ: -5, maxZ: 28 });
   holyPlace(scene, out, { cx: 0, cz: -20, facing: 1, sahnW: 36, sahnD: 30, gate: 8, size: 13, dome: "najaf", text: "يا علي", flag: 0x1f8a4c, clock: true, shrineZ: -2.5 });
+  runner(scene, 0, 1.5, 3.4, 13);
 
-  // نافورة بالساحة
-  const marble = new THREE.MeshStandardMaterial({ color: 0xf7efe0, roughness: 0.35 });
-  const base = new THREE.Mesh(new THREE.CylinderGeometry(1.8, 2, 0.6, 32), marble);
-  base.position.set(0, 0.3, 10);
-  base.castShadow = true;
-  scene.add(base);
+  // نافورة مثمّنة
+  const stone = new THREE.MeshStandardMaterial({ map: marbleTexture("#e3d3b4"), roughness: 0.4 });
+  const basin = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.6, 0.6, 8), stone);
+  basin.position.set(0, 0.3, 11);
+  basin.castShadow = basin.receiveShadow = true;
+  scene.add(basin);
   const water = new THREE.Mesh(
-    new THREE.CircleGeometry(1.6, 32),
-    new THREE.MeshStandardMaterial({ color: 0x4fc3f7, roughness: 0.1, emissive: 0x0b5d8a, emissiveIntensity: 0.3 }),
+    new THREE.CircleGeometry(2.15, 8),
+    new THREE.MeshStandardMaterial({ color: 0x2f8fc0, roughness: 0.05, metalness: 0.3, transparent: true, opacity: 0.92 }),
   );
   water.rotation.x = -Math.PI / 2;
-  water.position.set(0, 0.61, 10);
+  water.rotation.z = Math.PI / 8;
+  water.position.set(0, 0.58, 11);
   scene.add(water);
-  out.circles.push({ x: 0, z: 10, r: 2.1 });
+  out.water.push(water);
+  const column = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.4, 1.4, 12), stone);
+  column.position.set(0, 1, 11);
+  scene.add(column);
+  const bowl = new THREE.Mesh(new THREE.SphereGeometry(0.7, 20, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), shinyGold());
+  bowl.position.set(0, 1.9, 11);
+  scene.add(bowl);
+  out.circles.push({ x: 0, z: 11, r: 2.6 });
 
-  for (const [x, z] of [[-15, 0], [15, 0], [-15, 12], [15, 12], [-15, 24], [15, 24]] as const) {
-    const p = palm();
-    p.position.set(x, 0, z);
-    p.scale.setScalar(1.3);
-    p.traverse((o) => (o.castShadow = true));
-    scene.add(p);
-    out.circles.push({ x, z, r: 0.5 });
-  }
-  for (const [i, [x, z]] of ([[-5, 1], [5, 1], [-5, 21], [5, 21], [-13, 6], [13, 6], [-13, 18], [13, 18]] as const).entries()) {
-    lanterns.push(lampPost(scene, x, z, [0xffb347, 0x7ee8a2, 0xff8fb1, 0x8fd3ff][i % 4]));
-    out.circles.push({ x, z, r: 0.3 });
-  }
+  for (const [x, z] of [[-15.5, 2], [15.5, 2], [-15.5, 13], [15.5, 13], [-15.5, 24], [15.5, 24]] as const) planter(scene, out, x, z);
+  for (const [x, z] of [[-4.2, -1], [4.2, -1], [-4.6, 21], [4.6, 21]] as const) lampPost(scene, out, x, z);
   scene.add(cityBlocks(citySpots(out.bounds, 5)));
   return out;
 }
@@ -265,36 +493,17 @@ function buildNajaf(scene: THREE.Scene, lanterns: THREE.Group[]): Built {
 /* ───── العالم ───── */
 
 export function startWorld(canvas: HTMLCanvasElement, opts: Opts) {
-  const renderer = makeRenderer(canvas);
-  const scene = new THREE.Scene();
-  scene.background = skyTexture("#56b4ff", "#b9e4ff", "#fff1d2");
-  scene.fog = new THREE.Fog(0xfff1d2, 45, 120);
-  addEnvironment(renderer, scene);
+  const stage = createStage(canvas, { elevation: 24, azimuth: 28, fov: 50 });
+  const { scene, camera } = stage;
 
-  const camera = new THREE.PerspectiveCamera(56, 1, 0.1, 300);
-
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xd9c49a, 0.6));
-  const sun = new THREE.DirectionalLight(0xfff0c8, 2.4);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
-  const sc = sun.shadow.camera as THREE.OrthographicCamera;
-  sc.left = -32;
-  sc.right = 32;
-  sc.top = 32;
-  sc.bottom = -32;
-  sc.far = 120;
-  sun.shadow.bias = -0.0005;
-  scene.add(sun, sun.target);
-
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshStandardMaterial({ color: 0xe6d3ac, roughness: 0.95 }));
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(500, 500), new THREE.MeshStandardMaterial({ color: 0xd9c29a, roughness: 0.95 }));
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
   scene.add(ground);
 
-  const lanterns: THREE.Group[] = [];
-  const built = opts.place === "najaf" ? buildNajaf(scene, lanterns) : buildKarbala(scene, lanterns);
+  const built = opts.place === "najaf" ? buildNajaf(scene) : buildKarbala(scene);
   const birds = built.domes.map((d) => {
-    const p = pigeons(d, 10);
+    const p = pigeons(d, 12);
     scene.add(p.group);
     return p;
   });
@@ -302,52 +511,52 @@ export function startWorld(canvas: HTMLCanvasElement, opts: Opts) {
   // المحطات
   const stations = STATIONS.filter((s) => s.place === opts.place);
   const rings: THREE.Mesh[] = [];
-  const tents: { id: string; g: THREE.Group }[] = [];
+  const icons: THREE.Object3D[] = [];
+  const spots: { s: Station; g: THREE.Group }[] = [];
   for (const s of stations) {
     const g = new THREE.Group();
     g.position.set(s.x, 0, s.z);
-    const label = textSprite(`${s.emoji} ${s.title}`, `#${s.color.toString(16).padStart(6, "0")}`);
-    const ring = glowRing(s.color);
+    const tag = label(s.title, hex(s.color));
+    const ring = glowRing(s.color, s.kind === "salam" ? 2 : 2.75);
     rings.push(ring);
     g.add(ring);
     if (s.kind === "salam") {
-      const rug = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 2.2), new THREE.MeshStandardMaterial({ color: 0x1f8a4c, roughness: 0.9 }));
+      const rugTex = canvasTexture(256, 160, (c) => {
+        c.fillStyle = "#0f6b3a";
+        c.fillRect(0, 0, 256, 160);
+        c.strokeStyle = "#e1b04a";
+        c.lineWidth = 8;
+        c.strokeRect(10, 10, 236, 140);
+        c.fillStyle = "rgba(225,176,74,.8)";
+        c.beginPath();
+        c.moveTo(128, 30);
+        c.quadraticCurveTo(170, 60, 170, 130);
+        c.lineTo(86, 130);
+        c.quadraticCurveTo(86, 60, 128, 30);
+        c.fill();
+      });
+      const rug = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.6), new THREE.MeshStandardMaterial({ map: rugTex, roughness: 0.95 }));
       rug.rotation.x = -Math.PI / 2;
       rug.position.y = 0.05;
       g.add(rug);
-      label.position.y = 3.2;
+      tag.position.y = 3;
     } else {
-      const t = tent(s.color);
-      t.rotation.y = s.x > 0 ? -Math.PI / 2 : Math.PI / 2;
-      g.add(t);
-      label.position.y = 5;
-      built.circles.push({ x: s.x, z: s.z, r: 2.1 });
+      const p = pavilion(s);
+      g.add(p);
+      icons.push(p.getObjectByName("icon")!);
+      tag.position.y = 4.5;
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        built.circles.push({ x: s.x + Math.cos(a) * 2.7, z: s.z + Math.sin(a) * 2.7, r: 0.12 });
+      }
     }
-    g.add(label);
+    g.add(tag);
     scene.add(g);
-    tents.push({ id: s.id, g });
+    spots.push({ s, g });
   }
 
-  // زينة السما
-  const clouds: THREE.Group[] = [];
-  for (let i = 0; i < 9; i++) {
-    const c = cloud();
-    c.position.set(-60 + i * 15, 26 + Math.random() * 8, -40 + Math.random() * 80);
-    c.scale.setScalar(2 + Math.random() * 1.5);
-    scene.add(c);
-    clouds.push(c);
-  }
-  const balloons: THREE.Group[] = [];
-  for (let i = 0; i < 8; i++) {
-    const b = balloon(i);
-    const a = built.starArea;
-    b.position.set(a.minX + Math.random() * (a.maxX - a.minX), 9 + Math.random() * 14, a.minZ + Math.random() * (a.maxZ - a.minZ));
-    scene.add(b);
-    balloons.push(b);
-  }
-
-  // التصادم: جدران الصحن، الحرم، المنائر، الخيام…
-  const R = 0.55;
+  // التصادم
+  const R = 0.5;
   const collide = (p: THREE.Vector3) => {
     const b = built.bounds;
     p.x = Math.min(b.maxX, Math.max(b.minX, p.x));
@@ -379,67 +588,99 @@ export function startWorld(canvas: HTMLCanvasElement, opts: Opts) {
     return Math.hypot(p.x - x, p.z - z) > 0.01;
   };
 
+  // مناطق ما تدخلها الكاميرا: الجدران والحرم وأبواب الصحون
+  const camBoxes: Box[] = [
+    ...built.boxes.map((b) => ({ ...b, hw: b.hw + 0.8, hd: b.hd + 0.8 })),
+    ...built.gates.map((g) => ({ x: g.x, z: g.z, hw: 7, hd: 2.2 })),
+  ];
+  const camBlocked = (x: number, z: number) => camBoxes.some((b) => Math.abs(x - b.x) < b.hw && Math.abs(z - b.z) < b.hd);
+
+  // مسار ذكي: لو الهدف داخل صحن والطفل برّاه (أو العكس) يمر من الباب
+  const inside = (g: Gate, x: number, z: number) => x > g.rect.minX && x < g.rect.maxX && z > g.rect.minZ && z < g.rect.maxZ;
+  const plan = (fx: number, fz: number, tx: number, tz: number) => {
+    const pts: THREE.Vector3[] = [];
+    const gf = built.gates.find((g) => inside(g, fx, fz));
+    const gt = built.gates.find((g) => inside(g, tx, tz));
+    if (gf !== gt) {
+      if (gf) pts.push(new THREE.Vector3(gf.x, 0, gf.z - gf.facing * 3.5), new THREE.Vector3(gf.x, 0, gf.z + gf.facing * 3));
+      if (gt) pts.push(new THREE.Vector3(gt.x, 0, gt.z + gt.facing * 3), new THREE.Vector3(gt.x, 0, gt.z - gt.facing * 3.5));
+    }
+    pts.push(new THREE.Vector3(tx, 0, tz));
+    return pts;
+  };
+
   // نجوم ذهبية
   const pickups: THREE.Mesh[] = [];
   const placeStar = (s: THREE.Mesh) => {
     const a = built.starArea;
-    for (let tries = 0; tries < 50; tries++) {
+    for (let tries = 0; tries < 60; tries++) {
       const x = a.minX + Math.random() * (a.maxX - a.minX);
       const z = a.minZ + Math.random() * (a.maxZ - a.minZ);
-      if (blocked(x, z) || stations.some((st) => Math.hypot(x - st.x, z - st.z) < 3.5)) continue;
-      s.position.set(x, 1, z);
+      if (blocked(x, z) || stations.some((st) => Math.hypot(x - st.x, z - st.z) < 3.8)) continue;
+      s.position.set(x, 1.1, z);
       return;
     }
   };
   for (let i = 0; i < 9; i++) {
-    const s = star();
-    s.scale.setScalar(1.1);
+    const s = star(0xffcf3a);
+    (s.material as THREE.MeshStandardMaterial).metalness = 0.6;
+    (s.material as THREE.MeshStandardMaterial).roughness = 0.25;
+    s.scale.setScalar(1.05);
     s.castShadow = true;
     placeStar(s);
     scene.add(s);
     pickups.push(s);
   }
   const sparkles: { m: THREE.Mesh; life: number; v: THREE.Vector3 }[] = [];
+  const sparkGeo = new THREE.OctahedronGeometry(0.09);
   const burst = (at: THREE.Vector3) => {
-    for (let i = 0; i < 14; i++) {
-      const m = new THREE.Mesh(new THREE.SphereGeometry(0.08, 6, 4), new THREE.MeshBasicMaterial({ color: [0xffd23f, 0xffffff, 0xff8fb1][i % 3] }));
+    for (let i = 0; i < 18; i++) {
+      const m = new THREE.Mesh(sparkGeo, new THREE.MeshBasicMaterial({ color: [0xffe27a, 0xffffff, 0xffb347][i % 3], toneMapped: false }));
       m.position.copy(at);
       scene.add(m);
-      sparkles.push({ m, life: 1, v: new THREE.Vector3((Math.random() - 0.5) * 4, 2 + Math.random() * 3, (Math.random() - 0.5) * 4) });
+      sparkles.push({ m, life: 1, v: new THREE.Vector3((Math.random() - 0.5) * 5, 2 + Math.random() * 3.5, (Math.random() - 0.5) * 5) });
     }
   };
 
   // الطفل والمساعد
   const kid = kidModel(opts.gender);
   const [sx, sz] = PLACES[opts.place].spawn;
-  kid.position.set(sx, 0, sz);
-  kid.rotation.y = Math.PI;
-  scene.add(kid);
-  const nameTag = textSprite(opts.name, opts.gender === "boy" ? "#1f8a4c" : "#d9467a");
-  nameTag.scale.multiplyScalar(0.7);
+  kid.group.position.set(sx, 0, sz);
+  kid.group.rotation.y = Math.PI;
+  scene.add(kid.group);
+  const nameTag = label(opts.name, opts.gender === "boy" ? "#168a45" : "#c8336b");
+  nameTag.scale.multiplyScalar(0.6);
   nameTag.position.y = 2.75;
-  kid.add(nameTag);
+  kid.group.add(nameTag);
 
-  const helper = portraitSprite(opts.helperImg, opts.helperColor);
-  helper.scale.set(2, 2, 1);
-  helper.position.set(sx + 1.8, 2, sz + 0.5);
+  const helper = cutoutSprite(opts.helperCut, 2.55);
+  helper.position.set(sx + 1.6, 0, sz + 0.6);
   scene.add(helper);
-  const helperShadow = new THREE.Mesh(new THREE.CircleGeometry(0.6, 24), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.18 }));
-  helperShadow.rotation.x = -Math.PI / 2;
-  helperShadow.position.y = 0.05;
-  scene.add(helperShadow);
+  const blob = new THREE.Mesh(
+    new THREE.CircleGeometry(0.55, 32),
+    new THREE.MeshBasicMaterial({ color: 0x3a2a10, transparent: true, opacity: 0.28, depthWrite: false }),
+  );
+  blob.rotation.x = -Math.PI / 2;
+  blob.position.y = 0.06;
+  scene.add(blob);
 
-  const marker = new THREE.Mesh(new THREE.RingGeometry(0.35, 0.5, 32), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 }));
+  const marker = new THREE.Mesh(new THREE.RingGeometry(0.35, 0.5, 40), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, toneMapped: false }));
   marker.rotation.x = -Math.PI / 2;
-  marker.position.y = 0.07;
+  marker.position.y = 0.08;
   scene.add(marker);
 
-  // اللمس: ضغطة = امشِ لهناك، سحب = لف الكاميرا
-  const target = kid.position.clone();
+  let path: THREE.Vector3[] = [];
   let camYaw = 0;
   let manualUntil = 0;
   const raycaster = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
+  let markerT = 0;
+  const walkTo = (x: number, z: number) => {
+    path = plan(kid.group.position.x, kid.group.position.z, x, z);
+    marker.position.set(x, 0.08, z);
+    markerT = 1;
+  };
+
   let down: { x: number; y: number; lastX: number; dragging: boolean } | null = null;
   const onDown = (e: PointerEvent) => {
     down = { x: e.clientX, y: e.clientY, lastX: e.clientX, dragging: false };
@@ -457,29 +698,18 @@ export function startWorld(canvas: HTMLCanvasElement, opts: Opts) {
   const onUp = (e: PointerEvent) => {
     const d = down;
     down = null;
-    if (!d || d.dragging) return;
+    if (!d || d.dragging || paused) return;
     const r = canvas.getBoundingClientRect();
     ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     raycaster.setFromCamera(ndc, camera);
-    for (const t of tents) {
-      if (raycaster.intersectObject(t.g, true).length) {
-        const st = stations.find((s) => s.id === t.id)!;
-        const v = new THREE.Vector3(kid.position.x - st.x, 0, kid.position.z - st.z).setLength(2.2);
-        target.set(st.x + v.x, 0, st.z + v.z);
-        showMarker();
+    for (const sp of spots) {
+      if (raycaster.intersectObject(sp.g, true).length) {
+        walkTo(sp.s.x, sp.s.z);
         return;
       }
     }
     const hit = raycaster.intersectObject(ground)[0];
-    if (hit) {
-      target.set(hit.point.x, 0, hit.point.z);
-      showMarker();
-    }
-  };
-  let markerT = 0;
-  const showMarker = () => {
-    marker.position.set(target.x, 0.07, target.z);
-    markerT = 1;
+    if (hit) walkTo(hit.point.x, hit.point.z);
   };
   canvas.addEventListener("pointerdown", onDown);
   canvas.addEventListener("pointermove", onMove);
@@ -491,81 +721,79 @@ export function startWorld(canvas: HTMLCanvasElement, opts: Opts) {
   window.addEventListener("keydown", kd);
   window.addEventListener("keyup", ku);
 
-  const resize = () => {
-    const w = canvas.clientWidth;
-    const h = canvas.clientHeight;
-    renderer.setSize(w, h, false);
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
-  };
-  resize();
-  window.addEventListener("resize", resize);
-
   let nearStation: string | null = null;
   let paused = false;
+  let ready = false;
   const clock = new THREE.Clock();
   let last = 0;
   let raf = 0;
-  const sunOffset = new THREE.Vector3(18, 30, 12);
+  let walkAmt = 0;
+  const intro = { t: 0, dur: 3.2, start: 0 };
+  const domeFocus = built.domes[0].clone();
 
   const loop = () => {
     raf = requestAnimationFrame(loop);
     const t = clock.getElapsedTime();
     const dt = Math.min(t - last, 0.05);
     last = t;
+    if (!intro.start) intro.start = t;
+    const kp = kid.group.position;
 
-    // الأسهم: قدّام = بعيد عن الكاميرا
     const fwd = (keys.has("arrowup") || keys.has("w") ? 1 : 0) - (keys.has("arrowdown") || keys.has("s") ? 1 : 0);
     const turn = (keys.has("arrowright") || keys.has("d") ? 1 : 0) - (keys.has("arrowleft") || keys.has("a") ? 1 : 0);
     if (!paused && (fwd || turn)) {
       const f = new THREE.Vector3(-Math.sin(camYaw), 0, -Math.cos(camYaw));
       const rgt = new THREE.Vector3(Math.cos(camYaw), 0, -Math.sin(camYaw));
-      const dir = f.multiplyScalar(fwd).add(rgt.multiplyScalar(turn)).setLength(1.5);
-      target.copy(kid.position).setY(0).add(dir);
+      path = [kp.clone().setY(0).add(f.multiplyScalar(fwd).add(rgt.multiplyScalar(turn)).setLength(1.5))];
     }
 
-    const to = new THREE.Vector3(target.x - kid.position.x, 0, target.z - kid.position.z);
-    const dist = to.length();
-    let walking = !paused && dist > 0.1;
-    if (walking) {
-      to.normalize();
-      const before = kid.position.clone().setY(0);
-      const next = collide(before.clone().addScaledVector(to, Math.min(dist, 6.5 * dt)));
-      // لو انحصر بجدار يوقف بدل ما يدفّ بمكانه
-      if (next.distanceTo(before) < 0.2 * 6.5 * dt) {
-        target.copy(before);
-        walking = false;
-      }
-      kid.position.x = next.x;
-      kid.position.z = next.z;
-      const ang = Math.atan2(to.x, to.z);
-      let d = ang - kid.rotation.y;
-      d = Math.atan2(Math.sin(d), Math.cos(d));
-      kid.rotation.y += d * Math.min(1, 12 * dt);
-      // الكاميرا تلف بهدوء ورا الطفل لو ما لفّها هو بنفسه
-      if (performance.now() > manualUntil) {
-        let cd = kid.rotation.y + Math.PI - camYaw;
-        cd = Math.atan2(Math.sin(cd), Math.cos(cd));
-        camYaw += cd * Math.min(1, 0.9 * dt);
+    let walking = false;
+    if (!paused && path.length) {
+      const target = path[0];
+      const to = new THREE.Vector3(target.x - kp.x, 0, target.z - kp.z);
+      const dist = to.length();
+      if (dist < 0.25) path.shift();
+      else {
+        to.normalize();
+        const before = kp.clone().setY(0);
+        const step = Math.min(dist, 6.2 * dt);
+        const next = collide(before.clone().addScaledVector(to, step));
+        if (next.distanceTo(before) < 0.2 * step) path = [];
+        else {
+          walking = true;
+          kp.x = next.x;
+          kp.z = next.z;
+          const ang = Math.atan2(to.x, to.z);
+          let d = ang - kid.group.rotation.y;
+          d = Math.atan2(Math.sin(d), Math.cos(d));
+          kid.group.rotation.y += d * Math.min(1, 10 * dt);
+          if (performance.now() > manualUntil) {
+            let cd = kid.group.rotation.y + Math.PI - camYaw;
+            cd = Math.atan2(Math.sin(cd), Math.cos(cd));
+            camYaw += cd * Math.min(1, 0.8 * dt);
+          }
+        }
       }
     }
-    kid.position.y = walking ? Math.abs(Math.sin(t * 12)) * 0.15 : Math.sin(t * 2) * 0.03;
-    kid.rotation.z = walking ? Math.sin(t * 12) * 0.06 : 0;
+    walkAmt += ((walking ? 1 : 0) - walkAmt) * Math.min(1, 10 * dt);
+    kid.animate(walkAmt, t);
+    kp.y = walkAmt * Math.abs(Math.sin(t * 11)) * 0.08;
 
-    // المساعد على جنب الطفل
-    const side = new THREE.Vector3(Math.cos(kid.rotation.y), 0, -Math.sin(kid.rotation.y));
-    const back = new THREE.Vector3(-Math.sin(kid.rotation.y), 0, -Math.cos(kid.rotation.y));
-    const want = kid.position.clone().addScaledVector(side, 1.7).addScaledVector(back, 0.8);
+    // المساعد
+    const side = new THREE.Vector3(Math.cos(kid.group.rotation.y), 0, -Math.sin(kid.group.rotation.y));
+    const back = new THREE.Vector3(-Math.sin(kid.group.rotation.y), 0, -Math.cos(kid.group.rotation.y));
+    const want = kp.clone().addScaledVector(side, 1.6).addScaledVector(back, 0.7);
+    collide(want);
     helper.position.x += (want.x - helper.position.x) * Math.min(1, 3 * dt);
     helper.position.z += (want.z - helper.position.z) * Math.min(1, 3 * dt);
-    helper.position.y = 2 + Math.sin(t * 2.2) * 0.15;
-    helperShadow.position.x = helper.position.x;
-    helperShadow.position.z = helper.position.z;
+    helper.position.y = Math.abs(Math.sin(t * 9)) * 0.06 * walkAmt;
+    blob.position.x = helper.position.x;
+    blob.position.z = helper.position.z;
 
     for (const s of pickups) {
       s.rotation.y = t * 2;
-      s.position.y = 1 + Math.sin(t * 3 + s.position.x) * 0.2;
-      if (Math.hypot(s.position.x - kid.position.x, s.position.z - kid.position.z) < 1.1) {
+      s.position.y = 1.1 + Math.sin(t * 3 + s.position.x) * 0.18;
+      if (Math.hypot(s.position.x - kp.x, s.position.z - kp.z) < 1.1) {
         burst(s.position);
         placeStar(s);
         opts.onStar();
@@ -573,38 +801,37 @@ export function startWorld(canvas: HTMLCanvasElement, opts: Opts) {
     }
     for (let i = sparkles.length - 1; i >= 0; i--) {
       const sp = sparkles[i];
-      sp.life -= dt * 1.4;
-      sp.v.y -= 6 * dt;
+      sp.life -= dt * 1.3;
+      sp.v.y -= 7 * dt;
       sp.m.position.addScaledVector(sp.v, dt);
+      sp.m.rotation.y += dt * 8;
       sp.m.scale.setScalar(Math.max(0.01, sp.life));
       if (sp.life <= 0) {
         scene.remove(sp.m);
-        sp.m.geometry.dispose();
         (sp.m.material as THREE.Material).dispose();
         sparkles.splice(i, 1);
       }
     }
 
     let near: string | null = null;
-    for (const tt of tents) if (Math.hypot(tt.g.position.x - kid.position.x, tt.g.position.z - kid.position.z) < 3) near = tt.id;
-    const pulse = 1 + Math.sin(t * 3) * 0.06;
+    for (const sp of spots) if (Math.hypot(sp.s.x - kp.x, sp.s.z - kp.z) < (sp.s.kind === "salam" ? 2.6 : 2.3)) near = sp.s.id;
+    const pulse = 1 + Math.sin(t * 2.5) * 0.05;
     for (const r of rings) r.scale.set(pulse, pulse, 1);
+    for (const [i, ic] of icons.entries()) {
+      ic.rotation.y = t * 0.8 + i;
+      ic.position.y = 1.45 + Math.sin(t * 1.6 + i) * 0.12;
+    }
     if (near !== nearStation) {
       nearStation = near;
-      if (near && !paused) opts.onStation(near);
+      if (near && !paused) {
+        path = [];
+        opts.onStation(near);
+      }
     }
 
     for (const b of birds) b.update(t, dt);
-    for (const [i, l] of lanterns.entries()) l.rotation.y = t * 0.6 + i;
-    for (const c of clouds) {
-      c.position.x += dt * 0.8;
-      if (c.position.x > 70) c.position.x = -70;
-    }
-    for (const [i, b] of balloons.entries()) {
-      b.position.y += dt * 0.7;
-      b.rotation.z = Math.sin(t + i) * 0.15;
-      if (b.position.y > 30) b.position.y = 9;
-    }
+    for (const [i, l] of built.lanterns.entries()) l.rotation.y = Math.sin(t * 0.6 + i) * 0.3;
+    for (const w of built.water) w.position.y = 0.58 + Math.sin(t * 2) * 0.01;
     for (const flag of built.flags) {
       const hw = flag.userData.halfW as number;
       const pos = flag.geometry.attributes.position as THREE.BufferAttribute;
@@ -620,33 +847,65 @@ export function startWorld(canvas: HTMLCanvasElement, opts: Opts) {
       marker.scale.setScalar(1 + (1 - markerT));
     }
 
-    sun.position.copy(kid.position).add(sunOffset);
-    sun.target.position.copy(kid.position);
+    stage.follow(kp);
 
-    // الكاميرا ورا الطفل وترفع نظرها شوي حتى تبين القباب الذهبية
+    // الكاميرا: افتتاحية تنزل من فوق القبة، وبعدين تلحق الطفل
     const portrait = camera.aspect < 1;
-    const dist2 = portrait ? 19 : 16;
-    const height = portrait ? 11 : 9;
-    const camTo = new THREE.Vector3(kid.position.x + Math.sin(camYaw) * dist2, height, kid.position.z + Math.cos(camYaw) * dist2);
-    camera.position.lerp(camTo, Math.min(1, 4 * dt));
-    camera.lookAt(kid.position.x - Math.sin(camYaw) * 6, portrait ? 4.5 : 5, kid.position.z - Math.cos(camYaw) * 6);
-    renderer.render(scene, camera);
+    const dist2 = portrait ? 15 : 15.5;
+    const height = portrait ? 9.5 : 8.5;
+    const camTo = new THREE.Vector3(kp.x + Math.sin(camYaw) * dist2, height, kp.z + Math.cos(camYaw) * dist2);
+    // الكاميرا ما تدخل بجدار أو باب: تقرب من الطفل لين تطلع منه
+    for (let k = 1; k > 0.25; k -= 0.04) {
+      const cx = kp.x + (camTo.x - kp.x) * k;
+      const cz = kp.z + (camTo.z - kp.z) * k;
+      if (!camBlocked(cx, cz)) {
+        camTo.x = cx;
+        camTo.z = cz;
+        break;
+      }
+    }
+    const fov = portrait ? 64 : 50;
+    if (camera.fov !== fov) {
+      camera.fov = fov;
+      camera.updateProjectionMatrix();
+    }
+    const ahead = portrait ? 4 : 6;
+    const look = new THREE.Vector3(kp.x - Math.sin(camYaw) * ahead, portrait ? 4.2 : 4.8, kp.z - Math.cos(camYaw) * ahead);
+    if (intro.t < intro.dur) {
+      // الافتتاحية بالوقت الحقيقي (حتى لو الجهاز بطيء ما تطول)
+      intro.t = Math.min(intro.dur, t - intro.start);
+      const k = THREE.MathUtils.smootherstep(intro.t / intro.dur, 0, 1);
+      const from = new THREE.Vector3(kp.x + 10, 34, kp.z + 34);
+      camera.position.lerpVectors(from, camTo, k);
+      camera.lookAt(new THREE.Vector3().lerpVectors(domeFocus.clone().setY(12), look, k));
+    } else {
+      camera.position.lerp(camTo, Math.min(1, 4 * dt));
+      camera.lookAt(look);
+    }
+    stage.render();
+    if (!ready) {
+      ready = true;
+      opts.onReady();
+    }
   };
-  camera.position.set(sx, 20, sz + 26);
   loop();
 
   return {
     setPaused(p: boolean) {
       paused = p;
-      if (p) target.copy(kid.position).setY(0);
+      if (p) path = [];
+    },
+    goTo(id: string) {
+      const s = stations.find((x) => x.id === id);
+      if (s) walkTo(s.x, s.z);
     },
     stepBack(id: string) {
       const st = stations.find((s) => s.id === id);
       if (!st) return;
-      const v = new THREE.Vector3(kid.position.x - st.x, 0, kid.position.z - st.z);
-      if (v.lengthSq() < 0.01) v.set(0, 0, 1);
-      v.setLength(4.3);
-      target.set(st.x + v.x, 0, st.z + v.z);
+      const v = new THREE.Vector3(kid.group.position.x - st.x, 0, kid.group.position.z - st.z);
+      if (v.lengthSq() < 0.04) v.set(st.x > 0 ? -1 : st.x < 0 ? 1 : 0, 0, st.x === 0 ? (st.z > 0 ? -1 : 1) : 0);
+      v.setLength(st.kind === "salam" ? 3.6 : 4.2);
+      path = [new THREE.Vector3(st.x + v.x, 0, st.z + v.z)];
     },
     dispose() {
       cancelAnimationFrame(raf);
@@ -655,10 +914,8 @@ export function startWorld(canvas: HTMLCanvasElement, opts: Opts) {
       canvas.removeEventListener("pointerup", onUp);
       window.removeEventListener("keydown", kd);
       window.removeEventListener("keyup", ku);
-      window.removeEventListener("resize", resize);
-      disposeScene(scene);
-      scene.environment?.dispose();
-      renderer.dispose();
+      sparkGeo.dispose();
+      stage.dispose();
     },
   };
 }

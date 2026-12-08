@@ -2,21 +2,12 @@
 // صحن بأروقة وأقواس، باب الصحن (وبرج الساعة بالنجف)، حمام طاير، وبيوت المدينة القديمة
 
 import * as THREE from "three";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
 /* ───── خامات ───── */
 
 let goldMat: THREE.MeshStandardMaterial | null = null;
 export const shinyGold = () =>
-  (goldMat ??= new THREE.MeshStandardMaterial({ color: 0xffc23a, metalness: 1, roughness: 0.22, emissive: 0x3a2400, emissiveIntensity: 0.25 }));
-
-// ضوء محيط ناعم يخلي الذهب يلمع
-export function addEnvironment(renderer: THREE.WebGLRenderer, scene: THREE.Scene) {
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.6;
-  pmrem.dispose();
-}
+  (goldMat ??= new THREE.MeshStandardMaterial({ color: 0xf7c14d, metalness: 1, roughness: 0.2, emissive: 0x2a1800, emissiveIntensity: 0.15 }));
 
 function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) {
   const c = document.createElement("canvas");
@@ -115,25 +106,93 @@ export function arcadeTexture() {
   });
 }
 
-export function marbleTexture(tint = "#efe3cc") {
-  return canvasTex(256, 256, (g) => {
-    g.fillStyle = tint;
-    g.fillRect(0, 0, 256, 256);
-    g.strokeStyle = "rgba(160,130,90,.35)";
-    g.lineWidth = 3;
-    g.strokeRect(0, 0, 256, 256);
-    g.strokeStyle = "rgba(180,150,100,.25)";
-    g.beginPath();
-    g.moveTo(128, 20);
-    g.lineTo(236, 128);
-    g.lineTo(128, 236);
-    g.lineTo(20, 128);
-    g.closePath();
-    g.stroke();
-    g.fillStyle = "rgba(201,160,60,.35)";
-    g.beginPath();
-    g.arc(128, 128, 14, 0, Math.PI * 2);
+// رخام الأرضية: بلاطات بدرجات قريبة، فواصل رفيعة، ونجمة ثمانية صغيرة كل كم بلاطة
+export function marbleTexture(tint = "#ece0c8") {
+  return canvasTex(512, 512, (g) => {
+    const base = new THREE.Color(tint);
+    const n = 4;
+    const t = 512 / n;
+    for (let i = 0; i < n; i++)
+      for (let j = 0; j < n; j++) {
+        const c = base.clone().offsetHSL(0, 0, (((i * 7 + j * 13) % 5) - 2) * 0.012);
+        g.fillStyle = `#${c.getHexString()}`;
+        g.fillRect(i * t, j * t, t, t);
+        // عروق خفيفة
+        g.strokeStyle = "rgba(150,120,80,.08)";
+        g.lineWidth = 2;
+        g.beginPath();
+        g.moveTo(i * t + ((i * 31) % t), j * t);
+        g.bezierCurveTo(i * t + t * 0.3, j * t + t * 0.4, i * t + t * 0.7, j * t + t * 0.5, i * t + t, j * t + ((j * 17) % t));
+        g.stroke();
+      }
+    g.strokeStyle = "rgba(120,95,60,.32)";
+    g.lineWidth = 2;
+    for (let k = 0; k <= n; k++) {
+      g.beginPath();
+      g.moveTo(k * t, 0);
+      g.lineTo(k * t, 512);
+      g.moveTo(0, k * t);
+      g.lineTo(512, k * t);
+      g.stroke();
+    }
+    // نجمة ثمانية بالتقاطع
+    const star8 = (cx: number, cy: number, r: number) => {
+      g.beginPath();
+      for (let k = 0; k < 16; k++) {
+        const a = (k / 16) * Math.PI * 2;
+        const rr = k % 2 ? r * 0.55 : r;
+        g.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr);
+      }
+      g.closePath();
+    };
+    g.fillStyle = "rgba(176,132,60,.55)";
+    star8(256, 256, 26);
     g.fill();
+    g.fillStyle = "rgba(40,90,150,.45)";
+    star8(256, 256, 12);
+    g.fill();
+    g.fillStyle = "rgba(176,132,60,.35)";
+    for (const [x, y] of [[0, 0], [512, 0], [0, 512], [512, 512]]) {
+      star8(x, y, 18);
+      g.fill();
+    }
+  });
+}
+
+// طبلة القبة: حزام كتابة فوق، وتحته شبابيك مقوّسة على كاشي
+export function drumTexture(text: string) {
+  return canvasTex(1024, 512, (g) => {
+    tilePattern(g, 0, 0, 1024, 512);
+    g.fillStyle = "#0f3d78";
+    g.fillRect(0, 22, 1024, 150);
+    g.fillStyle = "#e9b832";
+    g.fillRect(0, 0, 1024, 22);
+    g.fillRect(0, 172, 1024, 10);
+    g.fillRect(0, 494, 1024, 18);
+    g.fillStyle = "#ffffff";
+    g.font = `bold 104px ${amiri()}`;
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.direction = "rtl";
+    g.fillText(text, 256, 100);
+    g.fillText(text, 768, 100);
+    for (let i = 0; i < 6; i++) {
+      const x = 22 + i * (1024 / 6);
+      g.fillStyle = "#e9b832";
+      pointedArch(g, x, 214, 128, 262);
+      g.fill();
+      g.fillStyle = "#16243a";
+      pointedArch(g, x + 12, 228, 104, 246);
+      g.fill();
+      g.strokeStyle = "rgba(233,184,50,.6)";
+      g.lineWidth = 4;
+      g.beginPath();
+      g.moveTo(x + 64, 270);
+      g.lineTo(x + 64, 474);
+      g.moveTo(x + 14, 360);
+      g.lineTo(x + 114, 360);
+      g.stroke();
+    }
   });
 }
 
@@ -290,8 +349,8 @@ export function shrineBuilding(spec: ShrineSpec) {
   g.add(trim);
 
   const drumR = w * 0.34;
-  const drumH = w * 0.26;
-  const drumTex = inscriptionTexture(spec.text);
+  const drumH = w * 0.32;
+  const drumTex = drumTexture(spec.text);
   drumTex.repeat.set(2, 1);
   const drum = new THREE.Mesh(
     new THREE.CylinderGeometry(drumR, drumR, drumH, 48, 1),
@@ -438,17 +497,38 @@ export function sahn(width: number, depth: number, gate: number, opts: { clock?:
 export function cityBlocks(spots: { x: number; z: number; w: number; d: number }[]) {
   const geo = new THREE.BoxGeometry(1, 1, 1);
   geo.translate(0, 0.5, 0);
-  const winTex = canvasTex(128, 128, (g) => {
-    g.fillStyle = "#e9d6b0";
-    g.fillRect(0, 0, 128, 128);
-    g.fillStyle = "#6b4f2a";
-    for (const [x, y] of [[20, 24], [76, 24], [20, 78], [76, 78]]) g.fillRect(x, y, 30, 34);
-    g.fillStyle = "#3e8fb0";
-    for (const [x, y] of [[24, 28], [80, 28], [24, 82], [80, 82]]) g.fillRect(x, y, 22, 26);
+  // بيوت بغدادية: طابوق فاتح، شبابيك مقوّسة، وشناشيل خشب
+  const winTex = canvasTex(256, 256, (g) => {
+    g.fillStyle = "#e7d3ad";
+    g.fillRect(0, 0, 256, 256);
+    g.strokeStyle = "rgba(150,115,70,.18)";
+    g.lineWidth = 2;
+    for (let y = 8; y < 256; y += 16) {
+      g.beginPath();
+      g.moveTo(0, y);
+      g.lineTo(256, y);
+      g.stroke();
+    }
+    g.fillStyle = "#7a5230";
+    g.fillRect(40, 30, 176, 92);
+    g.fillStyle = "#a8713f";
+    for (let x = 48; x < 210; x += 28) g.fillRect(x, 38, 20, 76);
+    g.fillStyle = "#5c3b20";
+    g.fillRect(36, 120, 184, 8);
+    for (const x of [44, 148]) {
+      g.fillStyle = "#c9b089";
+      pointedArch(g, x, 150, 64, 92);
+      g.fill();
+      g.fillStyle = "#2f5f7e";
+      pointedArch(g, x + 8, 158, 48, 84);
+      g.fill();
+    }
+    g.fillStyle = "#d7c29a";
+    g.fillRect(0, 0, 256, 6);
   });
   const mat = new THREE.MeshStandardMaterial({ map: winTex, roughness: 0.85 });
   const mesh = new THREE.InstancedMesh(geo, mat, spots.length);
-  const colors = [0xffffff, 0xf3e4c8, 0xfff4e0, 0xf0dcc0, 0xe8e0d0];
+  const colors = [0xffffff, 0xf6ead4, 0xfff6e6, 0xf2e2c8, 0xeee6d8];
   const m = new THREE.Matrix4();
   spots.forEach((s, i) => {
     const h = 4 + ((i * 7) % 5) * 1.6;
