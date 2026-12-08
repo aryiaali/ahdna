@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* عهدنا — الأساس: أخضر كربلائي عميق وعاجي.
-   بالمواليد والأفراح: وردي ناعم (data-mood="joy"). بأيام الوفاة والاستشهاد: أسود حزين (data-mood="grief"). */
+   بالمواليد والأعياد: ذهبي مشرق (data-mood="joy"). بأيام الوفاة والاستشهاد: أسود ورمادي (data-mood="grief"). */
 :root {
   --bg: #f5f1e8;
   --card: #fffdf8;
@@ -18,34 +18,34 @@
   --layl: #3d4a8f;
 }
 :root[data-mood="joy"] {
-  --bg: #fbf4f3;
-  --card: #fffbfa;
-  --ink: #3a2129;
-  --mute: #7a6068;
-  --line: #ecd9dc;
-  --empty: #f3e4e6;
-  --band: #5b3442;
-  --band-ink: #fbeef0;
-  --band-mute: #e3c3cc;
-  --ashura: #b04a66;
-  --ahd: #c98b6b;
-  --zahra: #3a958d;
-  --layl: #7a5aa6;
+  --bg: #fffaf0;
+  --card: #ffffff;
+  --ink: #3b2a12;
+  --mute: #7d6848;
+  --line: #f0ddb2;
+  --empty: #fcf0d4;
+  --band: #f6b928;
+  --band-ink: #3a2306;
+  --band-mute: #6f4d16;
+  --ashura: #e0466a;
+  --ahd: #c98500;
+  --zahra: #129c8b;
+  --layl: #7b61ff;
 }
 :root[data-mood="grief"] {
-  --bg: #f1efee;
-  --card: #fbfafa;
-  --ink: #1a1517;
-  --mute: #5f5658;
-  --line: #d9d3d3;
-  --empty: #e6e1e1;
-  --band: #121012;
-  --band-ink: #efe9e9;
-  --band-mute: #a89ea0;
-  --ashura: #8e1b2e;
-  --ahd: #6f6a66;
-  --zahra: #4a6670;
-  --layl: #3b3f5c;
+  --bg: #e9e9e9;
+  --card: #f6f6f6;
+  --ink: #141414;
+  --mute: #5a5a5a;
+  --line: #cacaca;
+  --empty: #dadada;
+  --band: #000000;
+  --band-ink: #ededed;
+  --band-mute: #9b9b9b;
+  --ashura: #2e2e2e;
+  --ahd: #5c5c5c;
+  --zahra: #7a7a7a;
+  --layl: #444444;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -62,31 +62,52 @@
     --layl: #9aa8f0;
   }
   :root[data-mood="joy"] {
-    --bg: #1d1216;
-    --card: #2a1a20;
-    --ink: #f6e8eb;
-    --mute: #c2a6ae;
-    --line: #3f2a31;
-    --empty: #352229;
-    --band: #140b0f;
-    --ashura: #e07c95;
-    --ahd: #e3ad8f;
-    --zahra: #6cc7bf;
-    --layl: #c3a6e8;
+    --bg: #17120a;
+    --card: #221a0d;
+    --ink: #fff3d6;
+    --mute: #cdb88f;
+    --line: #3d3018;
+    --empty: #2e2412;
+    --band: #a8730c;
+    --band-ink: #fff6e0;
+    --band-mute: #f1d9a6;
+    --ashura: #ff7a95;
+    --ahd: #f5b935;
+    --zahra: #4fd1c0;
+    --layl: #a998ff;
   }
   :root[data-mood="grief"] {
-    --bg: #0d0b0c;
-    --card: #171415;
-    --ink: #ece6e7;
-    --mute: #a39a9c;
-    --line: #2a2426;
-    --empty: #221d1f;
-    --band: #050405;
-    --ashura: #c4485c;
-    --ahd: #a39d98;
-    --zahra: #7c98a2;
-    --layl: #9a9fc0;
+    --bg: #0b0b0b;
+    --card: #161616;
+    --ink: #e6e6e6;
+    --mute: #9a9a9a;
+    --line: #2a2a2a;
+    --empty: #1f1f1f;
+    --band: #000000;
+    --band-ink: #ededed;
+    --band-mute: #8f8f8f;
+    --ashura: #bdbdbd;
+    --ahd: #a3a3a3;
+    --zahra: #8a8a8a;
+    --layl: #cfcfcf;
   }
+}
+
+/* أيام الفرح: الشريط ذهبي متدرّج، والخلفية فيها نور خفيف */
+:root[data-mood="joy"] .bg-band {
+  background-image: linear-gradient(120deg, #ffe189 0%, #f8b62d 48%, #f59a52 100%);
+}
+:root[data-mood="joy"] body {
+  background-image: radial-gradient(60rem 30rem at 100% 0%, #fff0c4 0%, transparent 60%), radial-gradient(50rem 30rem at 0% 20%, #ffe6ee 0%, transparent 55%);
+  background-attachment: fixed;
+}
+:root[data-mood="joy"] .bg-band [class*="border-white"] { border-color: rgb(58 35 6 / 0.25); }
+:root[data-mood="joy"] .bg-band [class*="bg-white/"] { background-color: rgb(255 255 255 / 0.35); }
+@media (prefers-color-scheme: dark) {
+  :root[data-mood="joy"] .bg-band { background-image: linear-gradient(120deg, #c38a12 0%, #a0680c 50%, #8a4a1c 100%); }
+  :root[data-mood="joy"] body { background-image: radial-gradient(60rem 30rem at 100% 0%, #3a2a0a 0%, transparent 60%); }
+  :root[data-mood="joy"] .bg-band [class*="border-white"] { border-color: rgb(255 255 255 / 0.25); }
+  :root[data-mood="joy"] .bg-band [class*="bg-white/"] { background-color: rgb(255 255 255 / 0.08); }
 }
 
 @theme inline {

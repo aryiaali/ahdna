@@ -89,7 +89,7 @@ export default function Book({ slug }: { slug: BookSlug }) {
         <div className="mx-auto flex max-w-2xl items-center gap-3">
           {pos.length
             ? <button onClick={up} className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/20" aria-label="رجوع">→</button>
-            : <Link href="/support/" className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/20" aria-label="رجوع">→</Link>}
+            : <Link href={slug === "amaal" ? "/occasions/" : "/support/"} className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/20" aria-label="رجوع">→</Link>}
           <h1 className="flex-1 truncate font-serif text-2xl font-bold">{title}</h1>
           {s && (
             <div className="flex items-center gap-1" aria-label="حجم الخط">
@@ -113,7 +113,7 @@ export default function Book({ slug }: { slug: BookSlug }) {
                 <small className="block opacity-80">كمّل من حيث وقفت</small><span className="font-serif text-xl">{lastTitle}</span>
               </button>
             )}
-            <input value={q} onChange={(e) => setQ(e.target.value)} type="search" placeholder={slug === "mafatih" ? "دوّر: كميل، الجوشن، عاشوراء…" : "دوّر: المرض، الصباح، التوبة…"}
+            <input value={q} onChange={(e) => setQ(e.target.value)} type="search" placeholder={slug === "mafatih" ? "دوّر: كميل، الجوشن، عاشوراء…" : slug === "amaal" ? "دوّر: الرغائب، المبعث، عرفة…" : "دوّر: المرض، الصباح، التوبة…"}
               className="mt-4 w-full rounded-2xl border border-line bg-card px-4 py-3 outline-none focus:border-ahd" aria-label="بحث في العناوين" />
             {q.trim().length >= 2 ? (
               <ul className="mt-3 grid gap-2">

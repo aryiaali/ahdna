@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useApp } from "./AppData";
+import HijriCalendar from "./HijriCalendar";
 import { fmtDay, fmtNum } from "@/lib/dates";
 import { HIJRI_MONTHS, TYPE_LABEL, hijriLabel, hijriOf, upcoming, type DatedOccasion, type OccasionType } from "@/lib/occasions";
 
@@ -85,8 +86,11 @@ export default function Occasions() {
         </div>
       </header>
 
-      <div className="mx-auto max-w-3xl px-4 pt-6">
-        <div className="flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="تصفية">
+      <div className="mx-auto max-w-3xl px-4 pt-2">
+        <HijriCalendar key={offset} today={today} offset={offset} />
+
+        <h2 className="mt-8 font-serif text-3xl font-bold">كل المناسبات</h2>
+        <div className="mt-3 flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="تصفية">
           {FILTERS.map((f) => (
             <button key={f.key} role="tab" aria-selected={filter === f.key} onClick={() => setFilter(f.key)}
               className={`btn shrink-0 rounded-full ${filter === f.key ? "border-ink bg-ink text-bg" : ""}`}>

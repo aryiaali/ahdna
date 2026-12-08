@@ -4,6 +4,7 @@ import { useApp } from "./AppData";
 import Avatar, { displayName } from "./Avatar";
 import BeadRing from "./BeadRing";
 import TodayCard from "./TodayCard";
+import AmaalToday from "./AmaalToday";
 import ConfirmFromNotification from "./ConfirmFromNotification";
 import { addDays, diffDays, fmtDay, fmtHijri, fmtNum } from "@/lib/dates";
 import { countOn, streak, totals } from "@/lib/stats";
@@ -113,6 +114,8 @@ export default function Dashboard() {
           ))}
         </nav>
       </section>
+
+      <AmaalToday />
 
       <section className="mx-auto max-w-5xl px-4 pt-10">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
