@@ -56,18 +56,14 @@ export function AmaalTile() {
   if (!list.length && !next) return null;
   return (
     <section className="mx-auto max-w-5xl px-4 pt-6" aria-label="أعمال اليوم">
-      <Link href="/amaal/" className="relative mx-auto block max-w-2xl drop-shadow-md" style={{ aspectRatio: "1191 / 410" }}>
-        <img src="/amaal-frame.png" alt="" aria-hidden className="absolute inset-0 h-full w-full" />
-        <span className="absolute flex items-center gap-3 text-[#f6efdc]" style={{ insetInline: "7%", top: "16%", bottom: "32%" }}>
-          <img src="/icon-192.png" alt="" className="aspect-square h-full max-h-20 shrink-0 rounded-2xl shadow-lg ring-1 ring-[#d9b45a]/60" />
-          <span className="min-w-0 flex-1 leading-tight">
-            <b className="block font-serif text-xl sm:text-3xl">أعمال اليوم</b>
-            <small className="line-clamp-1 text-xs text-[#f6efdc]/75 sm:text-sm">
-              {list.length ? `${fmtNum(list.length)} ${list.length === 1 ? "عمل" : list.length === 2 ? "عملين" : "أعمال"} · كل عمل ${fmtNum(POINTS.amal)} نقاط` : next ? `الجاي: ${next.title}` : ""}
-            </small>
-          </span>
-          {count > 0 && <span className="rounded-full bg-[#d9b45a] px-2 py-0.5 text-xs font-bold text-[#10261d]">✓ {fmtNum(count)}</span>}
-          <span className="text-[#f6efdc]/70" aria-hidden>←</span>
+      <Link href="/amaal/" aria-label="أعمال اليوم" className="relative mx-auto block max-w-2xl overflow-hidden rounded-3xl shadow-md" style={{ aspectRatio: "1600 / 576", containerType: "inline-size" }}>
+        <img src="/amaal-frame.jpg" alt="" aria-hidden className="absolute inset-0 h-full w-full" />
+        <span className="absolute text-start leading-tight" style={{ insetInlineStart: "26%", insetInlineEnd: "18%", top: "29%" }}>
+          <b className="block font-serif font-bold text-[#f3ecd8]" style={{ fontSize: "5.4cqw" }}>أعمال اليوم</b>
+          <small className="mt-[0.6cqw] block truncate text-[#b8c2ae]" style={{ fontSize: "3.1cqw" }}>
+            {list.length ? `${fmtNum(list.length)} ${list.length === 1 ? "عمل" : list.length === 2 ? "عملين" : "أعمال"} · كل عمل ${fmtNum(POINTS.amal)} نقاط` : next ? `الجاي: ${next.title}` : ""}
+            {count > 0 && <span className="ms-2 rounded-full bg-[#d9b45a] px-[1.2cqw] font-bold text-[#10261d]">✓ {fmtNum(count)}</span>}
+          </small>
         </span>
       </Link>
     </section>
