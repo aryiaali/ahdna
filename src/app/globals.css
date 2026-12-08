@@ -182,3 +182,12 @@ body { background: var(--bg); color: var(--ink); overflow-x: clip; }
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-6px); }
 }
+.kids-travel { animation: kids-fade 2.6s ease both; }
+.kids-drive { animation: kids-drive 1.3s ease-in-out infinite alternate; }
+@keyframes kids-fade {
+  0% { opacity: 0; } 15%, 80% { opacity: 1; } 100% { opacity: 0; }
+}
+@keyframes kids-drive {
+  from { transform: translateX(-40px) rotate(-3deg); }
+  to { transform: translateX(40px) rotate(3deg); }
+}

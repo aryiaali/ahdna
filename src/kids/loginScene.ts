@@ -1,7 +1,8 @@
 // خلفية الدخول: سماء مبهجة، بالونات طايرة، غيوم، نجوم ذهبية، وحرم بقبة ذهبية على تلة خضراء
 
 import * as THREE from "three";
-import { balloon, cloud, disposeScene, lantern, makeRenderer, palm, shrine, skyTexture, star } from "./bits";
+import { balloon, cloud, disposeScene, lantern, makeRenderer, palm, skyTexture, star } from "./bits";
+import { addEnvironment, shrineBuilding } from "./shrines";
 
 export function startLoginScene(canvas: HTMLCanvasElement) {
   const renderer = makeRenderer(canvas);
@@ -12,7 +13,7 @@ export function startLoginScene(canvas: HTMLCanvasElement) {
   const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 200);
   camera.position.set(0, 4, 17);
 
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x9be37a, 1.6));
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x9be37a, 1.1));
   const sun = new THREE.DirectionalLight(0xfff2cc, 2.4);
   sun.position.set(8, 14, 10);
   sun.castShadow = true;
@@ -39,8 +40,9 @@ export function startLoginScene(canvas: HTMLCanvasElement) {
   hill.receiveShadow = true;
   scene.add(hill);
 
-  const holy = shrine();
-  holy.scale.setScalar(0.8);
+  addEnvironment(renderer, scene);
+  const holy = shrineBuilding({ size: 12, dome: "karbala", text: "يا حسين", flag: 0xc0122c });
+  holy.scale.setScalar(0.42);
   holy.position.set(0, 0.3, -9);
   holy.traverse((o) => (o.castShadow = true));
   scene.add(holy);
@@ -154,8 +156,9 @@ export function startLoginScene(canvas: HTMLCanvasElement) {
     if (flag) {
       const pos = flag.geometry.attributes.position as THREE.BufferAttribute;
       for (let i = 0; i < pos.count; i++) {
-        const x = pos.getX(i) + 0.45;
-        pos.setZ(i, Math.sin(x * 6 - t * 5) * 0.08 * x);
+        const hw = flag.userData.halfW as number;
+        const x = pos.getX(i) + hw;
+        pos.setZ(i, Math.sin((x / hw) * 3 - t * 5) * 0.12 * x);
       }
       pos.needsUpdate = true;
     }

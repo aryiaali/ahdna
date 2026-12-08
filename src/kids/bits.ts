@@ -1,4 +1,4 @@
-// قطع ثلاثية الأبعاد مشتركة بين شاشة الدخول والعالم: سماء، غيوم، بالونات، فوانيس، حرم بقبة ذهبية
+// قطع ثلاثية الأبعاد مشتركة بين شاشة الدخول والعالم: سماء، غيوم، بالونات، فوانيس، نخيل، نجوم
 
 import * as THREE from "three";
 
@@ -88,74 +88,6 @@ export function star(color = 0xffe066) {
   const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.12, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04 });
   geo.center();
   return new THREE.Mesh(geo, toon(color, { emissive: color, emissiveIntensity: 0.45 }));
-}
-
-// حرم بقبة ذهبية ومنارتين وراية خضراء
-export function shrine() {
-  const g = new THREE.Group();
-  const wall = toon(0xf3dfb5);
-  const tile = toon(0x2b6cb0);
-
-  const base = new THREE.Mesh(new THREE.BoxGeometry(6, 3, 6), wall);
-  base.position.y = 1.5;
-  g.add(base);
-
-  // أقواس مزخرفة (زرقاء) على الواجهة
-  for (let i = -1; i <= 1; i++) {
-    const arch = new THREE.Mesh(new THREE.BoxGeometry(1.3, 2, 0.1), tile);
-    arch.position.set(i * 1.8, 1.2, 3.02);
-    g.add(arch);
-    const top = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 0.1, 20, 1, false, 0, Math.PI), tile);
-    top.rotation.set(Math.PI / 2, 0, Math.PI / 2);
-    top.position.set(i * 1.8, 2.2, 3.02);
-    g.add(top);
-  }
-  const door = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.6, 0.12), gold());
-  door.position.set(0, 0.8, 3.06);
-  g.add(door);
-
-  const drum = new THREE.Mesh(new THREE.CylinderGeometry(2, 2, 1, 32), tile);
-  drum.position.y = 3.5;
-  g.add(drum);
-
-  const dome = new THREE.Mesh(new THREE.SphereGeometry(2.2, 40, 30, 0, Math.PI * 2, 0, Math.PI / 1.7), gold());
-  dome.scale.set(1, 1.25, 1);
-  dome.position.y = 3.9;
-  g.add(dome);
-  const tip = new THREE.Mesh(new THREE.ConeGeometry(0.15, 1, 12), gold());
-  tip.position.y = 7.1;
-  g.add(tip);
-
-  for (const x of [-3.6, 3.6]) {
-    const m = new THREE.Group();
-    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.45, 7, 16), wall);
-    shaft.position.y = 3.5;
-    m.add(shaft);
-    const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.5, 0.35, 16), gold());
-    ring.position.y = 6;
-    m.add(ring);
-    const top = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 1.1, 16), gold());
-    top.position.y = 6.9;
-    m.add(top);
-    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.35, 0.8, 16), gold());
-    cone.position.y = 7.85;
-    m.add(cone);
-    m.position.x = x;
-    g.add(m);
-  }
-
-  // راية خضراء فوق القبة
-  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.4, 6), gold());
-  pole.position.y = 8.2;
-  g.add(pole);
-  const flag = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.9, 0.55, 8, 2),
-    new THREE.MeshStandardMaterial({ color: 0x1f8a4c, side: THREE.DoubleSide, emissive: 0x0a3d1f, emissiveIntensity: 0.4 }),
-  );
-  flag.position.set(0.47, 8.6, 0);
-  flag.name = "flag";
-  g.add(flag);
-  return g;
 }
 
 export function palm() {

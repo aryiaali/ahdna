@@ -1,14 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { HELPERS, STATIONS, loadKid, saveKid, type Gender, type Kid, type Station } from "./data";
+import { HELPERS, PLACES, STATIONS, loadKid, saveKid, type Gender, type Kid, type PlaceId, type Station } from "./data";
 import type { World } from "./worldScene";
 
 const TIPS = [
   "اضغط على أي مكان بالأرض حتى تمشي 👆",
+  "اسحب الشاشة يمين ويسار حتى تلف وتشوف كل شي 👀",
   "اجمع النجوم الذهبية ⭐ كل نجمة لك!",
   "روح للخيام الملونة، بكل خيمة شي حلو ينتظرك 🎪",
-  "الحرم ذو القبة الذهبية هناك، نروح نسلّم على الإمام الحسين؟ 🕌",
+  "ادخل من باب الصحن وروح للسجادة الخضراء قدّام الحرم حتى تسلّم 🕌",
+  "شفت الحمام الأبيض يطير حوالين القبة؟ 🕊️",
 ];
 
 export default function KidsApp() {
@@ -183,7 +185,10 @@ function WorldScreen({ kid, update }: { kid: Kid; update: (k: Kid | null) => voi
   const canvas = useRef<HTMLCanvasElement>(null);
   const world = useRef<World | null>(null);
   const helper = HELPERS[kid.gender];
-  const [say, setSay] = useState(`أهلاً يا ${kid.name}! ${TIPS[0]}`);
+  const place: PlaceId = kid.place ?? "karbala";
+  const other: PlaceId = place === "karbala" ? "najaf" : "karbala";
+  const [say, setSay] = useState(`${PLACES[place].arrive(kid.name)} ${TIPS[0]}`);
+  const [travel, setTravel] = useState<PlaceId | null>(null);
   const [open, setOpen] = useState<Station | null>(null);
   const [pop, setPop] = useState(0);
   const kidRef = useRef(kid);
@@ -204,6 +209,7 @@ function WorldScreen({ kid, update }: { kid: Kid; update: (k: Kid | null) => voi
     import("./worldScene").then(({ startWorld }) => {
       if (dead || !canvas.current) return;
       world.current = startWorld(canvas.current, {
+        place,
         gender: kid.gender,
         name: kid.name,
         helperImg: helper.full,
@@ -227,18 +233,28 @@ function WorldScreen({ kid, update }: { kid: Kid; update: (k: Kid | null) => voi
     };
     // نبني العالم مرة وحدة لكل طفل
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [kid.gender, kid.name]);
+  }, [kid.gender, kid.name, place]);
+
+  const go = (to: PlaceId) => {
+    if (travel) return;
+    setTravel(to);
+    setTimeout(() => {
+      update({ ...kidRef.current, place: to });
+      setSay(PLACES[to].arrive(kidRef.current.name));
+    }, 1400);
+    setTimeout(() => setTravel(null), 2600);
+  };
 
   // نصيحة جديدة كل شوي
   useEffect(() => {
     let i = 0;
     const id = setInterval(() => {
-      if (open) return;
+      if (open || travel) return;
       i = (i + 1) % TIPS.length;
       setSay(TIPS[i]);
     }, 12000);
     return () => clearInterval(id);
-  }, [open]);
+  }, [open, travel]);
 
   const close = (reward?: number) => {
     const st = open;
@@ -262,9 +278,18 @@ function WorldScreen({ kid, update }: { kid: Kid; update: (k: Kid | null) => voi
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-3 pt-[max(12px,env(safe-area-inset-top))]">
         <div className="pointer-events-auto flex items-center gap-2 rounded-full border-4 border-white bg-white/85 py-1 pe-4 ps-1 shadow-lg">
           <img src={helper.face} alt="" className="h-11 w-11 rounded-full object-cover" style={{ outline: `3px solid ${helper.color}` }} />
-          <span className="text-lg font-bold text-[#3b2a12]">{kid.name}</span>
+          <span className="leading-tight">
+            <span className="block text-lg font-bold text-[#3b2a12]">{kid.name}</span>
+            <span className="block text-xs font-bold text-[#7d6848]">📍 {PLACES[place].name}</span>
+          </span>
         </div>
         <div className="flex items-center gap-2">
+          <button
+            onClick={() => go(other)}
+            className="pointer-events-auto rounded-full border-4 border-white bg-gradient-to-l from-sky-500 to-indigo-500 px-3 py-1.5 text-base font-bold text-white shadow-lg active:scale-95"
+          >
+            🚐 {PLACES[other].name}
+          </button>
           <div key={pop} className="kids-pop flex items-center gap-1 rounded-full border-4 border-white bg-amber-400 px-4 py-1.5 text-xl font-bold text-white shadow-lg">
             ⭐ {kid.stars.toLocaleString("ar")}
           </div>
@@ -298,6 +323,14 @@ function WorldScreen({ kid, update }: { kid: Kid; update: (k: Kid | null) => voi
         </div>
       )}
 
+      {travel && (
+        <div className="kids-travel absolute inset-0 z-20 flex flex-col items-center justify-center bg-gradient-to-b from-sky-300 via-amber-100 to-amber-300">
+          <div className="kids-drive text-8xl">🚐</div>
+          <p className="mt-4 text-3xl font-bold text-[#3b2a12]">بالطريق إلى {PLACES[travel].name}…</p>
+          <img src={helper.face} alt="" className="kids-bob mt-5 h-20 w-20 rounded-full border-4 object-cover shadow-xl" style={{ borderColor: helper.color }} />
+        </div>
+      )}
+
       {open && (
         <div className="absolute inset-0 flex items-end justify-center bg-black/30 p-3 pb-[max(12px,env(safe-area-inset-bottom))] sm:items-center">
           <div className="kids-pop relative w-full max-w-lg rounded-[32px] border-4 border-white bg-[#fffaf0] p-5 shadow-2xl">
@@ -316,7 +349,7 @@ function WorldScreen({ kid, update }: { kid: Kid; update: (k: Kid | null) => voi
             <div className="mt-3">
               {open.kind === "story" && open.story && <StoryView pages={open.story.pages} title={open.story.title} onDone={() => close(5)} />}
               {open.kind === "quiz" && open.quiz && <QuizView kid={kid.name} qs={open.quiz} onDone={(n) => close(n)} />}
-              {open.kind === "salam" && <SalamView onDone={() => close(5)} />}
+              {open.kind === "salam" && <SalamView text={open.salam ?? ""} onDone={() => close(5)} />}
               {open.kind === "tasbih" && <TasbihView onDone={() => close(10)} />}
             </div>
           </div>
@@ -431,7 +464,7 @@ function QuizView({ kid, qs, onDone }: { kid: string; qs: { q: string; options: 
   );
 }
 
-function SalamView({ onDone }: { onDone: () => void }) {
+function SalamView({ text, onDone }: { text: string; onDone: () => void }) {
   const [n, setN] = useState(0);
   const need = 3;
   return (
@@ -441,7 +474,7 @@ function SalamView({ onDone }: { onDone: () => void }) {
         onClick={() => (n + 1 >= need ? onDone() : setN(n + 1))}
         className="mt-3 w-full rounded-3xl border-4 border-emerald-300 bg-gradient-to-b from-emerald-500 to-emerald-700 px-4 py-6 font-[family-name:var(--font-amiri)] text-3xl leading-relaxed text-white shadow-[0_6px_0_rgba(0,0,0,.2)] active:translate-y-1 active:shadow-none"
       >
-        السَّلامُ عَلَيْكَ يا أبا عَبْدِ الله 🤍
+        {text} 🤍
       </button>
       <div className="mt-4 flex justify-center gap-3 text-4xl">
         {Array.from({ length: need }, (_, i) => (
