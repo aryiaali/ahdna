@@ -198,7 +198,7 @@ export default function Gallery() {
           </div>
           <div className="flex justify-center gap-3 px-4 pb-[calc(16px+env(safe-area-inset-bottom))] pt-3 text-sm">
             {full[cur.id] && <a href={full[cur.id]} download={`ahdna-${cur.id}.jpg`} className="rounded-full bg-white/15 px-4 py-2">⬇ حفظ</a>}
-            {cur.uid === me.id && <button onClick={() => remove(cur)} className="rounded-full bg-ashura px-4 py-2 font-semibold">🗑 حذف</button>}
+            {cur.uid === me.id && <button onClick={() => remove(cur)} className="rounded-full bg-ashura px-4 py-2 font-semibold">حذف</button>}
           </div>
         </div>
       )}

@@ -181,7 +181,7 @@ export default function Support() {
               <div key={n.id} className={`max-w-[85%] rounded-2xl border px-4 py-3 ${mine ? "ms-auto border-ahd/40 bg-card" : "me-auto border-line bg-empty"}`}>
                 <small className="flex items-center justify-between gap-3 text-xs text-mute">
                   <span>{mine ? "أنا" : who(n.uid)} · {time(n.at)}</span>
-                  {mine && <button onClick={() => remove(n.id)} aria-label="حذف الرسالة" className="-m-2 p-2 text-mute hover:text-ashura">🗑 حذف</button>}
+                  {mine && <button onClick={() => remove(n.id)} aria-label="حذف الرسالة" className="-m-2 p-2 text-mute hover:text-ashura">حذف</button>}
                 </small>
                 <p className="mt-1 whitespace-pre-wrap text-lg leading-relaxed">{n.text}</p>
               </div>
