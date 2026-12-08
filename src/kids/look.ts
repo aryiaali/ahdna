@@ -17,12 +17,13 @@ const lowEnd = () => {
   return mobile;
 };
 
-export function createStage(canvas: HTMLCanvasElement, o: { elevation: number; azimuth: number; fov?: number; far?: number; exposure?: number }) {
+export function createStage(canvas: HTMLCanvasElement, o: { elevation: number; azimuth: number; fov?: number; far?: number; exposure?: number; toon?: boolean }) {
   const low = lowEnd();
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  // الكرتون: ألوان صافية مشبعة (Neutral)، والواقعي: ACES
+  renderer.toneMapping = o.toon ? THREE.NeutralToneMapping : THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = o.exposure ?? 0.6;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -40,6 +41,38 @@ export function createStage(canvas: HTMLCanvasElement, o: { elevation: number; a
   u.mieCoefficient.value = 0.004;
   u.mieDirectionalG.value = 0.86;
   u.sunPosition.value.copy(sunDir);
+  if (o.toon) {
+    // سما كرتونية: أزرق صافي فوق، فاتح عند الأفق، وغيوم بيضا منفوخة
+    const dome = new THREE.Mesh(
+      new THREE.SphereGeometry(270, 32, 16),
+      new THREE.ShaderMaterial({
+        side: THREE.BackSide,
+        depthWrite: false,
+        fog: false,
+        uniforms: { top: { value: new THREE.Color(0x3d8fe0) }, mid: { value: new THREE.Color(0x8cc8f5) }, bot: { value: new THREE.Color(0xdff1ff) } },
+        vertexShader: "varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
+        fragmentShader:
+          "uniform vec3 top; uniform vec3 mid; uniform vec3 bot; varying vec3 vP; void main(){ float h = normalize(vP).y; vec3 c = h > 0.18 ? mix(mid, top, smoothstep(0.18, 0.7, h)) : mix(bot, mid, smoothstep(-0.02, 0.18, h)); gl_FragColor = vec4(c, 1.0); }",
+      }),
+    );
+    scene.add(dome);
+    const cloudM = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, emissive: 0xe8f2ff, emissiveIntensity: 0.55, fog: false });
+    const rnd = (n: number) => ((Math.sin(n * 12.9898) * 43758.5453) % 1 + 1) % 1;
+    for (let i = 0; i < 14; i++) {
+      const c = new THREE.Group();
+      for (let k = 0; k < 5; k++) {
+        const b = new THREE.Mesh(new THREE.SphereGeometry(5 + rnd(i * 7 + k) * 4, 16, 12), cloudM);
+        b.position.set((k - 2) * 6, Math.sin(k * 1.3) * 2 + (k === 2 ? 3 : 0), rnd(i + k) * 3);
+        b.scale.y = 0.75;
+        c.add(b);
+      }
+      const a = (i / 14) * Math.PI * 2 + rnd(i) * 0.3;
+      c.position.set(Math.cos(a) * 190, 45 + rnd(i * 3) * 45, Math.sin(a) * 190);
+      c.lookAt(0, c.position.y, 0);
+      scene.add(c);
+    }
+    sky.visible = false;
+  }
   scene.add(sky);
 
   // الانعكاسات من نفس السما: الذهب يلمع بلون السما والشمس
@@ -63,11 +96,12 @@ export function createStage(canvas: HTMLCanvasElement, o: { elevation: number; a
   envSky.geometry.dispose();
   envSky.material.dispose();
 
-  scene.fog = new THREE.Fog(0xf3dcc0, 70, o.far ?? 320);
+  scene.fog = o.toon ? new THREE.Fog(0xcfe8fb, 90, 300) : new THREE.Fog(0xf3dcc0, 70, o.far ?? 320);
 
-  const hemi = new THREE.HemisphereLight(0xdbeaff, 0xcfae7a, 0.55);
+  const hemi = o.toon ? new THREE.HemisphereLight(0xcfe6ff, 0x9bc86a, 1.25) : new THREE.HemisphereLight(0xdbeaff, 0xcfae7a, 0.55);
   scene.add(hemi);
-  const sun = new THREE.DirectionalLight(0xffdcb0, 3);
+  const sun = new THREE.DirectionalLight(0xfff0d6, o.toon ? 2.4 : 3);
+  if (o.toon) scene.environmentIntensity = 0.35;
   sun.castShadow = true;
   sun.shadow.mapSize.set(low ? 1024 : 2048, low ? 1024 : 2048);
   const sc = sun.shadow.camera;
@@ -100,7 +134,7 @@ export function createStage(canvas: HTMLCanvasElement, o: { elevation: number; a
     composer.addPass(new RenderPass(scene, camera));
     ao = new GTAOPass(scene, camera, 1, 1);
     ao.updateGtaoMaterial({ radius: 1.6, distanceExponent: 1.4, thickness: 1.5, scale: 1.1, samples: 16 });
-    ao.blendIntensity = 0.9;
+    ao.blendIntensity = o.toon ? 0.6 : 0.9;
     // الأشياء الشفافة (لافتات، الشخصيات المقصوصة، سعف النخل، أعمدة الضوء) ما ناخذ لها ظل زوايا وإلا تطلع مربعات غامقة
     const aoAny = ao as unknown as { _overrideVisibility: () => void; _visibilityCache: THREE.Object3D[] };
     aoAny._overrideVisibility = () => {

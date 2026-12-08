@@ -38,7 +38,12 @@ export function portrait(kind: CharKind, look: Look = { skin: 0, outfit: 0 }, mo
   scene.add(ch.group);
 
   const cam = new THREE.PerspectiveCamera(mode === "face" ? 24 : 26, W / H, 0.1, 20);
-  if (mode === "face") {
+  if (kind === "hoopoe") {
+    // الطير فوق، نقرّب عليه
+    ch.group.rotation.y = -0.6;
+    cam.position.set(0, mode === "face" ? 1.65 : 1.7, mode === "face" ? 1.6 : 2.2);
+    cam.lookAt(0, mode === "face" ? 1.62 : 1.5, 0);
+  } else if (mode === "face") {
     cam.position.set(0, 1.28, 2.2);
     cam.lookAt(0, 1.2, 0);
   } else {

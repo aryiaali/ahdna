@@ -437,7 +437,7 @@ function fountain(scene: THREE.Scene, out: Built, x: number, z: number) {
 
 export function startWorld(canvas: HTMLCanvasElement, opts: Opts) {
   const hub = opts.place === "hub";
-  const stage = hub ? createStage(canvas, { elevation: 40, azimuth: 35, fov: 55, exposure: 0.72 }) : createStage(canvas, { elevation: 24, azimuth: 28, fov: 50 });
+  const stage = hub ? createStage(canvas, { elevation: 48, azimuth: 35, fov: 55, exposure: 0.82, toon: true }) : createStage(canvas, { elevation: 24, azimuth: 28, fov: 50 });
   const { scene, camera } = stage;
 
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(500, 500), new THREE.MeshStandardMaterial({ color: hub ? 0x5ea83a : 0xd9c29a, roughness: 0.95 }));
@@ -518,7 +518,8 @@ export function startWorld(canvas: HTMLCanvasElement, opts: Opts) {
     );
     beam.position.y = 13;
     beam.visible = !opts.done.includes(s.id);
-    g.add(beam);
+    // بمدينة الأحباب الأبواب المضيئة تكفي، بدون أعمدة ضوء
+    if (!hub) g.add(beam);
     beams.set(s.id, beam);
     scene.add(g);
     spots.push({ s, g });
@@ -891,8 +892,8 @@ export function startWorld(canvas: HTMLCanvasElement, opts: Opts) {
 
     // الكاميرا: افتتاحية تنزل من فوق القبة، وبعدين تلحق الطفل
     const portrait = camera.aspect < 1;
-    const dist2 = hub ? (portrait ? 10 : 9) : 9;
-    const height = hub ? (portrait ? 5.6 : 4.8) : portrait ? 5 : 4.5;
+    const dist2 = hub ? (portrait ? 8 : 6.8) : 9;
+    const height = hub ? (portrait ? 4.2 : 3.3) : portrait ? 5 : 4.5;
     const camTo = new THREE.Vector3(kp.x + Math.sin(camYaw) * dist2, height, kp.z + Math.cos(camYaw) * dist2);
     // الكاميرا ما تدخل بجدار أو باب: تقرب من الطفل لين تطلع منه
     for (let k = 1; k > 0.25; k -= 0.04) {
@@ -910,7 +911,7 @@ export function startWorld(canvas: HTMLCanvasElement, opts: Opts) {
       camera.updateProjectionMatrix();
     }
     const ahead = hub ? 6 : portrait ? 6 : 8;
-    const look = new THREE.Vector3(kp.x - Math.sin(camYaw) * ahead, hub ? (portrait ? 3.6 : 3.4) : portrait ? 4.5 : 4, kp.z - Math.cos(camYaw) * ahead);
+    const look = new THREE.Vector3(kp.x - Math.sin(camYaw) * ahead, hub ? (portrait ? 3.4 : 3.3) : portrait ? 4.5 : 4, kp.z - Math.cos(camYaw) * ahead);
     if (intro.t < intro.dur) {
       // الافتتاحية بالوقت الحقيقي (حتى لو الجهاز بطيء ما تطول)
       intro.t = Math.min(intro.dur, t - intro.start);

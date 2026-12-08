@@ -283,31 +283,36 @@ function portal(kind: IconKind, w: number, h: number) {
 /* ───── شجرة (هندسة وحدة بألوان، حتى تكون خفيفة) ───── */
 
 function colored(geo: THREE.BufferGeometry, color: THREE.Color, vary = 0.06, noise = 0) {
+  // الانتفاخات على الشكل المفهرس حتى الإضاءة تطلع ناعمة (مو مضلّعة)
+  const pos0 = geo.attributes.position as THREE.BufferAttribute;
+  if (noise) {
+    for (let i = 0; i < pos0.count; i++) {
+      const x = pos0.getX(i);
+      const y = pos0.getY(i);
+      const z = pos0.getZ(i);
+      const k = 1 + Math.sin(x * 2.1 + y * 1.7) * noise + Math.cos(z * 1.9 - y * 1.3) * noise;
+      pos0.setXYZ(i, x * k, y * k, z * k);
+    }
+  }
+  geo.computeVertexNormals();
   const ng = geo.index ? geo.toNonIndexed() : geo;
   ng.deleteAttribute("uv");
   const pos = ng.attributes.position as THREE.BufferAttribute;
-  if (noise) {
-    // انتفاخات حتى ما تطلع كرة ملساء
-    for (let i = 0; i < pos.count; i++) {
-      const x = pos.getX(i);
-      const y = pos.getY(i);
-      const z = pos.getZ(i);
-      const k = 1 + Math.sin(x * 5.1 + y * 3.7) * noise + Math.cos(z * 4.3 - y * 2.9) * noise;
-      pos.setXYZ(i, x * k, y * k, z * k);
-    }
-    ng.computeVertexNormals();
-  }
+  // تدرّج لون ناعم: أفتح فوق وأغمق تحت (مثل الرسم)
   const cols = new Float32Array(pos.count * 3);
   const c = new THREE.Color();
-  for (let i = 0; i < pos.count; i += 3) {
-    c.copy(color).offsetHSL(0, 0, (Math.random() - 0.5) * vary);
-    for (let k = 0; k < 3; k++) c.toArray(cols, (i + k) * 3);
+  geo.computeBoundingBox();
+  const bb = geo.boundingBox!;
+  for (let i = 0; i < pos.count; i++) {
+    const t = (pos.getY(i) - bb.min.y) / Math.max(0.001, bb.max.y - bb.min.y);
+    c.copy(color).offsetHSL(0, 0.02, (t - 0.55) * vary * 2.2);
+    c.toArray(cols, i * 3);
   }
   ng.setAttribute("color", new THREE.BufferAttribute(cols, 3));
   return ng;
 }
 
-const leafMat = () => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, flatShading: false });
+const leafMat = () => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, flatShading: false });
 
 function treeGeometry(seed: number) {
   const parts: THREE.BufferGeometry[] = [];
@@ -323,7 +328,7 @@ function treeGeometry(seed: number) {
     br.translate(0, 2.6, 0);
     parts.push(colored(br, bark, 0.05));
   }
-  const greens = [0x4f9a2f, 0x5fae38, 0x3f8a2a, 0x6cbc40];
+  const greens = [0x5cb83a, 0x6cc444, 0x4fa832, 0x7fd04c];
   const r = (n: number) => ((Math.sin(seed * 9.1 + n * 7.3) * 43758.5) % 1 + 1) % 1;
   const blobs: [number, number, number, number][] = [
     [0, 4.4, 0, 1.9],
@@ -334,7 +339,7 @@ function treeGeometry(seed: number) {
     [0.2, 5.4, -0.2, 1.3],
   ];
   blobs.forEach(([x, y, z, rad], i) => {
-    const s = new THREE.IcosahedronGeometry(rad * (0.9 + r(i) * 0.25), 2);
+    const s = new THREE.SphereGeometry(rad * (0.9 + r(i) * 0.25), 20, 14);
     s.translate(x, y, z);
     parts.push(colored(s, new THREE.Color(greens[i % greens.length]), 0.08, 0.06));
   });
@@ -342,7 +347,7 @@ function treeGeometry(seed: number) {
 }
 
 function bushGeometry(r: number, color = 0x4f9a2f) {
-  const s = new THREE.IcosahedronGeometry(r, 1);
+  const s = new THREE.SphereGeometry(r, 16, 12);
   s.scale(1, 0.75, 1);
   return colored(s, new THREE.Color(color), 0.1, 0.08);
 }

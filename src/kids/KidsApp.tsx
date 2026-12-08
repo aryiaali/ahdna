@@ -352,7 +352,7 @@ function Login({ onDone }: { onDone: (k: Kid) => void }) {
                           className={`flex w-[30%] min-w-[96px] flex-col items-center rounded-[22px] bg-[#fffaf0] p-2 text-center transition sm:w-[31%] ${helpers.length > 3 ? "lg:w-[30%]" : ""} ${on ? "ring-[5px] ring-[#6ad86f] shadow-[0_0_22px_rgba(106,216,111,.55)]" : "ring-2 ring-[#e6b866] hover:-translate-y-0.5"}`}
                         >
                           <span className="relative block h-20 w-20 overflow-hidden rounded-full ring-4 ring-[#e6b866] sm:h-28 sm:w-28" style={{ background: id === "hoopoe" ? "radial-gradient(circle,#d9f1ff,#8ccdf0)" : id === "maryam" ? "radial-gradient(circle,#e7f6d9,#a8d68a)" : id === "grandpa" ? "radial-gradient(circle,#e3f3ff,#9fc8e8)" : id === "ali" ? "radial-gradient(circle,#d9f5e0,#6fbf88)" : "radial-gradient(circle,#ffe0ea,#f39bb6)" }}>
-                            <Body kind={id} className={`absolute left-1/2 max-w-none -translate-x-1/2 ${id === "hoopoe" ? "top-[-38%] h-[190%]" : "top-[2%] h-[175%]"}`} />
+                            <Body kind={id} className={`absolute left-1/2 max-w-none -translate-x-1/2 ${id === "hoopoe" ? "top-[-10%] h-[130%]" : "top-[2%] h-[175%]"}`} />
                           </span>
                           <span className="mt-1.5 text-[14px] font-black leading-5 text-[#2b2114] sm:text-[16px]">{h.title}</span>
                           <span className="mt-0.5 text-[11px] font-semibold leading-5 text-[#6b5536] sm:text-[12px]">{h.traits![0]}</span>
