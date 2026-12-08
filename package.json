@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && node scripts/strip-rsc.mjs",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "emulators": "firebase emulators:start --only auth,firestore --project demo-ahdna",

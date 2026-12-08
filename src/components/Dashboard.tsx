@@ -11,7 +11,7 @@ import { KINDS } from "@/lib/types";
 import { READ_SLUGS, TEXTS } from "@/lib/texts";
 import { upcoming } from "@/lib/occasions";
 import { TYPE_COLOR, inDaysLabel } from "./Occasions";
-import Link from "next/link";
+import Link from "./Link";
 import { useMemo } from "react";
 
 const COLOR = { ashura: "var(--ashura)", ahd: "var(--ahd)", zahra: "var(--zahra)", layl: "var(--layl)" } as const;

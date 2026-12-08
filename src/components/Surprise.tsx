@@ -6,7 +6,6 @@ import { db } from "@/lib/firebase";
 import { FIRST_CIRCLE } from "@/lib/circle";
 import { useApp } from "./AppData";
 
-let shown = false;
 
 /**
  * مفاجأة لسيد محمد: تطلع مرة كل ما يفتح التطبيق، ولآريا مرة وحدة بس.
@@ -33,8 +32,8 @@ function Ours() {
       setOpen(true); return;
     }
     if (me.name !== "سيد محمد") return;
-    if (shown) return;
-    shown = true;
+    // مرة كل ما يفتح التطبيق (مو مع كل صفحة)
+    try { if (sessionStorage.getItem("ahdna:surpriseShown")) return; sessionStorage.setItem("ahdna:surpriseShown", "1"); } catch {}
     setOpen(true);
   }, [me.name]);
   if (!open) return null;

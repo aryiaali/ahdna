@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useApp } from "./AppData";
 import { countOn } from "@/lib/stats";
 import { fmtNum } from "@/lib/dates";
-import Link from "next/link";
+import Link from "./Link";
 import { MAX_COUNT, type Kind } from "@/lib/types";
 import { READ_SLUGS } from "@/lib/texts";
 

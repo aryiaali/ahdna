@@ -28,7 +28,7 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       # إعدادات Firebase العامة في .env.production (مو سرية)
-      - run: npx next build
+      - run: npm run build
       - name: رفع على Firebase Hosting
         env:
           SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
