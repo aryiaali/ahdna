@@ -1,6 +1,6 @@
 import { getApp, getApps, initializeApp } from "firebase/app";
 import { connectAuthEmulator, getAuth, GoogleAuthProvider, signInWithCredential } from "firebase/auth";
-import { connectFirestoreEmulator, getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager } from "firebase/firestore";
+import { connectFirestoreEmulator, getFirestore, initializeFirestore, memoryLocalCache, persistentLocalCache, persistentMultipleTabManager } from "firebase/firestore";
 
 const config = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -13,10 +13,22 @@ const config = {
 const isNew = getApps().length === 0;
 export const app = isNew ? initializeApp(config) : getApp();
 
+/**
+ * أحيانًا كاش الجهاز (IndexedDB) يعلق في Safari، خصوصًا بالآيباد لما التطبيق مفتوح بأكثر من نافذة،
+ * فالبيانات ما توصل والتطبيق يوقف على «لحظة…». وقتها نحط هالعلامة ونفتح بدون كاش أسبوع.
+ */
+export const NO_CACHE_KEY = "ahdna:noCache";
+const WEEK = 7 * 86_400_000;
+const cacheOff = (() => {
+  if (typeof window === "undefined") return false;
+  try { const t = Number(localStorage.getItem(NO_CACHE_KEY)); return t > 0 && Date.now() - t < WEEK; } catch { return false; }
+})();
+
 // كاش محلي: التطبيق يفتح على طول ويشتغل حتى لو النت ضعيف، ويتزامن لما يرجع
 export const db = isNew && typeof window !== "undefined"
-  ? initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) })
+  ? initializeFirestore(app, { localCache: cacheOff ? memoryLocalCache() : persistentLocalCache({ tabManager: persistentMultipleTabManager() }) })
   : getFirestore(app);
+export const usingCache = !cacheOff;
 
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();

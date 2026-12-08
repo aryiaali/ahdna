@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { collection, deleteDoc, doc, increment, onSnapshot, query, serverTimestamp, setDoc, updateDoc, where, type FirestoreError, type Timestamp } from "firebase/firestore";
 import type { User } from "firebase/auth";
-import { db } from "@/lib/firebase";
+import { db, NO_CACHE_KEY, usingCache } from "@/lib/firebase";
 import { addDays, todayKey } from "@/lib/dates";
 import { indexReadings, type ReadingIndex } from "@/lib/stats";
 import CircleSetup from "./CircleSetup";
@@ -62,7 +62,29 @@ export default function AppData({ user, children }: { user: User; children: Reac
   return <CircleData key={cid} user={user} cid={cid}>{children}</CircleData>;
 }
 
-const Loading = () => <div className="grid min-h-dvh place-items-center text-mute" aria-busy="true">لحظة…</div>;
+/** «لحظة…»: إذا طوّلت، غالبًا كاش الجهاز عالق، فنعيد الفتح مرة بدون كاش. وإذا بعد طوّلت نعرض زر */
+function Loading() {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => {
+      if (usingCache) {
+        try { localStorage.setItem(NO_CACHE_KEY, String(Date.now())); location.reload(); return; } catch {}
+      }
+      setSlow(true);
+    }, 9000);
+    return () => clearTimeout(t);
+  }, []);
+  return (
+    <div className="grid min-h-dvh place-items-center p-6 text-center text-mute" aria-busy="true">
+      {!slow ? <p>لحظة…</p> : (
+        <div>
+          <p>طوّل التحميل. تأكد من الإنترنت وحاول مرة ثانية.</p>
+          <button className="btn-solid mt-4 px-6 py-3" onClick={() => location.reload()}>حاول مرة ثانية</button>
+        </div>
+      )}
+    </div>
+  );
+}
 
 function CircleData({ user, cid, children }: { user: User; cid: string; children: React.ReactNode }) {
   const [profiles, setProfiles] = useState<Profile[] | null>(null);
