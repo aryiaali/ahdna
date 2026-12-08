@@ -13,6 +13,7 @@ import { riwayaOf } from "@/lib/kamil";
 import { countOn } from "@/lib/stats";
 import { MAX_COUNT } from "@/lib/types";
 import { POINTS } from "@/lib/score";
+import { FIRST_CIRCLE } from "@/lib/circle";
 
 type Note = { id: string; uid: string; text: string; at: Timestamp | null };
 const CHIPS = ["أنا فخورة فيك 🤍", "الله يقوّيك", "أنا معك دايماً", "ادعيلي", "تعبان اليوم", "احتاج أسمع صوتك"];
@@ -20,6 +21,8 @@ export const SEEN_KEY = "ahdna:notesSeen";
 
 export default function Support() {
   const { me, members, today, circle, index, setCount } = useApp();
+  // الاقتراحات الجاهزة للرسائل خاصة بآريا وسيد محمد في مجموعتهم
+  const ours = circle.id === FIRST_CIRCLE && (me.name === "آريا" || me.name === "سيد محمد");
   const [shift, setShift] = useState(0);
   const h = hikmaOf(today, shift);
   const [rshift, setRshift] = useState(0);
@@ -179,9 +182,9 @@ export default function Support() {
           })}
           <div ref={end} />
         </div>
-        <div className="mt-6 flex flex-wrap gap-2">
+        {ours && <div className="mt-6 flex flex-wrap gap-2">
           {CHIPS.map((c) => <button key={c} onClick={() => send(c)} className="rounded-full border border-line bg-card px-3 py-2 text-sm">{c}</button>)}
-        </div>
+        </div>}
         <form className="mt-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); send(text); }}>
           <textarea value={text} onChange={(e) => setText(e.target.value)} rows={2} maxLength={1000} placeholder="اكتب رسالتك…" aria-label="رسالتك"
             className="min-h-14 flex-1 rounded-2xl border border-line bg-card px-4 py-3 text-lg" />
