@@ -72,7 +72,7 @@ export default function HijriCalendar({ today, offset }: { today: string; offset
               <span className="block text-lg sm:text-xl">{fmtNum(i + 1)}</span>
               <span className="block text-[10px] opacity-70">{fmtNum(fromKey(x.d).getDate())}</span>
             </span>
-            {x.special && <span className="absolute end-1 top-0.5 text-[10px]" aria-hidden>✦</span>}
+            {x.special && <span className="absolute end-1.5 top-1.5 h-2 w-2 rounded-full bg-[radial-gradient(circle_at_35%_30%,#d9a77f,#8a5434)]" aria-hidden />}
             {x.d === today && <span className="absolute bottom-1 h-1 w-1 rounded-full bg-current" aria-hidden />}
           </button>
         ))}
@@ -82,7 +82,7 @@ export default function HijriCalendar({ today, offset }: { today: string; offset
         <span><span className={`me-1 inline-block h-3 w-3 rounded align-middle ${CELL.joy}`} />مولد وفرح</span>
         <span><span className={`me-1 inline-block h-3 w-3 rounded align-middle ${CELL.grief}`} />وفاة وحزن</span>
         <span><span className={`me-1 inline-block h-3 w-3 rounded align-middle ${CELL.night}`} />ليلة ويوم</span>
-        <span>✦ فيه أعمال مستحبة</span>
+        <span><span className="me-1 inline-block h-2 w-2 rounded-full bg-[radial-gradient(circle_at_35%_30%,#d9a77f,#8a5434)] align-middle" />فيه أعمال مستحبة</span>
       </p>
 
       <Link href="/book/amaal/" className="btn mt-4 w-full">📖 كتاب أعمال الشهور كامل (مفاتيح الجنان)</Link>

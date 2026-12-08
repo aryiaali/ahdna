@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "./Link";
+import ClayBeads from "./ClayBeads";
 import { useApp } from "./AppData";
 import { addDays, fmtHijri, fmtNum } from "@/lib/dates";
 import { amaalOf, monthAmaal, type Amal } from "@/lib/amaal";
@@ -57,7 +58,7 @@ export function AmaalTile() {
   return (
     <section className="mx-auto max-w-5xl px-4 pt-6" aria-label="أعمال اليوم">
       <Link href="/amaal/" className="amaal-box flex items-center gap-4 rounded-3xl p-4">
-        <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-[linear-gradient(150deg,#2b2870,#191746)] text-3xl shadow-md" aria-hidden>✨</span>
+        <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-[#f6ead9] shadow-md ring-1 ring-[#d9b896]"><ClayBeads size={50} /></span>
         <span className="flex-1 leading-tight">
           <b className="block font-serif text-2xl">أعمال اليوم</b>
           <small className="text-mute">
@@ -80,14 +81,14 @@ export default function AmaalToday() {
   return (
     <main className="mx-auto max-w-3xl px-4 pb-10 pt-[calc(16px+env(safe-area-inset-top))]">
       <div className="amaal-box relative overflow-hidden rounded-[28px] p-4 sm:p-6">
-        <span className="pointer-events-none absolute -top-6 end-4 select-none text-8xl opacity-10" aria-hidden>✦</span>
+        <ClayBeads size={120} className="pointer-events-none absolute -top-3 end-2 opacity-20" />
         <div className="relative flex flex-wrap items-end justify-between gap-2">
           <div>
             <Link href="/" className="text-sm text-mute">→ الرئيسية</Link>
-            <h1 className="font-serif text-4xl font-bold leading-tight">أعمال اليوم ✨</h1>
+            <h1 className="font-serif text-4xl font-bold leading-tight">أعمال اليوم</h1>
             <small className="text-mute">{fmtHijri(today, settings.hijriOffset)}</small>
           </div>
-          <Link href="/occasions/" className="rounded-full border border-ahd/40 bg-card/70 px-3 py-1.5 text-sm">📅 التقويم الهجري</Link>
+          <Link href="/occasions/" className="relative rounded-full border border-ahd/40 bg-card px-3 py-1.5 text-sm">📅 التقويم الهجري</Link>
         </div>
         <p className="relative mt-3 rounded-2xl bg-card/70 px-4 py-2 text-sm">
           كل عمل تسوّينه عليه <b>{fmtNum(POINTS.amal)} نقاط</b> بالمنصة.
@@ -119,7 +120,6 @@ export function AmalCard({ a, done, onDone }: { a: Amal; done?: boolean; onDone?
   const shown = more || a.steps ? a.brief : a.brief.slice(0, 3);
   return (
     <div className={`amal amal-${a.when} relative flex flex-col overflow-hidden rounded-3xl p-4 shadow-sm`}>
-      {a.when === "night" && <span className="pointer-events-none absolute end-3 top-2 select-none text-xs tracking-[.6em] opacity-60" aria-hidden>✦ · ✧ · ✦</span>}
       <small className="amal-tag self-start rounded-full px-2.5 py-0.5 text-xs font-semibold">{WHEN[a.when]}</small>
       <b className="mt-1.5 font-serif text-2xl leading-snug">{a.title}</b>
       {shown.length > 0 && a.steps && <p className="mt-2 text-sm opacity-75">صفة الصلاة:</p>}
