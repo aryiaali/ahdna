@@ -4,27 +4,17 @@ import { useEffect, useState } from "react";
 import { useApp } from "./AppData";
 import { countOn } from "@/lib/stats";
 import { fmtNum } from "@/lib/dates";
+import { useProgress } from "@/lib/useProgress";
 
 type Phase = "lan" | "salam";
 type State = { lan: number; salam: number; phase: Phase; hist: Phase[]; day: string };
-const KEY = "ahdna:tasbih";
 const LABEL: Record<Phase, string> = { lan: "اللعن", salam: "السلام" };
 
 export default function Counter() {
   const { me, index, today, setCount } = useApp();
   const fresh = (): State => ({ lan: 0, salam: 0, phase: "lan", hist: [], day: today });
-  const [s, setS] = useState<State>(fresh);
+  const [s, setS] = useProgress<State>(me.id, "tasbih", today, fresh);
   const [saved, setSaved] = useState(false);
-
-  // استرجاع التقدّم من الجهاز (يتصفّر تلقائياً بيوم جديد)
-  useEffect(() => {
-    try {
-      const v = JSON.parse(localStorage.getItem(KEY) ?? "null") as State | null;
-      if (v && v.day === today) setS(v);
-    } catch {}
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [today]);
-  useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} }, [s]);
 
   const done = s.lan >= 100 && s.salam >= 100;
   const recorded = countOn(index, me.id, "ashura", today) > 0;
@@ -54,7 +44,7 @@ export default function Counter() {
     <main className="mx-auto grid max-w-3xl gap-8 px-4 pt-[calc(24px+env(safe-area-inset-top))] md:grid-cols-2 md:items-center">
       <div>
         <h1 className="h2">عدّاد اللعن والسلام</h1>
-        <p className="mt-2 text-mute">في زيارة عاشوراء يتكرّر اللعن مئة مرة والسلام مئة مرة. اضغط الدائرة (أو المسافة) مع كل مرة، والتقدّم ينحفظ على جهازك.</p>
+        <p className="mt-2 text-mute">في زيارة عاشوراء يتكرّر اللعن مئة مرة والسلام مئة مرة. اضغط الدائرة (أو المسافة) مع كل مرة، والتقدّم يتزامن بين كل أجهزتك.</p>
 
         <div className="mt-5 grid grid-cols-2 gap-1 rounded-xl bg-empty p-1">
           {(["lan", "salam"] as const).map((ph) => (

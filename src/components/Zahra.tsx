@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useApp } from "./AppData";
 import { countOn } from "@/lib/stats";
 import { fmtNum } from "@/lib/dates";
+import { useProgress } from "@/lib/useProgress";
 import Misbaha, { SEG_COLORS, STAGE_THEME, THEME_STYLE } from "./Misbaha";
 
 /** تسبيحة الزهراء عليها السلام: ٣٤ تكبير، ٣٣ تحميد، ٣٣ تسبيح */
@@ -14,23 +15,14 @@ const STEPS = [
 ];
 const TOTAL = 100;
 type State = { i: number; c: number; day: string };
-const KEY = "ahdna:zahra";
 
 export default function Zahra() {
   const { me, members, index, today, setCount } = useApp();
-  const [s, setS] = useState<State>({ i: 0, c: 0, day: today });
+  const [s, setS] = useProgress<State>(me.id, "zahra", today, () => ({ i: 0, c: 0, day: today }));
   const [flash, setFlash] = useState(false);
   const theme = STAGE_THEME[s.i];
   const ts = THEME_STYLE[theme];
   const doneToday = countOn(index, me.id, "zahra", today);
-
-  useEffect(() => {
-    try {
-      const v = JSON.parse(localStorage.getItem(KEY) ?? "null") as State | null;
-      setS(v && v.day === today ? v : { i: 0, c: 0, day: today });
-    } catch {}
-  }, [today]);
-  useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} }, [s]);
 
   const step = STEPS[s.i];
   const before = STEPS.slice(0, s.i).reduce((a, x) => a + x.n, 0);

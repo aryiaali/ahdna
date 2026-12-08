@@ -151,6 +151,17 @@ service cloud.firestore {
       }
     }
 
+    // وين وصلت في العدّاد (اللعن والسلام، تسبيحة الزهراء): خاص فيني، يتزامن بين أجهزتي
+    match /progress/{uid} {
+      allow read: if signedIn() && me() == uid;
+      allow create, update: if signedIn() && me() == uid
+        && data().keys().hasOnly(['tasbih', 'zahra', 'at'])
+        && data().at == request.time
+        && (!('tasbih' in data()) || (data().tasbih is map && data().tasbih.size() <= 6 && isDay(data().tasbih.day)))
+        && (!('zahra' in data()) || (data().zahra is map && data().zahra.size() <= 4 && isDay(data().zahra.day)));
+      allow delete: if signedIn() && me() == uid;
+    }
+
     match /reminders/{uid} {
       allow read, delete: if signedIn() && me() == uid;
       allow create, update: if signedIn() && me() == uid

@@ -129,6 +129,14 @@ await no("B reads A's reminder", getDoc(doc(B, "reminders/a")));
 await no("A bad end hour 24", setDoc(doc(A, "reminders/a"), { ...rem, end: 24 }));
 await no("A too many tokens", setDoc(doc(A, "reminders/a"), { ...rem, tokens: ["1", "2", "3", "4", "5", "6"] }));
 
+// --- تقدّم العدّاد ---
+const tas = { lan: 40, salam: 0, phase: "lan", hist: ["lan"], day: "2026-12-07" };
+await ok("A saves own progress", setDoc(doc(A, "progress/a"), { tasbih: tas, at: now() }, { merge: true }));
+await ok("A adds zahra progress", setDoc(doc(A, "progress/a"), { zahra: { i: 1, c: 5, day: "2026-12-07" }, at: now() }, { merge: true }));
+await no("B reads A's progress", getDoc(doc(B, "progress/a")));
+await no("B writes A's progress", setDoc(doc(B, "progress/a"), { tasbih: tas, at: now() }));
+await no("A progress extra field", setDoc(doc(A, "progress/a"), { tasbih: tas, x: 1, at: now() }, { merge: true }));
+
 // --- البيانات القديمة (قبل المجموعات) ما تنقرأ ---
 await no("A reads old top-level readings", getDocs(collection(A, "readings")));
 
