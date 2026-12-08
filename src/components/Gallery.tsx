@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { collection, doc, getDoc, onSnapshot, orderBy, query, serverTimestamp, writeBatch, type Timestamp } from "firebase/firestore";
+import { collection, doc, getDoc, limit, onSnapshot, orderBy, query, serverTimestamp, writeBatch, type Timestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { useApp } from "./AppData";
 import Link from "./Link";
@@ -20,6 +20,24 @@ export function useGalleryAccess() {
       .then((s) => setOk(((s.get("uids") as string[] | undefined) ?? []).includes(me.id)), () => setOk(false));
   }, [circle.id, me.id]);
   return ok;
+}
+
+const SEEN = "ahdna:gallerySeen";
+
+/** فيه صورة جديدة من الثاني ما شفتها؟ */
+function useNewPhotos(ok: boolean) {
+  const { me, circle } = useApp();
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (!ok) return;
+    const q = query(collection(db, "circles", circle.id, "gallery"), orderBy("at", "desc"), limit(20));
+    return onSnapshot(q, (s) => {
+      let seen = 0;
+      try { seen = Number(localStorage.getItem(SEEN) || 0); } catch {}
+      setN(s.docs.filter((d) => d.get("uid") !== me.id && ((d.get("at") as Timestamp | null)?.toMillis() ?? 0) > seen).length);
+    }, () => {});
+  }, [ok, circle.id, me.id]);
+  return n;
 }
 
 /** يصغّر الصورة ويحوّلها JPEG أصغر من maxLen حرف */
@@ -51,14 +69,18 @@ async function toJpeg(file: File, maxSide: number, maxLen: number): Promise<stri
 /** زر المعرض في الرئيسية (يطلع للمسموح لهم بس) */
 export function GalleryTile() {
   const ok = useGalleryAccess();
+  const fresh = useNewPhotos(ok);
   if (!ok) return null;
   return (
     <section className="mx-auto max-w-5xl px-4 pt-4" aria-label="معرضنا">
       <Link href="/gallery/" className="flex items-center gap-4 rounded-3xl border border-line bg-card p-4">
-        <span className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-empty text-3xl" aria-hidden>📷</span>
+        <span className="relative shrink-0">
+          <img src="/gallery-icon.png" alt="" className="h-16 w-16 rounded-2xl shadow-md" />
+          {fresh > 0 && <span className="absolute -end-1 -top-1 h-4 w-4 rounded-full border-2 border-card bg-ashura" aria-hidden />}
+        </span>
         <span className="flex-1 leading-tight">
           <b className="block font-serif text-2xl">معرضنا</b>
-          <small className="text-mute">صوركم انتم الاثنين بمكان واحد 🤍</small>
+          <small className={fresh ? "font-semibold text-ashura" : "text-mute"}>{fresh ? `${fresh === 1 ? "صورة جديدة" : fresh === 2 ? "صورتين جديدة" : `${fmtNum(fresh)} صور جديدة`} 📷` : "صوركم انتم الاثنين بمكان واحد 🤍"}</small>
         </span>
         <span className="text-mute" aria-hidden>←</span>
       </Link>
@@ -81,7 +103,10 @@ export default function Gallery() {
     if (!ok) return;
     setChecked(true);
     const q = query(collection(db, "circles", circle.id, "gallery"), orderBy("at", "desc"));
-    return onSnapshot(q, (s) => setPics(s.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<Pic, "id">) }))), () => setErr("تعذّر تحميل الصور."));
+    return onSnapshot(q, (s) => {
+      setPics(s.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<Pic, "id">) })));
+      try { localStorage.setItem(SEEN, String(Date.now())); } catch {}
+    }, () => setErr("تعذّر تحميل الصور."));
   }, [ok, circle.id]);
 
   const cur = open === null ? null : pics[open] ?? null;
@@ -130,7 +155,7 @@ export default function Gallery() {
       <header className="bg-band px-4 pb-6 pt-[calc(24px+env(safe-area-inset-top))] text-band-ink">
         <div className="mx-auto max-w-3xl">
           <Link href="/" className="text-sm text-band-mute">→ الرئيسية</Link>
-          <h1 className="mt-2 font-serif text-4xl font-bold">معرضنا 📷</h1>
+          <h1 className="mt-2 flex items-center gap-3 font-serif text-4xl font-bold"><img src="/gallery-icon.png" alt="" className="h-14 w-14 rounded-2xl shadow-md" />معرضنا</h1>
           <p className="mt-1 text-sm text-band-mute">صوركم انتم الاثنين، محد يشوفها غيركم 🤍</p>
         </div>
       </header>

@@ -35,7 +35,7 @@ export default function Nav() {
                   <path d={it.d} />
                 </svg>
                 {it.label}
-                {it.href === "/support" && unread && <span className="absolute top-2 h-2.5 w-2.5 translate-x-3 rounded-full bg-ashura" aria-label="رسالة جديدة" />}
+                {it.href === "/support" && unread && <span className="absolute top-1.5 h-3.5 w-3.5 translate-x-3 rounded-full border-2 border-card bg-ashura" aria-label="رسالة جديدة" />}
               </Link>
             </li>
           );
