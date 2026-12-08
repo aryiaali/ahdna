@@ -186,50 +186,94 @@ function kidModel(gender: Gender) {
   return { group: g, animate };
 }
 
-/* ───── جناح المحطة: قماش مخطّط، أعمدة ذهبية، سجادة ───── */
+/* ───── موكب حسيني للمحطة: أعمدة خشب، سقف قماش أسود، لافتة باسم المحطة، وراية ───── */
 
 function pavilion(s: Station) {
   const g = new THREE.Group();
   const col = hex(s.color);
-  const stripes = canvasTexture(512, 64, (c) => {
-    for (let i = 0; i < 16; i++) {
-      c.fillStyle = i % 2 ? "#fbf4e4" : col;
-      c.fillRect(i * 32, 0, 32, 64);
-    }
-  });
-  const fabric = new THREE.MeshStandardMaterial({ map: stripes, roughness: 0.8, side: THREE.DoubleSide });
-  const canopy = new THREE.Mesh(new THREE.ConeGeometry(3, 1.5, 16, 1, true), fabric);
-  canopy.position.y = 3.35;
-  canopy.castShadow = true;
-  g.add(canopy);
-  const scallop = canvasTexture(512, 64, (c) => {
-    c.clearRect(0, 0, 512, 64);
-    c.fillStyle = col;
-    c.fillRect(0, 0, 512, 22);
-    for (let i = 0; i < 16; i++) {
-      c.beginPath();
-      c.arc(i * 32 + 16, 22, 16, 0, Math.PI);
-      c.fill();
-    }
-    c.fillStyle = "#e7b53c";
-    c.fillRect(0, 0, 512, 6);
-  });
-  const valance = new THREE.Mesh(
-    new THREE.CylinderGeometry(3, 3, 0.55, 16, 1, true),
-    new THREE.MeshStandardMaterial({ map: scallop, transparent: true, alphaTest: 0.3, side: THREE.DoubleSide, roughness: 0.8 }),
-  );
-  valance.position.y = 2.36;
-  g.add(valance);
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * Math.PI * 2;
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 2.6, 8), shinyGold());
-    pole.position.set(Math.cos(a) * 2.7, 1.3, Math.sin(a) * 2.7);
-    pole.castShadow = true;
-    g.add(pole);
+  const woodM = new THREE.MeshStandardMaterial({ color: 0x5a3a22, roughness: 0.8 });
+  const cloth = new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.95, side: THREE.DoubleSide });
+  const W = 4.8;
+  const D = 3.8;
+  const H = 2.9;
+  for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.14, H, 0.14), woodM);
+    post.position.set((x * W) / 2, H / 2, (z * D) / 2);
+    post.castShadow = true;
+    g.add(post);
   }
-  const fin = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 12), shinyGold());
-  fin.position.y = 4.15;
-  g.add(fin);
+  for (const z of [-1, 1]) {
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(W + 0.2, 0.12, 0.12), woodM);
+    beam.position.set(0, H, (z * D) / 2);
+    g.add(beam);
+  }
+  // سقف قماش مرتخي بالنص
+  const roofGeo = new THREE.PlaneGeometry(W + 0.3, D + 0.3, 12, 10);
+  const rp = roofGeo.attributes.position as THREE.BufferAttribute;
+  for (let i = 0; i < rp.count; i++) {
+    const x = rp.getX(i) / ((W + 0.3) / 2);
+    const y = rp.getY(i) / ((D + 0.3) / 2);
+    rp.setZ(i, -(1 - x * x) * (1 - y * y) * 0.3);
+  }
+  roofGeo.computeVertexNormals();
+  const roof = new THREE.Mesh(roofGeo, cloth);
+  roof.rotation.x = -Math.PI / 2;
+  roof.position.y = H + 0.08;
+  roof.castShadow = true;
+  g.add(roof);
+  // ستارة ورا ومن الجنبين
+  const back = new THREE.Mesh(new THREE.PlaneGeometry(W, H - 0.2), cloth);
+  back.position.set(0, (H - 0.2) / 2 + 0.2, -D / 2);
+  g.add(back);
+  for (const x of [-1, 1]) {
+    const side = new THREE.Mesh(new THREE.PlaneGeometry(D, 1.1), cloth);
+    side.rotation.y = Math.PI / 2;
+    side.position.set((x * W) / 2, H - 0.55, 0);
+    g.add(side);
+  }
+  // لافتة قدّام باسم المحطة
+  const banner = canvasTexture(1024, 140, (c) => {
+    c.fillStyle = "#101010";
+    c.fillRect(0, 0, 1024, 140);
+    c.fillStyle = col;
+    c.fillRect(0, 0, 1024, 12);
+    c.fillRect(0, 128, 1024, 12);
+    c.strokeStyle = "#d9a83a";
+    c.lineWidth = 4;
+    c.strokeRect(18, 22, 988, 96);
+    const amiri = getComputedStyle(document.documentElement).getPropertyValue("--font-amiri").trim() || "serif";
+    c.font = `bold 74px ${amiri}`;
+    c.fillStyle = "#f3d27a";
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    c.direction = "rtl";
+    c.fillText(s.title, 512, 74);
+  });
+  banner.wrapS = banner.wrapT = THREE.ClampToEdgeWrapping;
+  document.fonts?.ready.then(() => (banner.needsUpdate = true));
+  const bannerM = new THREE.Mesh(new THREE.PlaneGeometry(W + 0.2, 0.68), new THREE.MeshStandardMaterial({ map: banner, roughness: 0.8, side: THREE.DoubleSide }));
+  bannerM.position.set(0, H - 0.3, D / 2 + 0.08);
+  g.add(bannerM);
+  // راية على عمود
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 2.2, 8), shinyGold());
+  pole.position.set(W / 2, H + 1.1, D / 2);
+  g.add(pole);
+  const pennant = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.1, 0.7, 8, 1),
+    new THREE.MeshStandardMaterial({ color: s.kind === "salam" ? 0x1f8a4c : 0x0f6b3a, roughness: 0.85, side: THREE.DoubleSide }),
+  );
+  pennant.position.set(W / 2 + 0.56, H + 1.85, D / 2);
+  g.add(pennant);
+  // طاولة الموكب: قماش أخضر
+  const table = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.8, 0.7), new THREE.MeshStandardMaterial({ color: 0x0f5a33, roughness: 0.9 }));
+  table.position.set(0, 0.4, -D / 2 + 0.6);
+  table.castShadow = table.receiveShadow = true;
+  g.add(table);
+  for (let i = 0; i < 5; i++) {
+    const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.14, 10), new THREE.MeshStandardMaterial({ color: 0xf4efe4, roughness: 0.3 }));
+    cup.position.set(-0.8 + i * 0.4, 0.87, -D / 2 + 0.6);
+    g.add(cup);
+  }
 
   const rugTex = canvasTexture(256, 256, (c) => {
     c.fillStyle = "#e7b53c";
@@ -426,8 +470,8 @@ function holyPlace(
   sh.rotation.y = rot;
   scene.add(sh);
   out.boxes.push({ x: o.cx, z: sz + 0.5 * o.facing, hw: o.size / 2 + 0.2, hd: o.size / 2 + 1 });
-  const iw = o.size * 0.55;
-  for (const x of [-1, 1]) out.circles.push({ x: o.cx + x * (iw / 2 + o.size * 0.08), z: sz + (o.size / 2 + 0.4) * o.facing, r: 1.2 });
+  const iw = o.size * 0.56;
+  for (const x of [-1, 1]) out.circles.push({ x: o.cx + x * (iw / 2 + o.size * 0.07), z: sz + (o.size / 2 + 0.7) * o.facing, r: o.size * 0.12 + 0.2 });
   out.domes.push(new THREE.Vector3(o.cx, 0, sz));
   out.flags.push(sh.getObjectByName("flag") as THREE.Mesh);
 }
@@ -580,6 +624,8 @@ export function startWorld(canvas: HTMLCanvasElement, opts: Opts) {
       tag.position.y = 3;
     } else {
       const p = pavilion(s);
+      // قدّام الموكب يطالع الممشى
+      p.rotation.y = s.x < 0 ? Math.PI / 2 : s.x > 0 ? -Math.PI / 2 : 0;
       g.add(p);
       icons.push(p.getObjectByName("icon")!);
       tag.position.y = 4.5;
@@ -967,7 +1013,7 @@ export function startWorld(canvas: HTMLCanvasElement, opts: Opts) {
       camera.updateProjectionMatrix();
     }
     const ahead = portrait ? 4 : 6;
-    const look = new THREE.Vector3(kp.x - Math.sin(camYaw) * ahead, portrait ? 4.2 : 4.8, kp.z - Math.cos(camYaw) * ahead);
+    const look = new THREE.Vector3(kp.x - Math.sin(camYaw) * ahead, portrait ? 6 : 6.5, kp.z - Math.cos(camYaw) * ahead);
     if (intro.t < intro.dur) {
       // الافتتاحية بالوقت الحقيقي (حتى لو الجهاز بطيء ما تطول)
       intro.t = Math.min(intro.dur, t - intro.start);

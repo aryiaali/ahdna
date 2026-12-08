@@ -369,39 +369,73 @@ function finial(h: number) {
   return g;
 }
 
+// منارة مثل منائر الحرم: قاعدة مربعة كاشي، ساق ذهب بحزام كاشي مكتوب، شرفة مقرنصة، ساق أنحف، وقبة صغيرة
 export function minaret(height: number) {
   const g = new THREE.Group();
-  const tile = new THREE.MeshStandardMaterial({ map: inscriptionTexture("الله أكبر"), roughness: 0.5 });
-  (tile.map as THREE.Texture).repeat.set(1, 3);
-  const stone = new THREE.MeshStandardMaterial({ color: 0xecd8ad, roughness: 0.8 });
-  const r = height * 0.045;
+  const H = height;
+  const r = H * 0.032;
+  const tile = new THREE.MeshStandardMaterial({ map: inscriptionTexture("الله أكبر"), roughness: 0.35 });
+  (tile.map as THREE.Texture).repeat.set(2, 1);
+  const gold = shinyGold();
+  const relief = reliefGold();
 
-  const base = new THREE.Mesh(new THREE.BoxGeometry(r * 2.8, height * 0.14, r * 2.8), stone);
-  base.position.y = height * 0.07;
+  // القاعدة
+  const baseH = H * 0.2;
+  const base = new THREE.Mesh(new THREE.BoxGeometry(r * 3.2, baseH, r * 3.2), kashiMat(true, 0.5));
+  for (const t of [(base.material as THREE.MeshStandardMaterial).map, (base.material as THREE.MeshStandardMaterial).normalMap]) t!.repeat.set(1.2, 2);
+  base.position.y = baseH / 2;
   g.add(base);
-  const lower = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.15, height * 0.4, 20), tile);
-  lower.position.y = height * 0.14 + height * 0.2;
-  g.add(lower);
-  const upper = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.85, r, height * 0.26, 20), shinyGold());
-  upper.position.y = height * 0.54 + height * 0.13;
-  g.add(upper);
-  for (const y of [0.54, 0.8]) {
-    const balcony = new THREE.Mesh(new THREE.CylinderGeometry(r * 1.6, r * 1.1, height * 0.03, 20), shinyGold());
-    balcony.position.y = height * y;
-    g.add(balcony);
-    const rail = new THREE.Mesh(new THREE.TorusGeometry(r * 1.55, r * 0.07, 6, 24), shinyGold());
-    rail.rotation.x = Math.PI / 2;
-    rail.position.y = height * y + height * 0.03;
-    g.add(rail);
+  const baseCap = new THREE.Mesh(new THREE.BoxGeometry(r * 3.5, H * 0.012, r * 3.5), gold);
+  baseCap.position.y = baseH;
+  g.add(baseCap);
+  // تحوّل من مربع لمثمّن
+  const oct = new THREE.Mesh(new THREE.CylinderGeometry(r * 1.35, r * 1.55, H * 0.05, 8), relief);
+  oct.position.y = baseH + H * 0.025;
+  g.add(oct);
+
+  // الساق الذهبي
+  const shaft1 = new THREE.Mesh(new THREE.CylinderGeometry(r * 1.05, r * 1.25, H * 0.38, 24), gold);
+  shaft1.position.y = baseH + H * 0.05 + H * 0.19;
+  g.add(shaft1);
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(r * 1.1, r * 1.12, H * 0.06, 24), tile);
+  band.position.y = baseH + H * 0.33;
+  g.add(band);
+  for (const y of [baseH + H * 0.3, baseH + H * 0.36]) {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(r * 1.13, r * 0.06, 6, 24), gold);
+    ring.rotation.x = Math.PI / 2;
+    ring.position.y = y;
+    g.add(ring);
   }
-  const top = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.7, r * 0.75, height * 0.08, 16), shinyGold());
-  top.position.y = height * 0.84;
+
+  // الشرفة: حلقات تتوسع (مقرنص) وفوقها درابزين
+  const bY = baseH + H * 0.43;
+  for (let i = 0; i < 4; i++) {
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(r * (1.25 + i * 0.22), r * (1.05 + i * 0.22), H * 0.018, 24), relief);
+    m.position.y = bY + i * H * 0.018;
+    g.add(m);
+  }
+  const deck = bY + H * 0.075;
+  const deckM = new THREE.Mesh(new THREE.CylinderGeometry(r * 2.05, r * 2.0, H * 0.012, 24), gold);
+  deckM.position.y = deck;
+  g.add(deckM);
+  const railMat = relief.clone();
+  railMat.side = THREE.DoubleSide;
+  const rail = new THREE.Mesh(new THREE.CylinderGeometry(r * 2.0, r * 2.0, H * 0.03, 24, 1, true), railMat);
+  rail.position.y = deck + H * 0.02;
+  g.add(rail);
+
+  // الساق الثاني والقبة
+  const shaft2 = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.8, r * 0.9, H * 0.16, 20), gold);
+  shaft2.position.y = deck + H * 0.08;
+  g.add(shaft2);
+  const top = new THREE.Mesh(new THREE.CylinderGeometry(r * 1.05, r * 0.85, H * 0.02, 20), relief);
+  top.position.y = deck + H * 0.17;
   g.add(top);
-  const cap = onionDome(r * 0.75, "karbala");
-  cap.position.y = height * 0.88;
+  const cap = onionDome(r * 0.95, "karbala");
+  cap.position.y = deck + H * 0.18;
   g.add(cap);
-  const f = finial(height * 0.08);
-  f.position.y = height * 0.88 + r * 1.55;
+  const f = finial(H * 0.07);
+  f.position.y = deck + H * 0.18 + r * 2;
   g.add(f);
   g.traverse((o) => (o.castShadow = true));
   return g;
@@ -438,11 +472,36 @@ export type ShrineSpec = {
   flag: number;
 };
 
-// الحرم: بناية مربعة، إيوان ذهبي قدّام (+z)، طبلة كاشي، قبة ذهبية، ومنارتين
+// شبابيك الطبلة: قوس غامق بإطار، على ذهب
+function drumWindowTexture() {
+  return canvasTex(256, 256, (g) => {
+    g.clearRect(0, 0, 256, 256);
+    g.fillStyle = "#b9862a";
+    pointedArch(g, 48, 20, 160, 230);
+    g.fill();
+    g.fillStyle = "#1b2433";
+    pointedArch(g, 64, 38, 128, 212);
+    g.fill();
+    g.strokeStyle = "rgba(230,190,90,.8)";
+    g.lineWidth = 5;
+    g.beginPath();
+    g.moveTo(128, 80);
+    g.lineTo(128, 250);
+    for (let y = 110; y < 250; y += 40) {
+      g.moveTo(64, y);
+      g.lineTo(192, y);
+    }
+    g.stroke();
+  });
+}
+
+// الحرم مثل الحقيقة: بناية بأروقة كاشي، إيوان ذهبي عالي بالواجهة تطلع حوافه فوق السطح،
+// منارتين ذهب على جنبي الإيوان أطول من القبة، طبلة ذهب بشبابيك وحزام كتابة، وقبة ذهبية
 export function shrineBuilding(spec: ShrineSpec) {
   const g = new THREE.Group();
   const w = spec.size;
-  const h = w * 0.55;
+  const h = w * 0.5;
+
   // جسم الحرم: كاشي غامق، وعلى كل جهة أقواس بارزة
   const deep = kashiMat(true, 0.5);
   for (const t of [deep.map, deep.normalMap, deep.roughnessMap]) t!.repeat.set(w / 2, h / 2);
@@ -455,72 +514,106 @@ export function shrineBuilding(spec: ShrineSpec) {
     face.rotation.y = (i * Math.PI) / 2;
     g.add(face);
   }
-  const trim = new THREE.Mesh(new THREE.BoxGeometry(w + 0.3, 0.35, w + 0.3), shinyGold());
-  trim.position.y = h;
+  const trim = new THREE.Mesh(new THREE.BoxGeometry(w + 0.5, 0.45, w + 0.5), reliefGold());
+  trim.position.y = h + 0.2;
   g.add(trim);
+  // سطح مثمّن تحت الطبلة
+  const plinth = new THREE.Mesh(new THREE.CylinderGeometry(w * 0.42, w * 0.44, w * 0.06, 8), kashiMat(false, 0.5));
+  plinth.position.y = h + 0.4 + w * 0.03;
+  plinth.rotation.y = Math.PI / 8;
+  g.add(plinth);
 
-  const drumR = w * 0.34;
-  const drumH = w * 0.32;
-  const drumTex = drumTexture(spec.text);
-  drumTex.repeat.set(2, 1);
-  const drum = new THREE.Mesh(
-    new THREE.CylinderGeometry(drumR, drumR, drumH, 48, 1),
-    new THREE.MeshStandardMaterial({ map: drumTex, roughness: 0.45 }),
-  );
-  drum.position.y = h + drumH / 2;
+  // الطبلة: ذهب منقوش بـ 12 شباك، وفوقها حزام كاشي مكتوب
+  const R = w * 0.33;
+  const dB = h + 0.4 + w * 0.06;
+  const drumH = w * 0.3;
+  const drum = new THREE.Mesh(new THREE.CylinderGeometry(R, R, drumH, 48), reliefGold());
+  drum.position.y = dB + drumH / 2;
   drum.castShadow = true;
   g.add(drum);
-  const ring = new THREE.Mesh(new THREE.CylinderGeometry(drumR + 0.15, drumR + 0.15, 0.25, 48), shinyGold());
-  ring.position.y = h + drumH;
-  g.add(ring);
+  const winMat = new THREE.MeshStandardMaterial({ map: drumWindowTexture(), transparent: true, alphaTest: 0.5, roughness: 0.4, metalness: 0.3, side: THREE.DoubleSide });
+  const winGeo = new THREE.PlaneGeometry(R * 0.36, drumH * 0.62);
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    const m = new THREE.Mesh(winGeo, winMat);
+    m.position.set(Math.sin(a) * (R + 0.03), dB + drumH * 0.38, Math.cos(a) * (R + 0.03));
+    m.rotation.y = a;
+    g.add(m);
+  }
+  const bandH = drumH * 0.24;
+  const bandTex = inscriptionTexture(spec.text);
+  bandTex.repeat.set(3, 1);
+  const bandM = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.06, R + 0.06, bandH, 48, 1, true), new THREE.MeshStandardMaterial({ map: bandTex, roughness: 0.3 }));
+  bandM.position.y = dB + drumH - bandH / 2 - 0.05;
+  g.add(bandM);
+  for (const y of [dB, dB + drumH]) {
+    const ring = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.18, R + 0.18, 0.28, 48), shinyGold());
+    ring.position.y = y;
+    g.add(ring);
+  }
 
-  const dome = onionDome(drumR * 1.02, spec.dome);
-  dome.position.y = h + drumH + 0.1;
+  // القبة
+  const dome = onionDome(R * 1.03, spec.dome);
+  dome.position.y = dB + drumH + 0.12;
   g.add(dome);
-  const domeTop = h + drumH + drumR * 2.15;
-  const f = finial(w * 0.16);
-  f.position.y = domeTop - 0.2;
+  const domeTop = dB + drumH + 0.12 + R * 1.03 * (spec.dome === "najaf" ? 2.18 : 2.15);
+  const f = finial(w * 0.2);
+  f.position.y = domeTop - 0.25;
   g.add(f);
 
-  // راية فوق القبة
-  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, w * 0.2, 6), shinyGold());
-  pole.position.y = domeTop + w * 0.16 + w * 0.1 - 0.2;
+  // الراية فوق القبة
+  const poleH = w * 0.22;
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, poleH, 6), shinyGold());
+  pole.position.y = domeTop + w * 0.2 + poleH / 2 - 0.3;
   g.add(pole);
   const flag = new THREE.Mesh(
-    new THREE.PlaneGeometry(w * 0.13, w * 0.08, 10, 2),
+    new THREE.PlaneGeometry(w * 0.15, w * 0.09, 10, 2),
     new THREE.MeshStandardMaterial({ color: spec.flag, side: THREE.DoubleSide, roughness: 0.8, emissive: spec.flag, emissiveIntensity: 0.25 }),
   );
-  flag.position.set(w * 0.065, domeTop + w * 0.16 + w * 0.15, 0);
+  flag.position.set(w * 0.075, domeTop + w * 0.2 + poleH - w * 0.05 - 0.3, 0);
   flag.name = "flag";
-  flag.userData.halfW = w * 0.065;
+  flag.userData.halfW = w * 0.075;
   g.add(flag);
 
-  // الإيوان الذهبي
-  const iw = w * 0.55;
-  const ih = h * 1.3;
-  const iwanMat = pbrMaterial(goldRelief(), [0.3, 0.3], { color: 0xd9992a, metalness: 1, roughness: 1.6, envMap: shinyGold().envMap, envMapIntensity: 0.32 });
-  const iwan = archFrame(iw, ih, iw * 0.62, ih * 0.78, 1, iwanMat);
-  iwan.position.set(0, 0, w / 2 + 0.5);
+  // الإيوان الذهبي: إطار عالي يطلع فوق السطح، بداخله قوس منقوش ونصف قبة وباب
+  const iw = w * 0.56;
+  const ih = h * 1.75;
+  const iz = w / 2 + 0.7;
+  const iwan = archFrame(iw, ih, iw * 0.58, ih * 0.7, 1.4, reliefGold());
+  iwan.position.set(0, 0, iz);
   g.add(iwan);
-  // داخل الإيوان: ذهب بنقوش ونصف قبة (مقرنص) فوق
-  const relief = pbrMaterial(goldRelief(), [1.5, 2], { color: 0xd9992a, metalness: 1, roughness: 1.6, envMap: shinyGold().envMap, envMapIntensity: 0.32 });
-  const recess = new THREE.Mesh(new THREE.BoxGeometry(iw * 0.62, ih * 0.78, 1.2), relief);
-  recess.position.set(0, ih * 0.39, w / 2 + 0.1);
+  // حزام كتابة أزرق بأعلى الإيوان
+  const it = inscriptionTexture("السلام عليك يا أبا عبد الله");
+  it.repeat.set(1, 1);
+  const iband = new THREE.Mesh(new THREE.BoxGeometry(iw * 0.86, ih * 0.1, 0.1), new THREE.MeshStandardMaterial({ map: it, roughness: 0.3 }));
+  iband.position.set(0, ih * 0.86, iz + 0.72);
+  g.add(iband);
+  const icap = new THREE.Mesh(new THREE.BoxGeometry(iw + 0.3, 0.35, 1.7), shinyGold());
+  icap.position.set(0, ih + 0.17, iz);
+  g.add(icap);
+  const relief = reliefGold().clone();
+  for (const t of ["map", "normalMap", "roughnessMap"] as const) {
+    relief[t] = relief[t]!.clone();
+    relief[t]!.repeat.set(1.5, 2);
+  }
+  const recess = new THREE.Mesh(new THREE.BoxGeometry(iw * 0.58, ih * 0.7, 1.2), relief);
+  recess.position.set(0, ih * 0.35, w / 2 + 0.2);
   g.add(recess);
   const conchMat = shinyGold().clone();
   conchMat.side = THREE.DoubleSide;
-  const cr = iw * 0.31;
+  const cr = iw * 0.29;
   const conch = new THREE.Mesh(new THREE.SphereGeometry(cr, 32, 12, Math.PI, Math.PI, 0, Math.PI / 2), conchMat);
-  conch.scale.set(1, 1.2, 0.8);
-  conch.position.set(0, ih * 0.78 - cr * 1.2, w / 2 + 1.0);
+  conch.scale.set(1, 1.2, 0.9);
+  conch.position.set(0, ih * 0.7 - cr * 1.2, iz + 0.7);
   g.add(conch);
-  const door = new THREE.Mesh(new THREE.BoxGeometry(iw * 0.3, ih * 0.38, 0.2), pbrMaterial(wood(), [1, 1]));
-  door.position.set(0, ih * 0.19, w / 2 + 0.75);
+  const door = new THREE.Mesh(new THREE.BoxGeometry(iw * 0.3, ih * 0.32, 0.2), reliefGold());
+  door.position.set(0, ih * 0.16, w / 2 + 0.85);
   g.add(door);
 
+  // المنارتين على جنبي الإيوان (أطول من القبة)
   for (const x of [-1, 1]) {
-    const m = minaret(h * 2.6);
-    m.position.set(x * (iw / 2 + w * 0.08), 0, w / 2 + 0.4);
+    const m = minaret(domeTop * 1.45);
+    m.position.set(x * (iw / 2 + w * 0.07), 0, iz);
     g.add(m);
   }
   return g;
@@ -559,19 +652,31 @@ export function sahn(width: number, depth: number, gate: number, opts: { clock?:
   floor.receiveShadow = true;
   g.add(floor);
 
-  // باب الصحن
-  const gw = gate + 3;
+  // باب الصحن: إيوان كاشي عالي فوق الجدار، قوس ذهب، حزام كتابة، ومنارتين صغار (گلدسته) على الزوايا
+  const gw = gate + 4;
   const gh = 10;
   const frameMat = kashiMat(false, 0.4);
-  const frame = archFrame(gw, gh, gate, gh * 0.8, T + 0.6, frameMat);
+  const frame = archFrame(gw, gh, gate, gh * 0.62, T + 1, frameMat);
   frame.position.set(0, 0, hd);
   g.add(frame);
-  const goldArch = archFrame(gate + 0.6, gh * 0.8 + 0.3, gate, gh * 0.8, T + 0.8, reliefGold());
+  const goldArch = archFrame(gate + 0.7, gh * 0.62 + 0.35, gate, gh * 0.62, T + 1.2, reliefGold());
   goldArch.position.set(0, 0, hd);
   g.add(goldArch);
-  const gateCap = new THREE.Mesh(new THREE.BoxGeometry(gw + 0.3, 0.4, T + 0.9), shinyGold());
-  gateCap.position.set(0, gh + 0.2, hd);
+  const gt = inscriptionTexture(opts.clock ? "باب الساعة" : "باب القبلة");
+  gt.repeat.set(1, 1);
+  const gband = new THREE.Mesh(new THREE.BoxGeometry(gw * 0.82, 1.5, 0.12), new THREE.MeshStandardMaterial({ map: gt, roughness: 0.3 }));
+  gband.position.set(0, gh * 0.82, hd + (T + 1) / 2 + 0.06);
+  g.add(gband);
+  const gateCap = new THREE.Mesh(new THREE.BoxGeometry(gw + 0.4, 0.45, T + 1.3), reliefGold());
+  gateCap.position.set(0, gh + 0.22, hd);
   g.add(gateCap);
+  if (!opts.clock)
+    for (const x of [-1, 1]) {
+      const m = minaret(7);
+      m.position.set(x * (gw / 2 - 0.4), gh, hd);
+      m.scale.setScalar(0.85);
+      g.add(m);
+    }
 
   if (opts.clock) {
     // برج الساعة فوق الباب

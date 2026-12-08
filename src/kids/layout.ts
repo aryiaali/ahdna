@@ -47,8 +47,8 @@ export const LAYOUTS: Record<PlaceId, Layout> = {
     plaza: { minX: -16, maxX: 16, minZ: -21, maxZ: 23 },
     runner: { x: 0, z: 1, w: 3.4, d: 44 },
     holy: [
-      { id: "hussain", name: "حرم الإمام الحسين", cx: 0, cz: -34, facing: 1, sahnW: 30, sahnD: 26, gate: 7, size: 12, shrineZ: -2, dome: "karbala", text: "يا حسين", flag: 0xc0122c },
-      { id: "abbas", name: "حرم أبي الفضل العباس", cx: 0, cz: 34, facing: -1, sahnW: 26, sahnD: 22, gate: 7, size: 10, shrineZ: -2, dome: "karbala", text: "يا أبا الفضل العباس", flag: 0x1f8a4c },
+      { id: "hussain", name: "حرم الإمام الحسين", cx: 0, cz: -34, facing: 1, sahnW: 30, sahnD: 26, gate: 7, size: 14, shrineZ: -2.5, dome: "karbala", text: "يا حسين", flag: 0xc0122c },
+      { id: "abbas", name: "حرم أبي الفضل العباس", cx: 0, cz: 34, facing: -1, sahnW: 26, sahnD: 22, gate: 7, size: 12, shrineZ: -2.5, dome: "karbala", text: "يا أبا الفضل العباس", flag: 0x1f8a4c },
     ],
     palms: karbalaPalms,
     // الفوانيس على الأطراف، مو بنص الممشى، حتى ما تسد المنظر
@@ -64,7 +64,7 @@ export const LAYOUTS: Record<PlaceId, Layout> = {
     plaza: { minX: -18, maxX: 18, minZ: -5, maxZ: 28 },
     runner: { x: 0, z: 1.5, w: 3.4, d: 13 },
     holy: [
-      { id: "ali", name: "حرم أمير المؤمنين", cx: 0, cz: -20, facing: 1, sahnW: 36, sahnD: 30, gate: 8, size: 13, shrineZ: -2.5, dome: "najaf", text: "يا علي", flag: 0x1f8a4c, clock: true },
+      { id: "ali", name: "حرم أمير المؤمنين", cx: 0, cz: -20, facing: 1, sahnW: 36, sahnD: 30, gate: 8, size: 15, shrineZ: -3, dome: "najaf", text: "يا علي", flag: 0x1f8a4c, clock: true },
     ],
     palms: [[-15.5, 2], [15.5, 2], [-15.5, 13], [15.5, 13], [-15.5, 24], [15.5, 24]],
     lamps: [[-4.2, -1], [4.2, -1], [-4.6, 21], [4.6, 21]],
