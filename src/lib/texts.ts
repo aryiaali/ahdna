@@ -2,8 +2,8 @@ import { DUA_SLUGS, DUAS } from "./duas";
 import { TIBB } from "./tibb";
 /** نصوص القراءة. زيارة عاشوراء من نسخة «مدرسة الوحي»، ودعاء العهد ودعاء التوسل من «مفاتيح الجنان»، منقولة حرفيًا */
 export type Passage = { ar: string; note?: string; repeat?: number };
-export type Section = { title?: string; intro?: string; info?: boolean; passages: Passage[] };
-export type ReadText = { title: string; source: string; sections: Section[]; /** زر الرجوع (الافتراضي الرئيسية) */ back?: string };
+export type Section = { title?: string; intro?: string; info?: boolean; icon?: string; passages: Passage[] };
+export type ReadText = { title: string; source: string; sections: Section[]; /** زر الرجوع (الافتراضي الرئيسية) */ back?: string; /** يطلع فهرس بالعناوين، وكل عنوان يفتح لحاله */ chapters?: boolean };
 export const READ_SLUGS = ["ashura", "ahd", "layl", "tawassul"] as const;
 /** كل النصوص: العبادات + أدعية «أمان القائم» */
 export const ALL_SLUGS = [...READ_SLUGS, ...DUA_SLUGS, "tibb"] as const;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "./Link";
 import { useApp } from "./AppData";
 import { countOn } from "@/lib/stats";
@@ -35,6 +35,32 @@ export default function Reader({ slug }: { slug: ReadSlug }) {
     return () => { document.removeEventListener("visibilitychange", onVis); lock?.release().catch(() => {}); };
   }, []);
 
+  // نصوص بفهرس (مثل طب الأئمة): رقم العنوان المفتوح في الرابط (#3)، عشان زر الرجوع بالجوال يرجع للفهرس
+  const [open, setOpen] = useState<number | null>(null);
+  const pushed = useRef(false);
+  useEffect(() => {
+    if (!t.chapters) return;
+    const read = () => { const v = parseInt(location.hash.slice(1), 10); setOpen(Number.isInteger(v) && t.sections[v]?.title ? v : null); };
+    read();
+    window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
+  }, [t]);
+  const go = (i: number | null) => {
+    if (i === null) {
+      // رجعنا بزر الرجوع إذا فتحنا العنوان من الفهرس، وإلا (رابط مباشر) نشيل الرقم بس
+      if (pushed.current) history.back(); else { history.replaceState(null, "", location.pathname); setOpen(null); }
+      pushed.current = false;
+      return;
+    }
+    // من عنوان لعنوان (التالي/السابق) نبدّل الرقم بدون ما نزيد بالتاريخ، عشان الرجوع يودّي للفهرس على طول
+    if (open !== null) { history.replaceState(null, "", `#${i}`); setOpen(i); }
+    else { pushed.current = true; location.hash = String(i); }
+    window.scrollTo(0, 0);
+  };
+  const chapterIdx = t.sections.map((s, i) => (s.title ? i : -1)).filter((i) => i >= 0);
+  const shown = !t.chapters ? t.sections.map((s, i) => [s, i] as const)
+    : open === null ? [] : [[t.sections[open], open] as const];
+
   const tap = (key: string, max: number) => setTaps((p) => {
     const v = Math.min(max, (p[key] ?? 0) + 1);
     try { navigator.vibrate?.(v === max ? [120, 60, 120] : 8); } catch {}
@@ -51,8 +77,10 @@ export default function Reader({ slug }: { slug: ReadSlug }) {
     <main className="pb-10">
       <header className="sticky top-0 z-10 bg-band px-4 pb-3 pt-[calc(12px+env(safe-area-inset-top))] text-band-ink shadow-md">
         <div className="mx-auto flex max-w-2xl items-center gap-3">
-          <Link href={t.back ?? "/"} className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/20" aria-label="رجوع">→</Link>
-          <h1 className="flex-1 truncate font-serif text-2xl font-bold">{t.title}</h1>
+          {t.chapters && open !== null
+            ? <button onClick={() => go(null)} className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/20" aria-label="رجوع للعناوين">→</button>
+            : <Link href={t.back ?? "/"} className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/20" aria-label="رجوع">→</Link>}
+          <h1 className="flex-1 truncate font-serif text-2xl font-bold">{t.chapters && open !== null ? t.sections[open].title : t.title}</h1>
           <div className="flex items-center gap-1" aria-label="حجم الخط">
             <button className="grid h-10 w-10 place-items-center rounded-full border border-white/20 text-sm" onClick={() => changeSize(-1)} disabled={size === 0} aria-label="تصغير الخط">أ-</button>
             <button className="grid h-10 w-10 place-items-center rounded-full border border-white/20 text-lg" onClick={() => changeSize(1)} disabled={size === SIZES.length - 1} aria-label="تكبير الخط">أ+</button>
@@ -62,9 +90,23 @@ export default function Reader({ slug }: { slug: ReadSlug }) {
 
       <article className="mx-auto max-w-2xl px-4 pt-5">
         <p className="text-center text-xs text-mute">المصدر: {t.source}</p>
-        {t.sections.map((s, si) => (
+        {t.chapters && open === null && (
+          <>
+            {t.sections.filter((s) => !s.title && s.intro).map((s, i) => <p key={i} className="mt-5 rounded-2xl bg-empty/60 px-4 py-3 text-center text-sm leading-relaxed text-mute">{s.intro}</p>)}
+            <nav aria-label="العناوين" className="mt-5 grid gap-3 sm:grid-cols-2">
+              {chapterIdx.map((i) => (
+                <button key={i} onClick={() => go(i)} className="card flex items-center gap-3 p-4 text-start transition hover:border-ahd/50">
+                  <span className="text-3xl" aria-hidden>{t.sections[i].icon ?? "📖"}</span>
+                  <span className="flex-1 leading-tight"><b className="block font-serif text-2xl">{t.sections[i].title}</b></span>
+                  <span className="text-mute" aria-hidden>←</span>
+                </button>
+              ))}
+            </nav>
+          </>
+        )}
+        {shown.map(([s, si]) => (
           <section key={si} className="mt-6">
-            {s.title && <h2 className="mb-3 text-center font-serif text-3xl font-bold text-ahd">{s.title}</h2>}
+            {s.title && !t.chapters && <h2 className="mb-3 text-center font-serif text-3xl font-bold text-ahd">{s.title}</h2>}
             {s.intro && <p className="mb-4 rounded-2xl bg-empty/60 px-4 py-3 text-center text-sm leading-relaxed text-mute">{s.intro}</p>}
             {s.info ? (
               <ol className="card grid list-[arabic-indic] gap-2 py-4 pe-4 ps-9 leading-relaxed">
@@ -95,7 +137,17 @@ export default function Reader({ slug }: { slug: ReadSlug }) {
           </section>
         ))}
 
-        <div className="card mt-10 p-5 text-center">
+        {t.chapters && open !== null && (() => {
+          const pos = chapterIdx.indexOf(open), prev = chapterIdx[pos - 1], next = chapterIdx[pos + 1];
+          return (
+            <div className="mt-10 grid gap-3">
+              {next !== undefined && <button onClick={() => go(next)} className="btn-solid w-full py-3 text-lg">التالي: {t.sections[next].title} ←</button>}
+              {prev !== undefined && <button onClick={() => go(prev)} className="btn w-full">→ السابق: {t.sections[prev].title}</button>}
+              <button onClick={() => go(null)} className="btn w-full">كل العناوين</button>
+            </div>
+          );
+        })()}
+        {!t.chapters && <div className="card mt-10 p-5 text-center">
           {n > 0 && <p className="mb-3 font-serif text-xl">تقبّل الله 🤍 {slug === "layl" ? "انسجّلت صلاة الليل اليوم" : `مسجّلة اليوم ${n > 1 ? `×${fmtNum(n)}` : ""}`}</p>}
           {kind && n < MAX_COUNT[kind] && (
             <button className="btn-solid w-full py-3 text-lg" onClick={record} disabled={busy}>
@@ -103,7 +155,7 @@ export default function Reader({ slug }: { slug: ReadSlug }) {
             </button>
           )}
           <Link href={t.back ?? "/"} className="btn mt-3 w-full">{t.back ? "رجوع" : "الرجوع للرئيسية"}</Link>
-        </div>
+        </div>}
       </article>
     </main>
   );
