@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { addDoc, collection, limit, onSnapshot, orderBy, query, serverTimestamp, type Timestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { useApp } from "./AppData";
+import Link from "./Link";
+import { DUA_SLUGS, DUAS } from "@/lib/duas";
 import { displayName } from "./Avatar";
 import { fmtNum } from "@/lib/dates";
 import { hikmaOf } from "@/lib/hikam";
@@ -65,6 +67,16 @@ export default function Support() {
               <button onClick={() => send(`«${h.ar.replace(/[.،]$/, "")}»\n— أمير المؤمنين ع، نهج البلاغة ${fmtNum(h.n)}`)} className="rounded-full border border-white/25 px-4 py-2 text-sm">{members.length === 2 ? (me.name === "آريا" ? "أرسلها له 🤍" : me.name === "سيد محمد" ? "أرسلها لها 🤍" : "أرسلها 🤍") : "أرسلها للمجموعة 🤍"}</button>
             </div>
           </figure>
+
+          {/* أدعية من الصحيفة السجادية */}
+          <div className="mt-4 grid grid-cols-2 gap-3">
+            {DUA_SLUGS.map((d) => (
+              <Link key={d} href={`/read/${d}`} className="flex items-center gap-3 rounded-2xl border border-white/15 bg-white/5 p-4">
+                <span className="text-2xl" aria-hidden>{d === "shifa" ? "🤲" : "🌙"}</span>
+                <span className="leading-tight"><b className="block font-serif text-xl">{DUAS[d].title}</b><small className="text-band-mute">من الصحيفة السجادية</small></span>
+              </Link>
+            ))}
+          </div>
         </div>
       </header>
       <section className="mx-auto max-w-3xl px-4 py-5">

@@ -51,7 +51,7 @@ export default function Reader({ slug }: { slug: ReadSlug }) {
     <main className="pb-10">
       <header className="sticky top-0 z-10 bg-band px-4 pb-3 pt-[calc(12px+env(safe-area-inset-top))] text-band-ink shadow-md">
         <div className="mx-auto flex max-w-2xl items-center gap-3">
-          <Link href="/" className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/20" aria-label="رجوع">→</Link>
+          <Link href={t.back ?? "/"} className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/20" aria-label="رجوع">→</Link>
           <h1 className="flex-1 truncate font-serif text-2xl font-bold">{t.title}</h1>
           <div className="flex items-center gap-1" aria-label="حجم الخط">
             <button className="grid h-10 w-10 place-items-center rounded-full border border-white/20 text-sm" onClick={() => changeSize(-1)} disabled={size === 0} aria-label="تصغير الخط">أ-</button>
@@ -102,7 +102,7 @@ export default function Reader({ slug }: { slug: ReadSlug }) {
               {n ? "قرأتها مرة ثانية، سجّلها" : `خلصت ${t.title}، سجّلها ✓`}
             </button>
           )}
-          <Link href="/" className="btn mt-3 w-full">الرجوع للرئيسية</Link>
+          <Link href={t.back ?? "/"} className="btn mt-3 w-full">{t.back ? "رجوع" : "الرجوع للرئيسية"}</Link>
         </div>
       </article>
     </main>

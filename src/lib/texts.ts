@@ -1,10 +1,13 @@
+import { DUA_SLUGS, DUAS } from "./duas";
 /** نصوص القراءة. زيارة عاشوراء من نسخة «مدرسة الوحي»، ودعاء العهد ودعاء التوسل من «مفاتيح الجنان»، منقولة حرفيًا */
 export type Passage = { ar: string; note?: string; repeat?: number };
 export type Section = { title?: string; intro?: string; info?: boolean; passages: Passage[] };
-export type ReadText = { title: string; source: string; sections: Section[] };
+export type ReadText = { title: string; source: string; sections: Section[]; /** زر الرجوع (الافتراضي الرئيسية) */ back?: string };
 export const READ_SLUGS = ["ashura", "ahd", "layl", "tawassul"] as const;
-export type ReadSlug = (typeof READ_SLUGS)[number];
-export const TEXTS: Record<ReadSlug, ReadText> = {
+/** كل النصوص: العبادات + أدعية الدعم النفسي */
+export const ALL_SLUGS = [...READ_SLUGS, ...DUA_SLUGS] as const;
+export type ReadSlug = (typeof ALL_SLUGS)[number];
+const WORSHIP: Record<(typeof READ_SLUGS)[number], ReadText> = {
   "ashura": {
     "title": "زيارة عاشوراء",
     "source": "مصباح المتهجد للشيخ الطوسي، عن الإمام الباقر ع (نص مدرسة الوحي)",
@@ -214,3 +217,5 @@ export const TEXTS: Record<ReadSlug, ReadText> = {
     ]
   }
 };
+
+export const TEXTS: Record<ReadSlug, ReadText> = { ...WORSHIP, ...DUAS };
