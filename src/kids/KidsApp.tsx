@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { HELPERS, PLACES, STATIONS, loadKid, saveKid, type Gender, type Helper, type Kid, type PlaceId, type Station } from "./data";
+import { HELPERS, PLACES, STATIONS, guideOf, loadKid, saveKid, type Gender, type GuideId, type Kid, type PlaceId, type Station } from "./data";
+import { OUTFITS, SKINS, type CharKind, type Look } from "./characters";
 import type { World } from "./worldScene";
 import { FullMap, MiniMap } from "./CityMap";
 
@@ -159,18 +160,6 @@ function DomeMark({ className = "h-10 w-10" }: { className?: string }) {
   );
 }
 
-// وجه المساعد من الصورة المقصوصة، بدائرة ملوّنة
-function HelperAvatar({ helper, className = "h-12 w-12" }: { helper: Helper; className?: string }) {
-  return (
-    <span
-      className={`relative block shrink-0 overflow-hidden rounded-full ring-[3px] ring-white ${className}`}
-      style={{ background: `radial-gradient(circle at 50% 35%, #fff6dc, ${helper.color}55)` }}
-    >
-      <img src={helper.cut} alt="" className="absolute left-1/2 top-[6%] w-[150%] max-w-none -translate-x-1/2" />
-    </span>
-  );
-}
-
 const panel = "bg-[#fffaf1]/90 backdrop-blur-xl ring-1 ring-[#3b2a12]/10 shadow-[0_24px_60px_-20px_rgba(60,35,5,.45)]";
 
 /* ───────────── التطبيق ───────────── */
@@ -209,13 +198,51 @@ function Splash({ text, fading }: { text: string; fading?: boolean }) {
   );
 }
 
-/* ───────────── الدخول ───────────── */
+/* ───────────── الدخول: اختر بطلك ومرشدك ───────────── */
+
+// صورة الشخصية مرسومة من نفس الشخصية الثلاثية الأبعاد
+function usePortrait(kind: CharKind, look?: Look, mode: "face" | "body" = "face") {
+  const [url, setUrl] = useState<string | null>(null);
+  const sk = look?.skin ?? 0;
+  const of = look?.outfit ?? 0;
+  useEffect(() => {
+    let dead = false;
+    Promise.all([import("./portrait"), document.fonts?.ready]).then(([{ portrait }]) => {
+      if (!dead) setUrl(portrait(kind, { skin: sk, outfit: of }, mode));
+    });
+    return () => {
+      dead = true;
+    };
+  }, [kind, sk, of, mode]);
+  return url;
+}
+
+function Face({ kind, look, className = "h-12 w-12", bg = "#fff6dc" }: { kind: CharKind; look?: Look; className?: string; bg?: string }) {
+  const url = usePortrait(kind, look);
+  return (
+    <span className={`relative block shrink-0 overflow-hidden rounded-full ring-[3px] ring-white ${className}`} style={{ background: `radial-gradient(circle at 50% 35%, #ffffff, ${bg})` }}>
+      {url && <img src={url} alt="" className="absolute inset-0 h-full w-full object-cover" />}
+    </span>
+  );
+}
+
+function Body({ kind, look, className }: { kind: CharKind; look?: Look; className?: string }) {
+  const url = usePortrait(kind, look, "body");
+  return url ? <img src={url} alt="" className={className} /> : <span className={`block ${className}`} />;
+}
+
+const wood = "bg-[linear-gradient(180deg,#b07a42,#7c4f22)] ring-2 ring-[#e6b866] shadow-[0_8px_18px_-8px_rgba(60,30,0,.8),inset_0_1px_0_rgba(255,255,255,.3)]";
+
+function Tab({ children }: { children: React.ReactNode }) {
+  return <span className={`relative z-10 mx-auto -mb-4 block w-fit rounded-xl px-5 py-1.5 text-center text-[15px] font-black text-[#fff6dc] sm:text-[17px] ${wood}`}>{children}</span>;
+}
 
 function Login({ onDone }: { onDone: (k: Kid) => void }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const [step, setStep] = useState<0 | 1 | 2>(0);
   const [name, setName] = useState("");
   const [gender, setGender] = useState<Gender>("boy");
+  const [look, setLook] = useState<Look>({ skin: 0, outfit: 0 });
+  const [guide, setGuide] = useState<GuideId | null>(null);
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
@@ -232,139 +259,137 @@ function Login({ onDone }: { onDone: (k: Kid) => void }) {
     };
   }, []);
 
-  const helper = HELPERS[gender];
   const clean = name.trim();
+  const g = guide ?? (gender === "boy" ? "ali" : "fatima");
+  const ready = !!clean;
 
   return (
-    <div className="fixed inset-0 overflow-hidden select-none" dir="rtl">
+    <div className="fixed inset-0 select-none overflow-hidden" dir="rtl">
       <canvas ref={canvas} className="absolute inset-0 h-full w-full" />
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#2b1a06]/55 via-transparent to-[#2b1a06]/10" />
+      <div className="pointer-events-none absolute inset-0 bg-[#fff4dc]/25" />
       <Splash text="" fading={loaded} />
 
-      <header className="pointer-events-none absolute inset-x-0 top-0 flex flex-col items-center pt-[max(20px,env(safe-area-inset-top))]">
-        <div className="flex items-center gap-3">
-          <DomeMark className="h-12 w-12 drop-shadow-[0_4px_10px_rgba(0,0,0,.3)]" />
-          <h1 className="kids-brand text-5xl drop-shadow-[0_4px_14px_rgba(60,30,0,.45)] sm:text-6xl">أحباب الحسين</h1>
-        </div>
-        <p className="mt-1 text-base font-semibold text-white/95 drop-shadow-[0_2px_6px_rgba(0,0,0,.5)]">رحلة إلى كربلاء والنجف</p>
-      </header>
+      <div className="absolute inset-0 overflow-y-auto px-3 pb-[max(16px,env(safe-area-inset-bottom))] pt-[max(12px,env(safe-area-inset-top))] sm:px-6">
+        <div className="mx-auto flex min-h-full max-w-6xl flex-col items-center justify-center gap-3 py-2">
+          {/* اللوحة الخشبية فوق */}
+          <header className="kids-rise text-center">
+            <h1 className={`rounded-2xl px-6 py-2.5 text-2xl font-black text-[#fff3c4] [text-shadow:0_2px_0_#5a3612] sm:px-10 sm:text-4xl ${wood}`}>اختر بطل المغامرة ومرشدك الصغير!</h1>
+            <p className="mt-2 rounded-full bg-white/80 px-4 py-1 text-[14px] font-bold text-[#2b2114] backdrop-blur sm:text-[17px]">العب ببطلك، واختر علي أو فاطمة ليرشدك في أخلاق أهل البيت!</p>
+          </header>
 
-      <div className="absolute inset-x-0 bottom-0 flex justify-center p-4 pb-[max(16px,env(safe-area-inset-bottom))] sm:items-center sm:justify-end sm:p-10 lg:inset-y-0">
-        <div className={`kids-rise relative w-full max-w-[420px] rounded-[32px] p-6 pt-7 ${panel}`}>
-          <Steps n={step} />
-
-          {step === 0 && (
-            <form
-              className="mt-2"
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (clean) setStep(1);
-              }}
-            >
-              <div className="pointer-events-none absolute -top-[132px] left-1/2 flex -translate-x-1/2 items-end gap-1">
-                <img src={HELPERS.girl.cut} alt="فاطمة" className="kids-float h-36 drop-shadow-xl" style={{ animationDelay: ".4s" }} />
-                <img src={HELPERS.boy.cut} alt="علي" className="kids-float h-36 drop-shadow-xl" />
+          <div className="grid w-full gap-4 lg:grid-cols-2" dir="ltr">
+            {/* البطل (أنت) */}
+            <section className="kids-rise flex flex-col" dir="rtl">
+              <Tab>اختر بطل اللعبة (أنت)</Tab>
+              <div className="flex-1 rounded-[28px] bg-[#fff8e8]/95 p-4 pt-6 shadow-[0_24px_60px_-20px_rgba(60,35,5,.5)] ring-4 ring-[#e6b866]/70">
+                <input
+                  value={name}
+                  maxLength={16}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="اكتب اسمك هنا"
+                  className="w-full rounded-2xl border-2 border-[#e9d9b8] bg-white px-4 py-2.5 text-center text-xl font-bold text-[#2b2114] outline-none placeholder:font-medium placeholder:text-[#c4b393] focus:border-[#c98a12] focus:ring-4 focus:ring-[#f2c14e]/25"
+                />
+                <div className="mt-3 grid grid-cols-2 gap-3">
+                  {(["boy", "girl"] as const).map((k, i) => {
+                    const on = gender === k;
+                    return (
+                      <button
+                        key={k}
+                        onClick={() => {
+                          setGender(k);
+                          setLook((l) => ({ ...l, outfit: 0 }));
+                        }}
+                        className={`relative overflow-hidden rounded-3xl pb-2 transition active:scale-[.97] ${on ? "bg-[#fff1c9] ring-4 ring-[#f2b632]" : "bg-white ring-2 ring-[#eadcbc] hover:-translate-y-0.5"}`}
+                      >
+                        <span className="absolute right-2 top-2 z-10 grid h-7 w-7 place-items-center rounded-full bg-[linear-gradient(180deg,#ffd35c,#e9a514)] text-[14px] font-black text-white ring-2 ring-white">{i + 1}</span>
+                        <div className="relative mx-2 mt-2 h-36 overflow-hidden rounded-2xl bg-[linear-gradient(180deg,#bfe6ff,#e7f6d9_70%,#bfe3a0)] sm:h-44">
+                          <Body kind={k} look={on ? look : { skin: 0, outfit: 0 }} className="absolute bottom-0 left-1/2 h-[112%] max-w-none -translate-x-1/2" />
+                        </div>
+                        <span className="mt-1.5 block text-lg font-black text-[#2b2114]">{on && clean ? clean : k === "boy" ? "ولد" : "بنت"}</span>
+                        {on && <span className="absolute left-2 top-2 grid h-7 w-7 place-items-center rounded-full bg-emerald-600 text-white ring-2 ring-white"><Icon name="check" className="h-4 w-4" /></span>}
+                      </button>
+                    );
+                  })}
+                </div>
+                {/* تخصيص: لون الوجه واللبس */}
+                <div className="mt-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[13px] font-bold text-[#8a7557]">الوجه</span>
+                    {SKINS.map((c, i) => (
+                      <button key={c} onClick={() => setLook((l) => ({ ...l, skin: i }))} aria-label={`لون ${i + 1}`} className={`h-9 w-9 rounded-xl transition ${look.skin === i ? "ring-4 ring-[#f2b632]" : "ring-2 ring-[#eadcbc]"}`} style={{ background: c }} />
+                    ))}
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[13px] font-bold text-[#8a7557]">اللبس</span>
+                    {OUTFITS[gender].map((o, i) => (
+                      <button key={o.name} onClick={() => setLook((l) => ({ ...l, outfit: i }))} aria-label={o.name} className={`h-9 w-9 overflow-hidden rounded-xl transition ${look.outfit === i ? "ring-4 ring-[#f2b632]" : "ring-2 ring-[#eadcbc]"}`} style={{ background: `linear-gradient(135deg, ${o.a} 50%, ${o.b} 50%)` }} />
+                    ))}
+                  </div>
+                </div>
               </div>
-              <h2 className="text-center text-2xl font-bold text-[#2b2114]">هلا والله! شنو اسمك؟</h2>
-              <p className="mt-1 text-center text-[15px] text-[#8a7557]">علي وفاطمة ينتظرونك بالرحلة</p>
-              <input
-                autoFocus
-                value={name}
-                maxLength={16}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="اكتب اسمك"
-                className="mt-5 w-full rounded-2xl border-2 border-[#e9d9b8] bg-white px-4 py-3.5 text-center text-2xl font-bold text-[#2b2114] outline-none transition placeholder:font-medium placeholder:text-[#c4b393] focus:border-[#c98a12] focus:ring-4 focus:ring-[#f2c14e]/25"
-              />
-              <PrimaryButton disabled={!clean}>
-                التالي <Icon name="next" className="h-5 w-5" />
-              </PrimaryButton>
-            </form>
-          )}
+            </section>
 
-          {step === 1 && (
-            <div className="mt-2">
-              <h2 className="text-center text-2xl font-bold text-[#2b2114]">يا {clean}، أنت ولد لو بنت؟</h2>
-              <div className="mt-5 grid grid-cols-2 gap-3">
-                {(["boy", "girl"] as const).map((g) => {
-                  const h = HELPERS[g];
+            {/* المرشد */}
+            <section className="kids-rise flex flex-col" dir="rtl" style={{ animationDelay: ".1s" }}>
+              <Tab>اختر مُرشدك لتعلّم أخلاق أهل البيت</Tab>
+              <div className="grid flex-1 grid-cols-2 gap-3 rounded-[28px] p-4 pt-6 shadow-[0_24px_60px_-20px_rgba(10,20,40,.7)] ring-4 ring-[#e6b866]/70" style={{ background: "linear-gradient(180deg,rgba(44,62,99,.96),rgba(29,42,69,.96))" }}>
+                {(["ali", "fatima"] as const).map((id) => {
+                  const h = id === "ali" ? HELPERS.boy : HELPERS.girl;
+                  const on = g === id;
+                  const bg = id === "ali" ? "linear-gradient(180deg,#1f6b3e,#0d3f22)" : "linear-gradient(180deg,#8e2846,#55142a)";
                   return (
-                    <button
-                      key={g}
-                      onClick={() => {
-                        setGender(g);
-                        setStep(2);
-                      }}
-                      className="group relative overflow-hidden rounded-3xl pb-3 text-center ring-1 ring-black/5 transition hover:-translate-y-1 hover:shadow-xl active:scale-[.97]"
-                      style={{ background: `linear-gradient(180deg, ${h.color}22, ${h.color}44)` }}
-                    >
-                      <div className="relative h-40 overflow-hidden">
-                        <div className="absolute inset-x-6 bottom-0 h-8 rounded-[50%] blur-md" style={{ background: `${h.color}55` }} />
-                        <img src={h.cut} alt={h.name} className="absolute left-1/2 top-3 h-[118%] max-w-none -translate-x-1/2 transition duration-300 group-hover:scale-105" />
+                    <div key={id} className={`relative flex flex-col overflow-hidden rounded-3xl p-2 pb-3 text-center transition ${on ? "ring-4 ring-[#ffd35c] shadow-[0_0_30px_rgba(255,211,92,.45)]" : "opacity-85 ring-2 ring-[#e6b866]/60"}`} style={{ background: bg }}>
+                      <span className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_35%,rgba(255,240,180,.35),transparent_60%)]" />
+                      <div className="relative h-36 sm:h-48">
+                        <Body kind={id} className="absolute bottom-0 left-1/2 h-[112%] max-w-none -translate-x-1/2 drop-shadow-[0_10px_14px_rgba(0,0,0,.45)]" />
                       </div>
-                      <span className="block text-xl font-bold" style={{ color: h.color }}>
-                        {g === "boy" ? "ولد" : "بنت"}
-                      </span>
-                      <span className="block text-[13px] text-[#8a7557]">صديقك: {h.name}</span>
-                    </button>
+                      <span className="relative mt-1 block text-lg font-black text-[#ffe08a] sm:text-xl">{h.title}</span>
+                      <ul className="relative mt-1 flex-1 space-y-0.5 text-right text-[12px] font-semibold text-white/90 sm:text-[13px]">
+                        {h.traits!.map((t) => (
+                          <li key={t} className="flex items-start gap-1">
+                            <Icon name="check" className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#7be08f]" /> {t}
+                          </li>
+                        ))}
+                      </ul>
+                      <button
+                        onClick={() => setGuide(id)}
+                        className={`relative mt-2 rounded-2xl py-2 text-[14px] font-black shadow-[inset_0_1px_0_rgba(255,255,255,.4),0_6px_14px_-6px_rgba(0,0,0,.6)] sm:text-[15px] ${id === "ali" ? "bg-[linear-gradient(180deg,#ffd35c,#e9a514)] text-[#4a2c00]" : "bg-[linear-gradient(180deg,#ff8fb0,#d9406e)] text-white"}`}
+                      >
+                        {on ? "✓ " : ""}
+                        {id === "ali" ? "اختر علي كمرشد" : "اختر فاطمة كمرشدة"}
+                      </button>
+                    </div>
                   );
                 })}
               </div>
-              <TextButton onClick={() => setStep(0)}>رجوع</TextButton>
-            </div>
-          )}
+            </section>
+          </div>
 
-          {step === 2 && (
-            <div className="mt-2">
-              <div className="flex items-end gap-3">
-                <img src={helper.cut} alt={helper.name} className="kids-float -mb-2 -mt-24 h-48 shrink-0 drop-shadow-xl" />
-                <div className="kids-pop relative mb-4 flex-1 rounded-3xl rounded-br-md bg-white p-4 text-[17px] font-semibold leading-8 text-[#2b2114] shadow-sm ring-1 ring-black/5">
-                  <span className="mb-1 block text-sm font-bold" style={{ color: helper.color }}>
-                    {helper.name}
-                  </span>
-                  السلام عليكم يا {clean}! أنا {helper.name}، راح أكون وياك بالرحلة لكربلاء والنجف.
-                </div>
-              </div>
-              <PrimaryButton onClick={() => onDone({ name: clean, gender, stars: 0, done: [], place: "hub" })} color={helper.color}>
-                <Icon name="sparkle" className="h-5 w-5" /> يلا نبدأ الرحلة
-              </PrimaryButton>
-              <TextButton onClick={() => setStep(1)}>رجوع</TextButton>
+          <div className="flex w-full flex-col items-center gap-3 sm:flex-row sm:justify-between" dir="ltr">
+            {/* كيف يشتغل المرشد */}
+            <div className="hidden items-center gap-2 rounded-2xl bg-white/85 p-2 pe-4 shadow-lg ring-2 ring-[#e6b866]/70 backdrop-blur sm:flex" dir="rtl">
+              <Face kind={gender} look={look} className="h-12 w-12" />
+              <Face kind={g} className="h-12 w-12" />
+              <span className="text-[13px] font-bold leading-6 text-[#2b2114]">
+                <span className="block text-[#8a5a2b]">كيف يشتغل المرشد؟</span>
+                يمشي وياك، يسلّم ويعلّمك، وكل خُلق حلو تاخذ عليه <span className="text-[#c98a12]">نجوم ⭐</span>
+              </span>
             </div>
-          )}
+            <button
+              disabled={!ready}
+              onClick={() => onDone({ name: clean, gender, stars: 0, done: [], place: "hub", guide: g, look })}
+              className="flex items-center gap-3 rounded-full bg-[linear-gradient(180deg,#5fd36a,#1f8f3a)] py-3 pe-8 ps-3 text-xl font-black text-white shadow-[inset_0_2px_0_rgba(255,255,255,.4),0_12px_26px_-10px_rgba(10,80,30,.9)] ring-4 ring-[#e6b866] transition hover:brightness-105 active:scale-[.97] disabled:opacity-50 sm:text-2xl"
+              dir="rtl"
+            >
+              <span className="grid h-10 w-10 place-items-center rounded-full bg-[#ffd35c] text-[#1f8f3a]">
+                <svg viewBox="0 0 24 24" className="h-5 w-5 -scale-x-100" fill="currentColor"><path d="M7 4.5v15l12-7.5z" /></svg>
+              </span>
+              {ready ? "ابدأ المغامرة مع مرشدك!" : "اكتب اسمك حتى نبدأ"}
+            </button>
+          </div>
         </div>
       </div>
     </div>
-  );
-}
-
-function Steps({ n }: { n: number }) {
-  return (
-    <div className="mb-3 flex justify-center gap-1.5">
-      {[0, 1, 2].map((i) => (
-        <span key={i} className={`h-1.5 rounded-full transition-all duration-500 ${i === n ? "w-7 bg-[#c98a12]" : i < n ? "w-3 bg-[#c98a12]/60" : "w-3 bg-[#2b2114]/12"}`} />
-      ))}
-    </div>
-  );
-}
-
-function PrimaryButton({ children, disabled, onClick, color }: { children: React.ReactNode; disabled?: boolean; onClick?: () => void; color?: string }) {
-  return (
-    <button
-      type={onClick ? "button" : "submit"}
-      disabled={disabled}
-      onClick={onClick}
-      style={color ? { background: `linear-gradient(180deg, ${color}, color-mix(in srgb, ${color} 78%, black))` } : undefined}
-      className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-[linear-gradient(180deg,#e2a92b,#b97a0c)] py-4 text-xl font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,.35),0_10px_24px_-10px_rgba(120,70,0,.7)] transition hover:brightness-105 active:scale-[.98] disabled:opacity-40 disabled:shadow-none"
-    >
-      {children}
-    </button>
-  );
-}
-
-function TextButton({ children, onClick }: { children: React.ReactNode; onClick: () => void }) {
-  return (
-    <button onClick={onClick} className="mx-auto mt-3 flex items-center gap-1 text-[15px] font-semibold text-[#8a7557] hover:text-[#2b2114]">
-      <Icon name="back" className="h-4 w-4" /> {children}
-    </button>
   );
 }
 
@@ -373,7 +398,8 @@ function TextButton({ children, onClick }: { children: React.ReactNode; onClick:
 function WorldScreen({ kid, update }: { kid: Kid; update: (k: Kid | null) => void }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const world = useRef<World | null>(null);
-  const helper = HELPERS[kid.gender];
+  const helper = guideOf(kid);
+  const guideId: GuideId = helper.id ?? "ali";
   const place: PlaceId = kid.place ?? "hub";
   const others = (["hub", "karbala", "najaf"] as PlaceId[]).filter((p) => p !== place);
   const [run, setRun] = useState(false);
@@ -411,6 +437,8 @@ function WorldScreen({ kid, update }: { kid: Kid; update: (k: Kid | null) => voi
         gender: kid.gender,
         name: kid.name,
         helperCut: helper.cut,
+        guide: guideId,
+        look: kid.look,
         helperColor: helper.color,
         done: kidRef.current.done,
         onReady: () => setTimeout(() => setLoaded(true), 150),
@@ -506,7 +534,7 @@ function WorldScreen({ kid, update }: { kid: Kid; update: (k: Kid | null) => voi
           {/* فوق يسار: صورة اللاعب، النجوم، القلوب */}
           <div className="pointer-events-none absolute left-2 top-[max(8px,env(safe-area-inset-top))] flex items-center gap-2 sm:left-4 sm:top-4" dir="ltr">
             <div className="relative">
-              <HelperAvatar helper={helper} className="h-14 w-14 ring-[4px] ring-[#f3cf6a] sm:h-[68px] sm:w-[68px]" />
+              <Face kind={kid.gender} look={kid.look} className="h-14 w-14 ring-[4px] ring-[#f3cf6a] sm:h-[68px] sm:w-[68px]" />
               <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#8a5a2b] px-2 text-[11px] font-bold text-white ring-1 ring-[#f3cf6a]">{kid.name}</span>
             </div>
             <div className="flex flex-col gap-1">
@@ -566,7 +594,7 @@ function WorldScreen({ kid, update }: { kid: Kid; update: (k: Kid | null) => voi
               key={say}
               className={`kids-pop absolute right-2 top-[calc(max(8px,env(safe-area-inset-top))+196px)] flex max-w-[calc(100vw-160px)] items-center sm:left-1/2 sm:right-auto sm:top-auto sm:-translate-x-1/2 gap-2 rounded-3xl py-2 pe-4 ps-2 text-right sm:bottom-6 sm:max-w-lg ${panel}`}
             >
-              <HelperAvatar helper={helper} className="h-10 w-10" />
+              <Face kind={guideId} className="h-10 w-10" />
               <span>
                 <span className="block text-[12px] font-bold" style={{ color: helper.color }}>{helper.name}</span>
                 <span className="block text-[14px] font-semibold leading-6 text-[#2b2114] sm:text-[15px]">{say}</span>
@@ -749,7 +777,7 @@ function WorldScreen({ kid, update }: { kid: Kid; update: (k: Kid | null) => voi
         </div>
       )}
 
-      {travel && <Travel to={travel} helper={helper} />}
+      {travel && <Travel to={travel} guide={guideId} />}
       {reward && <Reward key={reward.key} n={reward.n} />}
 
       {open && (
@@ -783,7 +811,7 @@ function WorldScreen({ kid, update }: { kid: Kid; update: (k: Kid | null) => voi
   );
 }
 
-function Travel({ to, helper }: { to: PlaceId; helper: Helper }) {
+function Travel({ to, guide }: { to: PlaceId; guide: GuideId }) {
   return (
     <div className="kids-travel absolute inset-0 z-40 flex flex-col items-center justify-center overflow-hidden bg-[linear-gradient(180deg,#8fd0ff_0%,#ffe9c2_62%,#e8c68a_62%,#d8b06a_100%)]">
       <div className="absolute inset-x-0 top-[62%] h-1.5 bg-[repeating-linear-gradient(90deg,#fff_0_40px,transparent_40px_80px)] opacity-70 [animation:kids-road_.5s_linear_infinite]" />
@@ -792,7 +820,7 @@ function Travel({ to, helper }: { to: PlaceId; helper: Helper }) {
         <div className="grid h-20 w-36 place-items-center rounded-2xl bg-[linear-gradient(180deg,#1f7a4a,#0f5a33)] text-white shadow-2xl">
           <Icon name="bus" className="h-12 w-12" />
         </div>
-        <img src={helper.cut} alt="" className="-ms-4 h-24" />
+        <Body kind={guide} className="-ms-4 h-28" />
       </div>
       <p className="mt-14 text-3xl font-bold text-[#3b2a12]">بالطريق إلى {PLACES[to].name}</p>
       <p className="mt-1 text-[15px] font-semibold text-[#7a5a2a]">اللهم صلّ على محمد وآل محمد</p>

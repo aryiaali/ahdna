@@ -6,6 +6,70 @@
 import * as THREE from "three";
 
 export type CharKind = "boy" | "girl" | "ali" | "fatima";
+export type Look = { skin: number; outfit: number };
+
+// ألوان البشرة واللبس اللي يختارها الطفل
+export const SKINS = ["#f6d2b6", "#e4b48c", "#b9825a"];
+export const OUTFITS: Record<"boy" | "girl", { name: string; a: string; b: string }[]> = {
+  boy: [
+    { name: "صدرية بنية", a: "#f4f1ea", b: "#8a5a2e" },
+    { name: "صدرية زرقا", a: "#f4f1ea", b: "#2f5d9c" },
+    { name: "صدرية خضرا", a: "#eef3ea", b: "#2f7a46" },
+  ],
+  girl: [
+    { name: "بنفسجي", a: "#8a5cc9", b: "#f29bc0" },
+    { name: "وردي", a: "#d9558a", b: "#ffd166" },
+    { name: "تركوازي", a: "#2aa198", b: "#ffb3c7" },
+  ],
+};
+
+// قماش منقوش بورد صغير (لحجاب ولبس البنت)
+function floral(base: string, dots: string[]) {
+  return tex(
+    256,
+    256,
+    (g) => {
+      g.fillStyle = base;
+      g.fillRect(0, 0, 256, 256);
+      let k = 0;
+      for (let y = 16; y < 256; y += 42)
+        for (let x = (y / 42) % 2 ? 36 : 14; x < 256; x += 44) {
+          g.fillStyle = dots[k++ % dots.length];
+          for (let p = 0; p < 5; p++) {
+            const a = (p / 5) * Math.PI * 2;
+            g.beginPath();
+            g.arc(x + Math.cos(a) * 7, y + Math.sin(a) * 7, 6, 0, Math.PI * 2);
+            g.fill();
+          }
+          g.fillStyle = "#fff3c4";
+          g.beginPath();
+          g.arc(x, y, 4, 0, Math.PI * 2);
+          g.fill();
+        }
+    },
+    [3, 3],
+  );
+}
+
+// نقشة الطاقية البيضا
+function kufiTex() {
+  return tex(512, 128, (g) => {
+    g.fillStyle = "#fbfaf6";
+    g.fillRect(0, 0, 512, 128);
+    g.strokeStyle = "#d9d3c4";
+    g.lineWidth = 3;
+    for (let x = 0; x < 512; x += 32) {
+      g.beginPath();
+      g.moveTo(x, 20);
+      g.lineTo(x + 16, 40);
+      g.lineTo(x + 32, 20);
+      g.stroke();
+      g.beginPath();
+      g.arc(x + 16, 80, 9, 0, Math.PI * 2);
+      g.stroke();
+    }
+  });
+}
 
 function tex(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void, repeat?: [number, number]) {
   const c = document.createElement("canvas");
@@ -97,13 +161,21 @@ function embroidery(base: string, thread: string, text?: string) {
   });
 }
 
-export function makeCharacter(kind: CharKind) {
+export function makeCharacter(kind: CharKind, look: Look = { skin: 0, outfit: 0 }) {
   const g = new THREE.Group();
   const female = kind === "girl" || kind === "fatima";
-  const skin = new THREE.MeshStandardMaterial({ color: 0xf4cdb0, roughness: 0.55 });
-  const robe = new THREE.MeshStandardMaterial({ map: damask(), roughness: 0.85, color: 0xffffff });
+  const player = kind === "boy" || kind === "girl";
+  const fit = player ? OUTFITS[kind][look.outfit % 3] : null;
+  const skin = new THREE.MeshStandardMaterial({ color: player ? SKINS[look.skin % 3] : 0xf4cdb0, roughness: 0.55 });
+  // اللاعب: ولد بدشداشة بيضا وصدرية، بنت بفستان ملوّن. المرشدين بالأسود
+  const robe =
+    kind === "boy"
+      ? new THREE.MeshStandardMaterial({ color: fit!.a, roughness: 0.8 })
+      : kind === "girl"
+        ? new THREE.MeshStandardMaterial({ map: floral(fit!.a, [fit!.b, "#ffffff", fit!.b]), roughness: 0.8 })
+        : new THREE.MeshStandardMaterial({ map: damask(), roughness: 0.85, color: 0xffffff });
   const shoeM = new THREE.MeshStandardMaterial({ color: 0x141210, roughness: 0.4 });
-  const accent = female ? "#b3141f" : "#0f6b3a";
+  const accent = "#b3141f";
   const thread = female ? "#e9c29a" : "#e1b04a";
 
   // ── الرجلين والحذا
@@ -131,7 +203,7 @@ export function makeCharacter(kind: CharKind) {
   body.scale.z = 0.86;
   g.add(body);
   // تطريز طرف الثوب
-  const hemTex = embroidery("#16151a", female ? "#c4232f" : "#c9a24a");
+  const hemTex = kind === "boy" ? embroidery("#f4f1ea", fit!.b) : kind === "girl" ? embroidery(fit!.b, "#ffffff") : embroidery("#16151a", female ? "#c4232f" : "#c9a24a");
   hemTex.wrapS = THREE.RepeatWrapping;
   hemTex.repeat.set(2, 1);
   const hemR = female ? 0.355 : 0.3;
@@ -140,7 +212,7 @@ export function makeCharacter(kind: CharKind) {
   hem.position.y = (female ? 0.1 : 0.16) + (female ? 0.06 : 0.03);
   g.add(hem);
   // حزام عريض
-  const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.235, 0.24, 0.1, 32, 1, true), new THREE.MeshStandardMaterial({ color: 0x0e0d10, roughness: 0.6 }));
+  const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.235, 0.24, 0.1, 32, 1, true), new THREE.MeshStandardMaterial({ color: kind === "girl" ? fit!.b : kind === "boy" ? fit!.b : 0x0e0d10, roughness: 0.6 }));
   belt.scale.z = 0.86;
   belt.position.y = 0.6;
   g.add(belt);
@@ -150,7 +222,30 @@ export function makeCharacter(kind: CharKind) {
   sash.scale.z = 0.9;
   sash.position.y = 0.74;
   sash.rotation.z = 0.62;
-  g.add(sash);
+  if (!player) g.add(sash);
+
+  if (kind === "boy") {
+    // صدرية مفتوحة من قدّام، وجنطة على الظهر
+    const vestM = new THREE.MeshStandardMaterial({ color: fit!.b, roughness: 0.75, side: THREE.DoubleSide });
+    const vest = new THREE.Mesh(new THREE.CylinderGeometry(0.235, 0.275, 0.4, 32, 1, true, 0.45, Math.PI * 2 - 0.9), vestM);
+    vest.scale.z = 0.88;
+    vest.position.y = 0.7;
+    g.add(vest);
+    const packM = new THREE.MeshStandardMaterial({ color: 0x2f6fc0, roughness: 0.6 });
+    const pack = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.36, 0.14, 2, 2, 2), packM);
+    pack.position.set(0, 0.72, -0.27);
+    g.add(pack);
+    const flap = new THREE.Mesh(new THREE.SphereGeometry(0.17, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x1f4f99, roughness: 0.6 }));
+    flap.scale.set(1, 0.5, 0.5);
+    flap.position.set(0, 0.88, -0.27);
+    g.add(flap);
+    for (const sd of [-1, 1]) {
+      const strap = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.018, 6, 16, Math.PI), new THREE.MeshStandardMaterial({ color: 0x1f4f99 }));
+      strap.rotation.set(0, Math.PI / 2, Math.PI / 2);
+      strap.position.set(sd * 0.14, 0.76, -0.1);
+      g.add(strap);
+    }
+  }
 
   // ── اليدين
   const arms: THREE.Group[] = [];
@@ -167,6 +262,22 @@ export function makeCharacter(kind: CharKind) {
     hand.position.y = -0.38;
     sh.add(hand);
     sh.rotation.z = sd * 0.12;
+    if (!player && sd === -1) {
+      // المرشد شايل قرآن أخضر بنقش ذهبي
+      const book = new THREE.Group();
+      const cover = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.26, 0.06), new THREE.MeshStandardMaterial({ color: 0x167a3a, roughness: 0.5 }));
+      book.add(cover);
+      const pages = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.245, 0.07), new THREE.MeshStandardMaterial({ color: 0xfff6dc }));
+      pages.position.x = 0.012;
+      book.add(pages);
+      const orn = new THREE.Mesh(new THREE.CircleGeometry(0.05, 8), new THREE.MeshStandardMaterial({ color: 0xe1b04a, metalness: 0.6, roughness: 0.3 }));
+      orn.position.z = 0.032;
+      book.add(orn);
+      book.position.set(0.06, -0.4, 0.1);
+      book.rotation.set(0.2, 0.3, 0.2);
+      sh.add(book);
+      sh.userData.holding = true;
+    }
     g.add(sh);
     arms.push(sh);
   }
@@ -279,6 +390,14 @@ export function makeCharacter(kind: CharKind) {
       tail.position.set(-0.24, -0.28, -0.2);
       tail.rotation.set(0.25, 0.4, 0.12);
       head.add(tail);
+    } else if (kind === "boy") {
+      // طاقية بيضا منقوشة
+      const kt = kufiTex();
+      kt.wrapS = THREE.RepeatWrapping;
+      const kufi = new THREE.Mesh(new THREE.SphereGeometry(0.335, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.42), new THREE.MeshStandardMaterial({ map: kt, roughness: 0.8 }));
+      kufi.position.y = 0.04;
+      kufi.rotation.x = -0.12;
+      head.add(kufi);
     } else {
       // عصابة خضرا «يا حسين»
       const bt = embroidery("#0f6b3a", "#e1b04a", "يا حسين");
@@ -291,7 +410,10 @@ export function makeCharacter(kind: CharKind) {
     }
   } else {
     // حجاب أسود يلف الراس والرقبة، والوجه مفتوح
-    const hij = new THREE.MeshStandardMaterial({ map: damask(), roughness: 0.8, side: THREE.DoubleSide });
+    const hij =
+      kind === "girl"
+        ? new THREE.MeshStandardMaterial({ map: floral(fit!.b, ["#ffffff", fit!.a, "#7cc6f0"]), roughness: 0.8, side: THREE.DoubleSide })
+        : new THREE.MeshStandardMaterial({ map: damask(), roughness: 0.8, side: THREE.DoubleSide });
     const hood = new THREE.Mesh(new THREE.SphereGeometry(0.35, 36, 26, Math.PI / 2 + 0.85, Math.PI * 2 - 1.7, 0, Math.PI * 0.82), hij);
     hood.scale.set(1, 1.02, 1);
     hood.position.set(0, 0.01, -0.02);
@@ -325,7 +447,7 @@ export function makeCharacter(kind: CharKind) {
     const s = Math.sin(t * 10 * speed) * walk;
     legs[0].rotation.x = s * 0.7;
     legs[1].rotation.x = -s * 0.7;
-    arms[0].rotation.x = -s * 0.6;
+    arms[0].rotation.x = arms[0].userData.holding ? -0.9 - s * 0.15 : -s * 0.6;
     arms[1].rotation.x = s * 0.6;
     body.rotation.y = s * 0.06;
     head.rotation.z = Math.sin(t * 1.6) * 0.03 * (1 - walk);

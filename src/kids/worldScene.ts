@@ -16,6 +16,8 @@ type Opts = {
   place: PlaceId;
   gender: Gender;
   helperCut: string;
+  guide: "ali" | "fatima";
+  look?: { skin: number; outfit: number };
   helperColor: string;
   name: string;
   onStation: (id: string) => void;
@@ -628,7 +630,7 @@ export function startWorld(canvas: HTMLCanvasElement, opts: Opts) {
   }
 
   // الطفل والمساعد
-  const kid = makeCharacter(opts.gender);
+  const kid = makeCharacter(opts.gender, opts.look);
   const [sx, sz] = PLACES[opts.place].spawn;
   kid.group.position.set(sx, 0, sz);
   kid.group.rotation.y = Math.PI;
@@ -638,7 +640,7 @@ export function startWorld(canvas: HTMLCanvasElement, opts: Opts) {
   nameTag.position.y = 1.95;
   kid.group.add(nameTag);
 
-  const helperChar = makeCharacter(opts.gender === "boy" ? "ali" : "fatima");
+  const helperChar = makeCharacter(opts.guide);
   const helper = helperChar.group;
   helper.position.set(sx + 1.1, 0, sz + 0.5);
   helper.rotation.y = Math.PI;

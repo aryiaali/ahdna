@@ -2,27 +2,48 @@
 
 export type Gender = "boy" | "girl";
 
-export type Kid = { name: string; gender: Gender; stars: number; done: string[]; place?: PlaceId };
+export type GuideId = "ali" | "fatima";
+export type Kid = {
+  name: string;
+  gender: Gender;
+  stars: number;
+  done: string[];
+  place?: PlaceId;
+  guide?: GuideId; // المرشد اللي اختاره الطفل
+  look?: { skin: number; outfit: number };
+};
 
 export type Helper = {
   name: string;
   cut: string; // الشخصية مقصوصة بدون خلفية (تطلع واقفة بالعالم وبالواجهات)
   color: string;
+  id?: GuideId;
+  title?: string;
+  traits?: string[];
 };
 
 // المساعد: علي للولد، فاطمة للبنت
 export const HELPERS: Record<Gender, Helper> = {
   boy: {
+    id: "ali",
     name: "علي",
+    title: "المرشد علي",
     cut: "/kids/ali-cut.webp",
     color: "#168a45",
+    traits: ["يساعدك في مهام السلام", "شجاع وحكيم", "يبادر بالسلام"],
   },
   girl: {
+    id: "fatima",
     name: "فاطمة",
+    title: "المرشدة فاطمة",
     cut: "/kids/fatima-cut.webp",
     color: "#c8336b",
+    traits: ["ترشدك لآداب الكلام واللطف", "ذكية ومحبوبة", "تنشر السلام والابتسامة"],
   },
 };
+
+// المرشد: اللي اختاره الطفل، ولو ما اختار (لاعب قديم) نفس جنسه
+export const guideOf = (k: Kid): Helper => (k.guide ? (k.guide === "ali" ? HELPERS.boy : HELPERS.girl) : HELPERS[k.gender]);
 
 export type PlaceId = "hub" | "karbala" | "najaf";
 
