@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import Link from "./Link";
 import { useApp } from "./AppData";
 import { countOn } from "@/lib/stats";
-import { fmtNum } from "@/lib/dates";
+import { addDays, diffDays, fmtDay, fmtNum, tawassulWeek } from "@/lib/dates";
+import { POINTS } from "@/lib/score";
 import { MAX_COUNT, type Kind } from "@/lib/types";
 import { TEXTS, type ReadSlug } from "@/lib/texts";
 
@@ -15,9 +16,12 @@ const SIZE_KEY = "ahdna:readSize";
 export default function Reader({ slug }: { slug: ReadSlug }) {
   const t = TEXTS[slug];
   const { me, index, today, setCount } = useApp();
-  // التوسل ما ينحسب في العبادات اليومية، بس يتقرا
   const kind = slug in MAX_COUNT ? (slug as Kind) : null;
-  const n = kind ? countOn(index, me.id, kind, today) : 0;
+  // التوسل مرة بالأسبوع: إذا انقرأ من يوم الثلاثاء لليوم، يظل محسوب لين الثلاثاء الجاي
+  const week = tawassulWeek(today);
+  const weekDone = slug === "tawassul" && Array.from({ length: diffDays(today, week.start) + 1 }, (_, i) => addDays(week.start, i))
+    .some((d) => countOn(index, me.id, "tawassul", d) > 0);
+  const n = kind ? (weekDone ? 1 : countOn(index, me.id, kind, today)) : 0;
   const [size, setSize] = useState(2);
   const [taps, setTaps] = useState<Record<string, number>>({});
   const [busy, setBusy] = useState(false);
@@ -148,10 +152,14 @@ export default function Reader({ slug }: { slug: ReadSlug }) {
           );
         })()}
         {!t.chapters && <div className="card mt-10 p-5 text-center">
-          {n > 0 && <p className="mb-3 font-serif text-xl">تقبّل الله 🤍 {slug === "layl" ? "انسجّلت صلاة الليل اليوم" : `مسجّلة اليوم ${n > 1 ? `×${fmtNum(n)}` : ""}`}</p>}
+          {slug === "tawassul" ? (
+            weekDone
+              ? <p className="mb-3 font-serif text-xl">تقبّل الله 🤍 قرأته هالأسبوع، و+{fmtNum(POINTS.tawassul)} نقطة محسوبة لك<small className="mt-1 block font-sans text-sm text-mute">يرجع يتسجّل يوم {fmtDay(week.next, { weekday: "long", day: "numeric", month: "long" })}</small></p>
+              : <p className="mb-3 text-sm text-mute">دعاء التوسل مرة بالأسبوع = {fmtNum(POINTS.tawassul)} نقطة، من الثلاثاء للثلاثاء</p>
+          ) : n > 0 && <p className="mb-3 font-serif text-xl">تقبّل الله 🤍 {slug === "layl" ? "انسجّلت صلاة الليل اليوم" : `مسجّلة اليوم ${n > 1 ? `×${fmtNum(n)}` : ""}`}</p>}
           {kind && n < MAX_COUNT[kind] && (
             <button className="btn-solid w-full py-3 text-lg" onClick={record} disabled={busy}>
-              {n ? "قرأتها مرة ثانية، سجّلها" : `خلصت ${t.title}، سجّلها ✓`}
+              {slug === "tawassul" ? `خلصت ${t.title}، سجّله ✓ +${fmtNum(POINTS.tawassul)} نقطة` : n ? "قرأتها مرة ثانية، سجّلها" : `خلصت ${t.title}، سجّلها ✓`}
             </button>
           )}
           <Link href={t.back ?? "/"} className="btn mt-3 w-full">{t.back ? "رجوع" : "الرجوع للرئيسية"}</Link>

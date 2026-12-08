@@ -4,10 +4,11 @@ import { useApp } from "./AppData";
 import Avatar, { displayName } from "./Avatar";
 import BeadRing from "./BeadRing";
 import TodayCard from "./TodayCard";
+import { POINTS } from "@/lib/score";
 import { AmaalTile } from "./AmaalToday";
 import { GalleryTile } from "./Gallery";
 import ConfirmFromNotification from "./ConfirmFromNotification";
-import { addDays, diffDays, fmtDay, fmtHijri, fmtNum } from "@/lib/dates";
+import { tawassulWeek, addDays, diffDays, fmtDay, fmtHijri, fmtNum } from "@/lib/dates";
 import { countOn, streak, totals } from "@/lib/stats";
 import { KINDS } from "@/lib/types";
 import { READ_SLUGS, TEXTS } from "@/lib/texts";
@@ -21,6 +22,8 @@ const COLOR = { ashura: "var(--ashura)", ahd: "var(--ahd)", zahra: "var(--zahra)
 export default function Dashboard() {
   const { me, settings, members, index, today, synced, error, circle, circles } = useApp();
   const now = new Date();
+  const tw = tawassulWeek(today);
+  const tawassulDone = Array.from({ length: diffDays(today, tw.start) + 1 }, (_, i) => addDays(tw.start, i)).some((d) => countOn(index, me.id, "tawassul", d) > 0);
   const tawassulNight = (now.getDay() === 2 && now.getHours() >= 15) || (now.getDay() === 3 && now.getHours() < 5);
   const ids = members.map((m) => m.id);
   // المسبحة والجدول: شخصين مع بعض، وفي المجموعات الأكبر كل واحد يشوف نفسه (المنصة فيها الكل)
@@ -104,7 +107,7 @@ export default function Dashboard() {
             <span className="text-3xl" aria-hidden>🌙</span>
             <span className="flex-1">
               <b className="block font-serif text-2xl">الليلة ليلة الأربعاء</b>
-              <small className="text-mute">يُستحب فيها دعاء التوسل، اضغط واقرأه</small>
+              <small className="text-mute">{tawassulDone ? `✓ قرأت دعاء التوسل هالأسبوع · +${fmtNum(POINTS.tawassul)} نقطة` : `يُستحب فيها دعاء التوسل، اقرأه و+${fmtNum(POINTS.tawassul)} نقطة`}</small>
             </span>
             <span className="text-ahd" aria-hidden>←</span>
           </Link>

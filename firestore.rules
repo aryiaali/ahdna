@@ -111,7 +111,7 @@ service cloud.firestore {
         return isMember(cid)
           && data().keys().hasOnly(['uid', 'kind', 'day', 'count', 'firstAt', 'lastAt'])
           && data().uid == me()
-          && data().kind in ['ashura', 'ahd', 'zahra', 'layl', 'riwaya', 'amal']
+          && data().kind in ['ashura', 'ahd', 'zahra', 'layl', 'riwaya', 'amal', 'tawassul']
           && isDay(data().day)
           && data().count is int
           && data().count >= 1

@@ -20,6 +20,12 @@ export const addDays = (k: string, n: number) => {
 export const diffDays = (a: string, b: string) =>
   Math.round((fromKey(a).getTime() - fromKey(b).getTime()) / 86_400_000);
 
+/** أسبوع التوسل: يبدأ يوم الثلاثاء (ليلة الأربعاء) لين الاثنين اللي بعده */
+export const tawassulWeek = (k: string) => {
+  const start = addDays(k, -((fromKey(k).getDay() - 2 + 7) % 7));
+  return { start, next: addDays(start, 7) };
+};
+
 export const fmtNum = (n: number) => n.toLocaleString("ar-SA");
 
 export const fmtDay = (k: string, opts: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", month: "short" }) =>
