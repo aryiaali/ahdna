@@ -9,6 +9,7 @@ import { DUA_SLUGS, DUAS } from "@/lib/duas";
 import { displayName } from "./Avatar";
 import { fmtNum } from "@/lib/dates";
 import { hikmaOf } from "@/lib/hikam";
+import { riwayaOf } from "@/lib/kamil";
 
 type Note = { id: string; uid: string; text: string; at: Timestamp | null };
 const CHIPS = ["أنا فخورة فيك 🤍", "الله يقوّيك", "أنا معك دايماً", "ادعيلي", "تعبان اليوم", "احتاج أسمع صوتك"];
@@ -18,9 +19,12 @@ export default function Support() {
   const { me, members, today, circle } = useApp();
   const [shift, setShift] = useState(0);
   const h = hikmaOf(today, shift);
+  const [rshift, setRshift] = useState(0);
+  const r = riwayaOf(today, rshift);
   const [notes, setNotes] = useState<Note[]>([]);
   const [text, setText] = useState("");
   const [err, setErr] = useState("");
+  const sendLabel = members.length === 2 ? (me.name === "آريا" ? "أرسلها له 🤍" : me.name === "سيد محمد" ? "أرسلها لها 🤍" : "أرسلها 🤍") : "أرسلها للمجموعة 🤍";
   const end = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -64,7 +68,22 @@ export default function Support() {
             <p className="mt-2 text-sm text-band-mute">— أمير المؤمنين علي عليه السلام</p>
             <div className="mt-4 flex flex-wrap gap-2">
               <button onClick={() => setShift((v) => v + 1)} className="rounded-full border border-white/25 px-4 py-2 text-sm">حكمة ثانية ↻</button>
-              <button onClick={() => send(`«${h.ar.replace(/[.،]$/, "")}»\n— أمير المؤمنين ع، نهج البلاغة ${fmtNum(h.n)}`)} className="rounded-full border border-white/25 px-4 py-2 text-sm">{members.length === 2 ? (me.name === "آريا" ? "أرسلها له 🤍" : me.name === "سيد محمد" ? "أرسلها لها 🤍" : "أرسلها 🤍") : "أرسلها للمجموعة 🤍"}</button>
+              <button onClick={() => send(`«${h.ar.replace(/[.،]$/, "")}»\n— أمير المؤمنين ع، نهج البلاغة ${fmtNum(h.n)}`)} className="rounded-full border border-white/25 px-4 py-2 text-sm">{sendLabel}</button>
+            </div>
+          </figure>
+
+          {/* روايات من كامل الزيارات */}
+          <figure className="mt-4 rounded-3xl border border-white/15 bg-white/5 p-5">
+            <figcaption className="flex items-center justify-between gap-2 text-sm text-band-mute">
+              <span>🕊️ {rshift ? "رواية أخرى" : "رواية اليوم"}</span>
+              <span>كامل الزيارات لابن قولويه</span>
+            </figcaption>
+            <blockquote className="mt-3 font-serif text-xl leading-[1.9] sm:text-2xl">«{r.ar.replace(/[.،]$/, "")}»</blockquote>
+            <p className="mt-2 text-sm text-band-mute">— {r.by}</p>
+            <p className="text-xs text-band-mute/80">باب: {r.bab}</p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <button onClick={() => setRshift((v) => v + 1)} className="rounded-full border border-white/25 px-4 py-2 text-sm">رواية ثانية ↻</button>
+              <button onClick={() => send(`«${r.ar.replace(/[.،]$/, "")}»\n— ${r.by}، كامل الزيارات`)} className="rounded-full border border-white/25 px-4 py-2 text-sm">{sendLabel}</button>
             </div>
           </figure>
 
