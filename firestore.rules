@@ -1,110 +1,170 @@
 rules_version = '2';
 
+// عهدنا: كل مجموعة (لين ١٠ أشخاص) لها بياناتها، وما يشوفها إلا أعضاؤها.
+// الانضمام يحتاج كود الدعوة: عضو المجموعة يحفظ الكود في مستنده، والكود لازم يطابق كود المجموعة.
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    function isUs() {
-      return request.auth != null
-        && request.auth.token.email_verified == true
-        && request.auth.token.email.lower() in [
-          'first.person@gmail.com',
-          'second.person@gmail.com'
-        ];
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function data() { return request.resource.data; }
+    function isDay(v) { return v is string && v.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'); }
+    function circlePath(cid) { return /databases/$(database)/documents/circles/$(cid); }
+    function memberPath(cid, uid) { return /databases/$(database)/documents/circles/$(cid)/members/$(uid); }
+    function isMember(cid) { return signedIn() && exists(memberPath(cid, me())); }
+    function validName(n) { return n is string && n.size() > 0 && n.size() <= 30; }
+    function validPhoto(d) {
+      return !('photo' in d) || d.photo == null
+        || (d.photo is string && d.photo.size() < 200000 && d.photo.matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+$'));
+    }
+    function validSettings(d) {
+      return isDay(d.cycleStart) && d.hijriOffset is int && d.hijriOffset >= -2 && d.hijriOffset <= 2;
     }
 
-    function isDay(v) {
-      return v is string && v.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
-    }
-
+    // users/{uid}: بس رقم مجموعتي، خاص فيني
     match /users/{uid} {
-      allow read: if isUs();
-      allow create, update: if isUs()
-        && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['name', 'photo', 'updatedAt'])
-        && request.resource.data.name is string
-        && request.resource.data.name.size() <= 30
-        && (!('photo' in request.resource.data)
-            || request.resource.data.photo == null
-            || (request.resource.data.photo is string
-                && request.resource.data.photo.size() < 200000
-                && request.resource.data.photo.matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+$')))
-        && request.resource.data.updatedAt == request.time;
+      allow read: if signedIn() && me() == uid;
+      allow create, update: if signedIn() && me() == uid
+        && data().keys().hasOnly(['circle', 'updatedAt'])
+        && data().updatedAt == request.time
+        && (data().circle == null || (data().circle is string && existsAfter(memberPath(data().circle, uid))));
       allow delete: if false;
     }
 
-    function validReading(id) {
-      return isUs()
-        && request.resource.data.keys().hasOnly(['uid', 'kind', 'day', 'count', 'firstAt', 'lastAt'])
-        && request.resource.data.uid == request.auth.uid
-        && request.resource.data.kind in ['ashura', 'ahd', 'zahra', 'layl']
-        && isDay(request.resource.data.day)
-        && request.resource.data.count is int
-        && request.resource.data.count >= 1
-        && (request.resource.data.count <= 100 || (request.resource.data.kind == 'zahra' && request.resource.data.count <= 1000))
-        && request.resource.data.lastAt == request.time
-        && id == request.auth.uid + '_' + request.resource.data.kind + '_' + request.resource.data.day;
-    }
-    match /readings/{id} {
-      allow read: if isUs();
-      allow create: if validReading(id) && request.resource.data.firstAt == request.time;
-      allow update: if validReading(id) && request.resource.data.firstAt == resource.data.firstAt;
-      allow delete: if isUs() && resource.data.uid == request.auth.uid;
+    // codes/{CODE}: يوصّل كود الدعوة للمجموعة. ينقرأ بالكود بس، ما ينعرض كقائمة
+    match /codes/{code} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn()
+        && code.matches('^[A-HJ-NP-Z2-9]{6}$')
+        && data().keys().hasOnly(['circle'])
+        && !exists(circlePath(data().circle))
+        && getAfter(circlePath(data().circle)).data.owner == me()
+        && getAfter(circlePath(data().circle)).data.code == code;
+      allow update, delete: if false;
     }
 
-    match /settings/shared {
-      allow read: if isUs();
-      allow create, update: if isUs()
-        && request.resource.data.keys().hasOnly(['cycleStart', 'hijriOffset'])
-        && isDay(request.resource.data.cycleStart)
-        && request.resource.data.hijriOffset is int
-        && request.resource.data.hijriOffset >= -2
-        && request.resource.data.hijriOffset <= 2;
+    match /circles/{cid} {
+      allow read: if isMember(cid);
+      // إنشاء مجموعة: صاحبها أول عضو
+      allow create: if signedIn()
+        && data().keys().hasOnly(['name', 'code', 'owner', 'createdAt', 'cycleStart', 'hijriOffset', 'memberCount'])
+        && data().name is string && data().name.size() > 0 && data().name.size() <= 40
+        && data().code is string && data().code.matches('^[A-HJ-NP-Z2-9]{6}$')
+        && data().owner == me()
+        && data().createdAt == request.time
+        && validSettings(data())
+        && data().memberCount == 1
+        && existsAfter(memberPath(cid, me()))
+        && getAfter(/databases/$(database)/documents/codes/$(data().code)).data.circle == cid;
+      allow update: if (
+          // الأعضاء يغيّرون الاسم والأربعين والتاريخ الهجري
+          isMember(cid)
+          && data().diff(resource.data).affectedKeys().hasOnly(['name', 'cycleStart', 'hijriOffset'])
+          && data().name is string && data().name.size() > 0 && data().name.size() <= 40
+          && validSettings(data())
+        ) || (
+          // انضمام: العدد يزيد واحد، والحد ١٠
+          signedIn() && !isMember(cid)
+          && data().diff(resource.data).affectedKeys().hasOnly(['memberCount'])
+          && resource.data.memberCount < 10
+          && data().memberCount == resource.data.memberCount + 1
+          && existsAfter(memberPath(cid, me()))
+        ) || (
+          // مغادرة: العدد ينقص واحد
+          isMember(cid)
+          && data().diff(resource.data).affectedKeys().hasOnly(['memberCount'])
+          && data().memberCount == resource.data.memberCount - 1
+          && !existsAfter(memberPath(cid, me()))
+        );
       allow delete: if false;
+
+      match /members/{uid} {
+        allow read: if isMember(cid);
+        allow create: if signedIn() && me() == uid
+          && data().keys().hasOnly(['name', 'photo', 'updatedAt', 'code'])
+          && validName(data().name) && validPhoto(data())
+          && data().updatedAt == request.time
+          && data().code == getAfter(circlePath(cid)).data.code
+          && (
+            // صاحب المجموعة وهو ينشئها
+            (!exists(circlePath(cid)) && getAfter(circlePath(cid)).data.owner == uid)
+            // أو منضم بالكود، والعدد زاد معه
+            || (exists(circlePath(cid)) && getAfter(circlePath(cid)).data.memberCount == get(circlePath(cid)).data.memberCount + 1)
+          );
+        allow update: if isMember(cid) && me() == uid
+          && data().keys().hasOnly(['name', 'photo', 'updatedAt', 'code'])
+          && data().code == resource.data.code
+          && validName(data().name) && validPhoto(data())
+          && data().updatedAt == request.time;
+        allow delete: if isMember(cid) && me() == uid
+          && getAfter(circlePath(cid)).data.memberCount == get(circlePath(cid)).data.memberCount - 1;
+      }
+
+      function validReading(id) {
+        return isMember(cid)
+          && data().keys().hasOnly(['uid', 'kind', 'day', 'count', 'firstAt', 'lastAt'])
+          && data().uid == me()
+          && data().kind in ['ashura', 'ahd', 'zahra', 'layl']
+          && isDay(data().day)
+          && data().count is int
+          && data().count >= 1
+          && (data().count <= 100 || (data().kind == 'zahra' && data().count <= 1000))
+          && data().lastAt == request.time
+          && id == me() + '_' + data().kind + '_' + data().day;
+      }
+      match /readings/{id} {
+        allow read: if isMember(cid);
+        allow create: if validReading(id) && data().firstAt == request.time;
+        allow update: if validReading(id) && data().firstAt == resource.data.firstAt;
+        allow delete: if isMember(cid) && resource.data.uid == me();
+      }
+
+      match /wird/{id} {
+        allow read: if isMember(cid);
+        allow create, update: if isMember(cid)
+          && data().keys().hasOnly(['uid', 'day', 'counts', 'labels', 'at'])
+          && data().uid == me()
+          && isDay(data().day)
+          && id == me() + '_' + data().day
+          && data().counts is map && data().counts.size() <= 60
+          && data().labels is map && data().labels.size() <= 60
+          && data().at == request.time;
+        allow delete: if isMember(cid) && resource.data.uid == me();
+      }
+
+      match /notes/{id} {
+        allow read: if isMember(cid);
+        allow create: if isMember(cid)
+          && data().keys().hasOnly(['uid', 'text', 'at'])
+          && data().uid == me()
+          && data().text is string && data().text.size() > 0 && data().text.size() <= 1000
+          && data().at == request.time;
+        allow update: if false;
+        allow delete: if isMember(cid) && resource.data.uid == me();
+      }
+
+      // أشياء خاصة بالمجموعة (مثل صورة المفاجأة)، تنحط من لوحة التحكم بس
+      match /private/{doc} {
+        allow read: if isMember(cid);
+        allow write: if false;
+      }
     }
 
     match /reminders/{uid} {
-      allow read, delete: if isUs() && request.auth.uid == uid;
-      allow create, update: if isUs()
-        && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['enabled', 'start', 'end', 'tz', 'tokens'])
-        && request.resource.data.enabled is bool
-        && request.resource.data.start is int
-        && request.resource.data.end is int
-        && request.resource.data.start >= 0
-        && request.resource.data.end <= 23
-        && request.resource.data.start <= request.resource.data.end
-        && request.resource.data.tz is string
-        && request.resource.data.tz.size() <= 64
-        && request.resource.data.tokens is list
-        && request.resource.data.tokens.size() <= 5;
-    }
-
-    match /notes/{id} {
-      allow read: if isUs();
-      allow create: if isUs()
-        && request.resource.data.keys().hasOnly(['uid', 'text', 'at'])
-        && request.resource.data.uid == request.auth.uid
-        && request.resource.data.text is string
-        && request.resource.data.text.size() > 0
-        && request.resource.data.text.size() <= 1000
-        && request.resource.data.at == request.time;
-      allow update: if false;
-      allow delete: if isUs() && resource.data.uid == request.auth.uid;
-    }
-
-    match /wird/{id} {
-      allow read: if isUs();
-      allow create, update: if isUs()
-        && request.resource.data.keys().hasOnly(['uid', 'day', 'counts', 'labels', 'at'])
-        && request.resource.data.uid == request.auth.uid
-        && isDay(request.resource.data.day)
-        && id == request.auth.uid + '_' + request.resource.data.day
-        && request.resource.data.counts is map
-        && request.resource.data.counts.size() <= 60
-        && request.resource.data.labels is map
-        && request.resource.data.labels.size() <= 60
-        && request.resource.data.at == request.time;
-      allow delete: if isUs() && resource.data.uid == request.auth.uid;
+      allow read, delete: if signedIn() && me() == uid;
+      allow create, update: if signedIn() && me() == uid
+        && data().keys().hasOnly(['enabled', 'start', 'end', 'tz', 'tokens'])
+        && data().enabled is bool
+        && data().start is int
+        && data().end is int
+        && data().start >= 0
+        && data().end <= 23
+        && data().start <= data().end
+        && data().tz is string
+        && data().tz.size() <= 64
+        && data().tokens is list
+        && data().tokens.size() <= 5;
     }
 
     match /{document=**} {

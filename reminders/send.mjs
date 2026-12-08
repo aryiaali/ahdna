@@ -47,17 +47,18 @@ async function send(remRef, tokens, data, label) {
 }
 
 const now = process.env.NOW ? new Date(process.env.NOW) : new Date();
-const [remSnap, usersSnap] = await Promise.all([
-  db.collection("reminders").where("enabled", "==", true).get(),
-  db.collection("users").get(),
-]);
-const names = Object.fromEntries(usersSnap.docs.map((d) => [d.id, String(d.get("name") || "").trim() || "شريكك"]));
+const remSnap = await db.collection("reminders").where("enabled", "==", true).get();
 
 let sent = 0;
 for (const r of remSnap.docs) {
   const uid = r.id;
   const { start = 3, end = 11, tokens = [] } = r.data();
   if (!tokens.length) continue;
+  // كل واحد في مجموعته: القراءات والأسماء من مجموعته بس
+  const cid = (await db.doc(`users/${uid}`).get()).get("circle");
+  if (!cid) continue;
+  const circle = db.doc(`circles/${cid}`);
+  const names = Object.fromEntries((await circle.collection("members").get()).docs.map((d) => [d.id, String(d.get("name") || "").trim() || "عضو"]));
   const tz = validTz(r.get("tz"));
   const { day, minutes } = localNow(now, tz);
   const hhmm = `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`;
@@ -67,20 +68,21 @@ for (const r of remSnap.docs) {
   const state = (await stateRef.get()).data() ?? {};
   const st = state.day === day ? state : { day, sentCount: 0, lastSentAt: null, partnerNotified: {} };
 
-  const todays = await db.collection("readings").where("day", "==", day).get();
+  const todays = await circle.collection("readings").where("day", "==", day).get();
   const mine = (k) => todays.docs.some((d) => d.get("uid") === uid && d.get("kind") === k);
-  const partnerDoc = (k) => todays.docs.find((d) => d.get("uid") !== uid && d.get("kind") === k);
+  const others = (k) => todays.docs.filter((d) => d.get("uid") !== uid && d.get("kind") === k && names[d.get("uid")]);
+  const partnerDoc = (k) => others(k)[0];
 
-  // ٢) تأكيد قراءة الشريك
-  for (const kind of ["ahd", "ashura"]) {
-    const p = partnerDoc(kind);
-    if (!p || st.partnerNotified?.[kind]) continue;
+  // ٢) تأكيد قراءة أفراد المجموعة (إشعار لكل واحد مرة باليوم)
+  for (const kind of ["ahd", "ashura"]) for (const p of others(kind)) {
+    const key = `${kind}:${p.get("uid")}`;
+    if (st.partnerNotified?.[key]) continue;
     const at = p.get("firstAt")?.toDate?.();
     const ok = await send(r.ref, tokens, {
       type: "partner", kind, title: `${TITLES[kind]} ✓`,
       body: `تمّت قراءة ${names[p.get("uid")] || "شريكك"} ل${TITLES[kind]}${at ? ` الساعة ${fmtTime(at, tz)}` : ""}`,
     }, `تأكيد ${kind}`);
-    if (ok) { st.partnerNotified = { ...st.partnerNotified, [kind]: true }; sent++; }
+    if (ok) { st.partnerNotified = { ...st.partnerNotified, [key]: true }; sent++; }
   }
 
   // ١) تذكير دعاء العهد كل ساعة لين يقرأ

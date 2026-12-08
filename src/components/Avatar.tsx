@@ -15,4 +15,4 @@ export default function Avatar({ p, size = 48 }: { p: Profile; size?: number }) 
 }
 
 export const displayName = (p: Profile | undefined, meId: string) =>
-  p?.name?.trim() || (p?.id === meId ? "أنا" : "الشريك");
+  p?.name?.trim() || (p?.id === meId ? "أنا" : "عضو");

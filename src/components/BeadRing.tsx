@@ -7,7 +7,7 @@ import type { Kind } from "@/lib/types";
 const N = 40, CX = 160, CY = 160, R = 128, r = 11;
 
 /**
- * مسبحة الأربعين: كل خرزة يوم، نصفها الأيمن للشخص الأول والأيسر للثاني.
+ * مسبحة الأربعين: كل خرزة يوم، نصفها الأيمن للشخص الأول والأيسر للثاني (أو كاملة إذا شخص واحد).
  * الرقم في الوسط = أيام قرأ فيها الجميع.
  */
 export default function BeadRing({
@@ -38,14 +38,14 @@ export default function BeadRing({
           <g key={bd.day} opacity={bd.future ? 0.4 : 1}>
             <title>{bd.day}</title>
             <circle cx={bd.x} cy={bd.y} r={r} fill="var(--empty)" />
-            {bd.hasA && <path d={`M${top}A${r} ${r} 0 0 1 ${bottom}Z`} fill={color} />}
+            {bd.hasA && (b ? <path d={`M${top}A${r} ${r} 0 0 1 ${bottom}Z`} fill={color} /> : <circle cx={bd.x} cy={bd.y} r={r} fill={color} />)}
             {bd.hasB && <path d={`M${top}A${r} ${r} 0 0 0 ${bottom}Z`} fill={color} opacity={0.6} />}
             {bd.isToday && <circle cx={bd.x} cy={bd.y} r={r + 4} fill="none" stroke="var(--ink)" strokeWidth={1.5} />}
           </g>
         );
       })}
       <text x={CX} y={CY + 4} textAnchor="middle" fontSize={64} fontWeight={600} fill="var(--ink)">{fmtNum(together)}</text>
-      <text x={CX} y={CY + 40} textAnchor="middle" fontSize={15} fill="var(--mute)">من ٤٠ يوماً مع بعض</text>
+      <text x={CX} y={CY + 40} textAnchor="middle" fontSize={15} fill="var(--mute)">{b ? "من ٤٠ يوماً مع بعض" : "من ٤٠ يوماً"}</text>
     </svg>
   );
 }

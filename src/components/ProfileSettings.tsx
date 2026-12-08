@@ -4,7 +4,8 @@ import { useRef, useState } from "react";
 import { useApp, SignOutButton } from "./AppData";
 import Avatar, { displayName } from "./Avatar";
 import ReminderSettings from "./ReminderSettings";
-import { fmtDay, todayKey } from "@/lib/dates";
+import { fmtDay, fmtNum, todayKey } from "@/lib/dates";
+import { inviteLink, MAX_MEMBERS } from "@/lib/circle";
 
 /**
  * يقص الصورة مربعة ويصغّرها لـ 256px ويرجعها data URL.
@@ -24,7 +25,9 @@ async function toAvatarDataUrl(file: File): Promise<string> {
 }
 
 export default function ProfileSettings() {
-  const { me, members, settings, updateProfile, updateSettings } = useApp();
+  const { me, members, circle, settings, updateProfile, updateSettings, leave } = useApp();
+  const [group, setGroup] = useState(circle.name);
+  const [confirmLeave, setConfirmLeave] = useState(false);
   const [name, setName] = useState(me.name);
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
@@ -56,7 +59,7 @@ export default function ProfileSettings() {
           </div>
         </div>
         <form className="grid gap-2" onSubmit={(e) => { e.preventDefault(); run("تم حفظ الاسم", () => updateProfile({ name: name.trim() })); }}>
-          <label htmlFor="nm" className="text-sm">الاسم اللي يشوفه شريكك</label>
+          <label htmlFor="nm" className="text-sm">الاسم اللي تشوفه مجموعتك</label>
           <div className="flex gap-2">
             <input id="nm" className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={30} />
             <button className="btn-solid shrink-0" disabled={busy || !name.trim() || name.trim() === me.name}>حفظ</button>
@@ -67,16 +70,38 @@ export default function ProfileSettings() {
 
       <ReminderSettings />
 
-      <section className="card grid gap-3 p-5">
-        <h2 className="font-serif text-2xl font-bold">احنا</h2>
+      <section className="card grid gap-4 p-5">
+        <h2 className="font-serif text-2xl font-bold">مجموعتنا</h2>
+        <form className="grid gap-2" onSubmit={(e) => { e.preventDefault(); run("تم حفظ اسم المجموعة", () => updateSettings({ name: group.trim() })); }}>
+          <label htmlFor="gn" className="text-sm">اسم المجموعة</label>
+          <div className="flex gap-2">
+            <input id="gn" className="input" value={group} onChange={(e) => setGroup(e.target.value)} maxLength={40} />
+            <button className="btn-solid shrink-0" disabled={busy || !group.trim() || group.trim() === circle.name}>حفظ</button>
+          </div>
+        </form>
         <ul className="grid gap-2">
           {members.map((m) => (
             <li key={m.id} className="flex items-center gap-3"><Avatar p={m} size={36} /> {displayName(m, me.id)}</li>
           ))}
         </ul>
-        {members.length < 2 && (
-          <p className="text-sm text-mute">أرسل رابط التطبيق لشريكك، ويدخل بحساب Google اللي إيميله مكتوب في قواعد الحماية.</p>
-        )}
+        {members.length < MAX_MEMBERS ? (
+          <div className="grid gap-2 rounded-2xl bg-empty/50 p-4">
+            <p className="text-sm">ادعُ أهلك (لين {fmtNum(MAX_MEMBERS)} أشخاص): يفتحون التطبيق، يدخلون بحساب Google، ويكتبون الكود:</p>
+            <p dir="ltr" className="select-all text-center font-mono text-3xl font-bold tracking-[.3em]">{circle.code}</p>
+            <Invite code={circle.code} name={circle.name} />
+          </div>
+        ) : <p className="text-sm text-mute">المجموعة مكتملة ({fmtNum(MAX_MEMBERS)} أشخاص).</p>}
+        {!confirmLeave
+          ? <button className="btn text-mute" onClick={() => setConfirmLeave(true)}>اطلع من المجموعة</button>
+          : (
+            <div className="grid gap-2 rounded-2xl border border-ashura/40 p-3">
+              <p className="text-sm">متأكد؟ قراءاتك تبقى في المجموعة، وتقدر ترجع لها بنفس الكود.</p>
+              <div className="flex gap-2">
+                <button className="btn-solid flex-1" disabled={busy} onClick={() => run("طلعت من المجموعة", leave)}>نعم، اطلع</button>
+                <button className="btn flex-1" onClick={() => setConfirmLeave(false)}>إلغاء</button>
+              </div>
+            </div>
+          )}
       </section>
 
       <section className="card grid gap-3 p-5">
@@ -97,5 +122,23 @@ export default function ProfileSettings() {
 
       <div className="pb-6"><SignOutButton className="btn w-full" /></div>
     </main>
+  );
+}
+
+function Invite({ code, name }: { code: string; name: string }) {
+  const [done, setDone] = useState("");
+  const link = inviteLink(code);
+  const text = `تعال معنا في «${name}» على تطبيق عهدنا 🤍\nكود المجموعة: ${code}\n${link}`;
+  async function share() {
+    try {
+      if (navigator.share) { await navigator.share({ title: "عهدنا", text }); return; }
+      await navigator.clipboard.writeText(text); setDone("انتسخ ✓");
+    } catch { /* سكّر نافذة المشاركة */ }
+  }
+  return (
+    <div className="flex gap-2">
+      <button className="btn-solid flex-1" onClick={share}>أرسل الدعوة</button>
+      <button className="btn flex-1" onClick={async () => { try { await navigator.clipboard.writeText(link); setDone("انتسخ ✓"); } catch {} }}>{done || "انسخ الرابط"}</button>
+    </div>
   );
 }

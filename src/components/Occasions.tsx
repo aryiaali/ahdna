@@ -124,7 +124,7 @@ export default function Occasions() {
         <section className="card mt-8 grid gap-3 p-5">
           <h2 className="font-serif text-2xl font-bold">ضبط التاريخ الهجري</h2>
           <p className="text-sm text-mute">
-            التواريخ محسوبة على تقويم أم القرى. إذا رؤية الهلال عندكم مختلفة، عدّلها هنا وتتغيّر لكم انتم الاثنين.
+            التواريخ محسوبة على تقويم أم القرى. إذا رؤية الهلال عندكم مختلفة، عدّلها هنا وتتغيّر لكل المجموعة.
           </p>
           <div className="flex items-center gap-3">
             <button className="btn w-11 px-0" onClick={() => setOffset(offset - 1)} disabled={saving || offset <= -2} aria-label="يوم أقل">−</button>

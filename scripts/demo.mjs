@@ -12,7 +12,10 @@ const PROJECT = "demo-ahdna";
 export const DEMO = [
   { uid: "demo-aria", email: "aria@demo.test", name: "آريا" },
   { uid: "demo-sayed", email: "sayed@demo.test", name: "سيد محمد" },
+  // بدون مجموعة: عشان تجرّب الانضمام بالكود
+  { uid: "demo-new", email: "new@demo.test", name: "زينب" },
 ];
+const CIRCLE = "demo-circle", CODE = "BAYT23";
 const env = {
   ...process.env,
   NEXT_TELEMETRY_DISABLED: "1",
@@ -29,9 +32,8 @@ const run = (cmd, args) => new Promise((res) => {
 });
 
 if (process.argv[2] !== "inside") {
-  // ١) نفس قواعد الحماية الحقيقية، بس بإيميلات تجريبية
-  const rules = readFileSync(join(root, "firestore.rules"), "utf8")
-    .replace(/email\.lower\(\) in \[[^\]]*\]/, `email.lower() in [${DEMO.map((d) => `'${d.email}'`).join(", ")}]`);
+  // ١) نفس قواعد الحماية الحقيقية
+  const rules = readFileSync(join(root, "firestore.rules"), "utf8");
   mkdirSync(join(root, ".demo"), { recursive: true });
   writeFileSync(join(root, ".demo", "firestore.rules"), rules);
   writeFileSync(join(root, ".demo", "firebase.json"), JSON.stringify({
@@ -75,8 +77,14 @@ const at = (daysAgo, h, m) => { const d = new Date(); d.setDate(d.getDate() - da
 }
 
 const now = new Date();
-for (const p of DEMO) await put(`users/${p.uid}`, { name: p.name, photo: null, updatedAt: now });
-await put("settings/shared", { cycleStart: key(at(12, 0, 0)), hijriOffset: 0 });
+const C = `circles/${CIRCLE}`;
+const inCircle = DEMO.slice(0, 2);
+await put(C, { name: "بيتنا", code: CODE, owner: inCircle[0].uid, createdAt: now, cycleStart: key(at(12, 0, 0)), hijriOffset: 0, memberCount: inCircle.length });
+await put(`codes/${CODE}`, { circle: CIRCLE });
+for (const p of inCircle) {
+  await put(`${C}/members/${p.uid}`, { name: p.name, photo: null, updatedAt: now, code: CODE });
+  await put(`users/${p.uid}`, { circle: CIRCLE, updatedAt: now });
+}
 
 // ١٢ يوم فاتت: سيد محمد يقرأ العهد الفجر غالباً، وآريا الصبح، والزيارة بعض الأيام
 const plan = [
@@ -90,7 +98,7 @@ const plan = [
 if (now > at(0, 4, 20)) plan.push(["demo-sayed", "ahd", 0, 4, 20]);
 for (const [uid, kind, d, h, m] of plan) {
   const t = at(d, h, m), day = key(t);
-  await put(`readings/${uid}_${kind}_${day}`, { uid, kind, day, count: 1, firstAt: t, lastAt: t });
+  await put(`${C}/readings/${uid}_${kind}_${day}`, { uid, kind, day, count: 1, firstAt: t, lastAt: t });
 }
 // أذكار الورد: اليوم وأمس
 for (const [uid, d, counts] of [
@@ -100,7 +108,7 @@ for (const [uid, d, counts] of [
   ["demo-aria", 1, { salawat: 50 }],
 ]) {
   const day = key(at(d, 12, 0));
-  await put(`wird/${uid}_${day}`, { uid, day, counts, labels: {}, at: now });
+  await put(`${C}/wird/${uid}_${day}`, { uid, day, counts, labels: {}, at: now });
 }
-console.log(`\n  ✓ بيانات تجريبية: ${plan.length} قراءة\n  ← افتح http://localhost:3000 واختر «دخول تجريبي»\n`);
+console.log(`\n  ✓ بيانات تجريبية: ${plan.length} قراءة في مجموعة «بيتنا» (الكود ${CODE})\n  ← افتح http://localhost:3000 واختر «دخول تجريبي»\n`);
 process.exit(await run("npx", ["next", "dev", "-p", "3000"]));

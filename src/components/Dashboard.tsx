@@ -21,7 +21,8 @@ export default function Dashboard() {
   const now = new Date();
   const tawassulNight = (now.getDay() === 2 && now.getHours() >= 15) || (now.getDay() === 3 && now.getHours() < 5);
   const ids = members.map((m) => m.id);
-  const pair = members.slice(0, 2);
+  // المسبحة والجدول: شخصين مع بعض، وفي المجموعات الأكبر كل واحد يشوف نفسه (المنصة فيها الكل)
+  const pair = members.length === 2 ? members : [me];
   const dayN = Math.min(40, Math.max(1, diffDays(today, settings.cycleStart) + 1));
   const cycleOver = diffDays(today, settings.cycleStart) >= 40;
   const soon = useMemo(() => upcoming(today, settings.hijriOffset, 60), [today, settings.hijriOffset]);
@@ -80,7 +81,7 @@ export default function Dashboard() {
             })}
             {members.length < 2 && (
               <li className="flex min-h-[60px] items-center rounded-full border border-dashed border-white/30 px-5 text-sm text-band-mute">
-                شريكك يطلع هنا أول ما يسجّل دخول
+                <Link href="/profile" className="underline">ادعُ أهلك من «حسابي» بكود المجموعة</Link>
               </li>
             )}
           </ul>
@@ -132,14 +133,14 @@ export default function Dashboard() {
             </div>
           ))}
         </div>
-        <p className="mt-3 flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm text-mute">
+        {pair.length === 2 && <p className="mt-3 flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm text-mute">
           {pair.map((m, i) => (
             <span key={m.id}>
               <span className="me-1.5 inline-block h-3 w-3 rounded-full bg-ink align-[-1px]" style={{ opacity: i ? 0.6 : 1 }} />
               {i ? "النصف الأيسر" : "النصف الأيمن"}: {displayName(m, me.id)}
             </span>
           ))}
-        </p>
+        </p>}
       </section>
 
       <section className="mx-auto max-w-5xl px-4 pt-10">
@@ -175,7 +176,7 @@ export default function Dashboard() {
               <tr className="text-mute">
                 <th className="px-3 py-2.5 text-start font-medium">اليوم</th>
                 {pair.map((m) => KINDS.map((k) => (
-                  <th key={m.id + k.kind} className="px-3 py-2.5 font-medium whitespace-nowrap">{displayName(m, me.id)} · {k.kind === "ashura" ? "زيارة" : k.kind === "ahd" ? "عهد" : "تسبيحة"}</th>
+                  <th key={m.id + k.kind} className="px-3 py-2.5 font-medium whitespace-nowrap">{pair.length > 1 && `${displayName(m, me.id)} · `}{k.kind === "ashura" ? "زيارة" : k.kind === "ahd" ? "عهد" : k.kind === "layl" ? "صلاة الليل" : "تسبيحة"}</th>
                 )))}
               </tr>
             </thead>

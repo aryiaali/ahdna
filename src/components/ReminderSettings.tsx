@@ -68,7 +68,7 @@ export default function ReminderSettings() {
       <div>
         <h2 className="font-serif text-2xl font-bold">تذكير دعاء العهد</h2>
         <p className="mt-1 text-sm text-mute">
-          إشعار كل ساعة لين تسجّل إنك قرأت. أول ما تسجّل يوقف، ويوصل لشريكك إشعار إنك قرأت.
+          إشعار كل ساعة لين تسجّل إنك قرأت. أول ما تسجّل يوقف، ويوصل لمجموعتك إشعار إنك قرأت.
         </p>
       </div>
 

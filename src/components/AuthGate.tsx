@@ -41,7 +41,7 @@ function SignIn() {
       <div className="w-full max-w-sm text-center">
         <img src="/icon.svg" alt="" className="mx-auto mb-5 h-20 w-20 rounded-3xl" />
         <h1 className="font-serif text-5xl font-bold">عهدنا</h1>
-        <p className="mt-2 text-band-mute">زيارة عاشوراء ودعاء العهد، نحسبها مع بعض</p>
+        <p className="mt-2 text-band-mute">زيارة عاشوراء ودعاء العهد والورد، نحسبها مع أهلنا وأحبابنا</p>
         <button onClick={go} disabled={busy}
           className="mt-10 inline-flex min-h-13 w-full items-center justify-center gap-3 rounded-2xl bg-card px-5 text-lg font-medium text-ink shadow-lg transition active:scale-[.98] disabled:opacity-60">
           <svg viewBox="0 0 48 48" className="h-6 w-6" aria-hidden>
@@ -56,7 +56,7 @@ function SignIn() {
           <div className="mt-6 grid gap-2 rounded-2xl border border-dashed border-white/30 p-4">
             <p className="text-sm text-band-mute">نسخة تجريبية: ادخل باسم</p>
             <div className="grid grid-cols-2 gap-2">
-              {[["demo-aria", "aria@demo.test", "آريا"], ["demo-sayed", "sayed@demo.test", "سيد محمد"]].map(([uid, email, name]) => (
+              {[["demo-aria", "aria@demo.test", "آريا"], ["demo-sayed", "sayed@demo.test", "سيد محمد"], ["demo-new", "new@demo.test", "زينب (جديدة)"]].map(([uid, email, name]) => (
                 <button key={uid} className="btn border-white/30 font-serif text-lg" disabled={busy}
                   onClick={() => (window as unknown as { __emulatorSignIn: (u: string, e: string, n: string) => Promise<unknown> }).__emulatorSignIn(uid, email, name)}>
                   {name}
@@ -66,7 +66,7 @@ function SignIn() {
           </div>
         )}
         {err && <p role="alert" className="mt-4 text-sm text-[#ffb3bd]">{err}</p>}
-        <p className="mt-6 text-xs text-band-mute">التطبيق خاص بحسابين فقط.</p>
+        <p className="mt-6 text-xs text-band-mute">كل مجموعة بياناتها خاصة فيها، ما يشوفها إلا أعضاؤها.</p>
       </div>
     </main>
   );

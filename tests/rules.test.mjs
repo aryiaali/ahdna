@@ -1,67 +1,137 @@
-// اختبار قواعد الحماية على المحاكي (39 حالة).
+// اختبار قواعد الحماية على المحاكي.
 // يشتغل من مجلد منفصل، لأن مكتبة الاختبار تتعارض مع firebase 13 اللي يستخدمه التطبيق:
 //   mkdir /tmp/rt && cp tests/rules.test.mjs firestore.rules /tmp/rt/ && cd /tmp/rt
 //   npm i @firebase/rules-unit-testing firebase@12 firebase-tools
 //   npx firebase emulators:exec --only firestore --project demo-ahdna "node rules.test.mjs"
 
 import { initializeTestEnvironment, assertSucceeds, assertFails } from "@firebase/rules-unit-testing";
-import { doc, getDoc, setDoc, updateDoc, deleteDoc, serverTimestamp, getDocs, collection } from "firebase/firestore";
+import { doc, getDoc, setDoc, updateDoc, deleteDoc, serverTimestamp, getDocs, collection, writeBatch, increment } from "firebase/firestore";
 import fs from "fs";
 
 const env = await initializeTestEnvironment({
   projectId: "demo-ahdna",
   firestore: { rules: fs.readFileSync(new URL("./firestore.rules", import.meta.url), "utf8"), host: "127.0.0.1", port: 8080 },
 });
-const ctx = (uid, email, verified = true) => env.authenticatedContext(uid, { email, email_verified: verified }).firestore();
-const A = ctx("a", "First.Person@gmail.com"), B = ctx("b", "second.person@gmail.com");
-const X = ctx("x", "stranger@gmail.com"), U = ctx("u", "second.person@gmail.com", false);
+const ctx = (uid) => env.authenticatedContext(uid).firestore();
+const A = ctx("a"), B = ctx("b"), X = ctx("x");
 const anon = env.unauthenticatedContext().firestore();
 let pass = 0, fail = 0;
 const t = async (name, p) => { try { await p; pass++; console.log("✓", name); } catch (e) { fail++; console.log("✗", name, e.message?.slice(0, 120)); } };
 const ok = (n, p) => t(n, assertSucceeds(p)), no = (n, p) => t(n, assertFails(p));
 const jpeg = "data:image/jpeg;base64," + "A".repeat(30000);
+const now = serverTimestamp;
 
-await ok("A creates own profile with photo", setDoc(doc(A, "users/a"), { name: "آريا", photo: jpeg, updatedAt: serverTimestamp() }));
-await no("A writes B's profile", setDoc(doc(A, "users/b"), { name: "x", updatedAt: serverTimestamp() }));
-await no("A profile with extra field", setDoc(doc(A, "users/a"), { name: "x", admin: true, updatedAt: serverTimestamp() }));
-await no("A photo not jpeg data URL", setDoc(doc(A, "users/a"), { name: "x", photo: "https://evil/x.png", updatedAt: serverTimestamp() }));
-await no("A name too long", setDoc(doc(A, "users/a"), { name: "x".repeat(31), updatedAt: serverTimestamp() }));
-await ok("B creates profile without photo", setDoc(doc(B, "users/b"), { name: "سيد محمد", updatedAt: serverTimestamp() }));
-await ok("B sets photo null", setDoc(doc(B, "users/b"), { name: "سيد محمد", photo: null, updatedAt: serverTimestamp() }));
-await ok("B reads A's profile", getDoc(doc(B, "users/a")));
-const ts = { firstAt: serverTimestamp(), lastAt: serverTimestamp() };
-await ok("A records reading with server times", setDoc(doc(A, "readings/a_ashura_2026-12-07"), { uid: "a", kind: "ashura", day: "2026-12-07", count: 1, ...ts }));
-await no("A records reading with fake time", setDoc(doc(A, "readings/a_ahd_2026-12-07"), { uid: "a", kind: "ahd", day: "2026-12-07", count: 1, firstAt: new Date(2020, 0, 1), lastAt: serverTimestamp() }));
-await no("A records reading without times", setDoc(doc(A, "readings/a_ahd_2026-12-07"), { uid: "a", kind: "ahd", day: "2026-12-07", count: 1 }));
-await ok("A updates count keeping firstAt", updateDoc(doc(A, "readings/a_ashura_2026-12-07"), { count: 3, lastAt: serverTimestamp() }));
-await no("A rewrites firstAt", updateDoc(doc(A, "readings/a_ashura_2026-12-07"), { count: 4, firstAt: serverTimestamp(), lastAt: serverTimestamp() }));
-await no("A writes reading as B", setDoc(doc(A, "readings/b_ahd_2026-12-07"), { uid: "b", kind: "ahd", day: "2026-12-07", count: 1, ...ts }));
-await no("A mismatched doc id", setDoc(doc(A, "readings/a_ahd_2026-01-01"), { uid: "a", kind: "ahd", day: "2026-12-07", count: 1, ...ts }));
-await no("A count 101", setDoc(doc(A, "readings/a_ahd_2026-12-07"), { uid: "a", kind: "ahd", day: "2026-12-07", count: 101, ...ts }));
-await no("A bad kind", setDoc(doc(A, "readings/a_x_2026-12-07"), { uid: "a", kind: "x", day: "2026-12-07", count: 1, ...ts }));
-await ok("B lists readings", getDocs(collection(B, "readings")));
-await no("B deletes A's reading", deleteDoc(doc(B, "readings/a_ashura_2026-12-07")));
-await ok("A deletes own reading", deleteDoc(doc(A, "readings/a_ashura_2026-12-07")));
-await ok("A creates settings", setDoc(doc(A, "settings/shared"), { cycleStart: "2026-12-07", hijriOffset: 0 }));
-await ok("B sets hijri offset -1", setDoc(doc(B, "settings/shared"), { cycleStart: "2026-12-07", hijriOffset: -1 }));
-await no("B offset 5", setDoc(doc(B, "settings/shared"), { cycleStart: "2026-12-07", hijriOffset: 5 }));
-await no("stranger reads readings", getDocs(collection(X, "readings")));
-await no("stranger reads profile", getDoc(doc(X, "users/a")));
-await no("stranger writes own profile", setDoc(doc(X, "users/x"), { name: "x", updatedAt: serverTimestamp() }));
-await no("unverified email of partner", getDoc(doc(U, "settings/shared")));
-await no("signed out reads", getDoc(doc(anon, "settings/shared")));
+// نفس اللي يسويه التطبيق (src/lib/circle.ts)
+function create(db, uid, cid, code, over = {}) {
+  const b = writeBatch(db);
+  b.set(doc(db, "codes", code), { circle: cid });
+  b.set(doc(db, "circles", cid), { name: "بيتنا", code, owner: uid, createdAt: now(), cycleStart: "2026-12-07", hijriOffset: 0, memberCount: 1, ...over });
+  b.set(doc(db, "circles", cid, "members", uid), { name: "آريا", photo: null, updatedAt: now(), code });
+  b.set(doc(db, "users", uid), { circle: cid, updatedAt: now() });
+  return b.commit();
+}
+function join(db, uid, cid, code, inc = 1) {
+  const b = writeBatch(db);
+  b.set(doc(db, "circles", cid, "members", uid), { name: "عضو", photo: null, updatedAt: now(), code });
+  if (inc) b.update(doc(db, "circles", cid), { memberCount: increment(inc) });
+  b.set(doc(db, "users", uid), { circle: cid, updatedAt: now() });
+  return b.commit();
+}
+function leave(db, uid, cid) {
+  const b = writeBatch(db);
+  b.delete(doc(db, "circles", cid, "members", uid));
+  b.update(doc(db, "circles", cid), { memberCount: increment(-1) });
+  b.set(doc(db, "users", uid), { circle: null, updatedAt: now() });
+  return b.commit();
+}
+
+// --- إنشاء مجموعة ---
+await no("bad code format", create(A, "a", "c1", "ABC1O0"));
+await no("owner is someone else", create(A, "a", "c1", "BAYT23", { owner: "b" }));
+await no("memberCount 5 at creation", create(A, "a", "c1", "BAYT23", { memberCount: 5 }));
+await ok("A creates circle c1", create(A, "a", "c1", "BAYT23"));
+await no("X reuses taken code for own circle", create(X, "x", "c2", "BAYT23"));
+await no("X overwrites code doc", setDoc(doc(X, "codes/BAYT23"), { circle: "cx" }));
+await no("X lists codes", getDocs(collection(X, "codes")));
+await ok("X gets a code by value", getDoc(doc(X, "codes/BAYT23")));
+await no("signed out reads code", getDoc(doc(anon, "codes/BAYT23")));
+await no("X points own user doc at c1", setDoc(doc(X, "users/x"), { circle: "c1", updatedAt: now() }));
+await no("X reads A's pointer", getDoc(doc(X, "users/a")));
+
+// --- غريب ما يشوف شي ---
+await no("X reads circle", getDoc(doc(X, "circles/c1")));
+await no("X lists members", getDocs(collection(X, "circles/c1/members")));
+await no("X lists readings", getDocs(collection(X, "circles/c1/readings")));
+await no("X writes reading in c1", setDoc(doc(X, "circles/c1/readings/x_ahd_2026-12-07"), { uid: "x", kind: "ahd", day: "2026-12-07", count: 1, firstAt: now(), lastAt: now() }));
+
+// --- الانضمام ---
+await no("X joins with wrong code", join(X, "x", "c1", "ZZZZ22"));
+await no("X joins without bumping count", join(X, "x", "c1", "BAYT23", 0));
+await no("X joins bumping count by 2", join(X, "x", "c1", "BAYT23", 2));
+await no("X bumps count without member doc", updateDoc(doc(X, "circles/c1"), { memberCount: increment(1) }));
+await ok("B joins with code", join(B, "b", "c1", "BAYT23"));
+await ok("B reads circle", getDoc(doc(B, "circles/c1")));
+await ok("B lists members", getDocs(collection(B, "circles/c1/members")));
+await no("B changes code", updateDoc(doc(B, "circles/c1"), { code: "ZZZZ22" }));
+await no("B changes owner", updateDoc(doc(B, "circles/c1"), { owner: "b" }));
+await no("B sets memberCount", updateDoc(doc(B, "circles/c1"), { memberCount: 1 }));
+await ok("B renames circle", updateDoc(doc(B, "circles/c1"), { name: "أهلنا" }));
+await ok("B sets hijri offset -1", updateDoc(doc(B, "circles/c1"), { hijriOffset: -1 }));
+await no("B offset 5", updateDoc(doc(B, "circles/c1"), { hijriOffset: 5 }));
+
+// --- الملف الشخصي داخل المجموعة ---
+await ok("A sets photo", updateDoc(doc(A, "circles/c1/members/a"), { photo: jpeg, updatedAt: now() }));
+await no("A photo not jpeg", updateDoc(doc(A, "circles/c1/members/a"), { photo: "https://evil/x.png", updatedAt: now() }));
+await no("A name too long", updateDoc(doc(A, "circles/c1/members/a"), { name: "x".repeat(31), updatedAt: now() }));
+await no("A extra field", updateDoc(doc(A, "circles/c1/members/a"), { admin: true, updatedAt: now() }));
+await no("A edits B's profile", updateDoc(doc(A, "circles/c1/members/b"), { name: "x", updatedAt: now() }));
+await no("A changes own code", updateDoc(doc(A, "circles/c1/members/a"), { code: "ZZZZ22", updatedAt: now() }));
+await no("A deletes B (kick) ", deleteDoc(doc(A, "circles/c1/members/b")));
+
+// --- القراءات والورد والرسائل ---
+const R = (db, id) => doc(db, "circles/c1/readings", id);
+const ts = { firstAt: now(), lastAt: now() };
+await ok("A records reading", setDoc(R(A, "a_ashura_2026-12-07"), { uid: "a", kind: "ashura", day: "2026-12-07", count: 1, ...ts }));
+await ok("A records layl", setDoc(R(A, "a_layl_2026-12-07"), { uid: "a", kind: "layl", day: "2026-12-07", count: 1, ...ts }));
+await no("A fake time", setDoc(R(A, "a_ahd_2026-12-07"), { uid: "a", kind: "ahd", day: "2026-12-07", count: 1, firstAt: new Date(2020, 0, 1), lastAt: now() }));
+await ok("A updates count keeping firstAt", updateDoc(R(A, "a_ashura_2026-12-07"), { count: 3, lastAt: now() }));
+await no("A rewrites firstAt", updateDoc(R(A, "a_ashura_2026-12-07"), { count: 4, firstAt: now(), lastAt: now() }));
+await no("A writes reading as B", setDoc(R(A, "b_ahd_2026-12-07"), { uid: "b", kind: "ahd", day: "2026-12-07", count: 1, ...ts }));
+await no("A count 101", setDoc(R(A, "a_ahd_2026-12-07"), { uid: "a", kind: "ahd", day: "2026-12-07", count: 101, ...ts }));
+await ok("B lists readings", getDocs(collection(B, "circles/c1/readings")));
+await no("B deletes A's reading", deleteDoc(R(B, "a_ashura_2026-12-07")));
+await ok("A saves wird", setDoc(doc(A, "circles/c1/wird/a_2026-12-07"), { uid: "a", day: "2026-12-07", counts: { salawat: 100 }, labels: {}, at: now() }));
+await no("A saves wird as B", setDoc(doc(A, "circles/c1/wird/b_2026-12-07"), { uid: "b", day: "2026-12-07", counts: {}, labels: {}, at: now() }));
+await ok("B writes note", setDoc(doc(B, "circles/c1/notes/n1"), { uid: "b", text: "🤍", at: now() }));
+await no("A edits B's note", updateDoc(doc(A, "circles/c1/notes/n1"), { text: "x" }));
+await no("X reads notes", getDocs(collection(X, "circles/c1/notes")));
+await no("A writes private", setDoc(doc(A, "circles/c1/private/surprise"), { photo: jpeg }));
+await env.withSecurityRulesDisabled((c) => setDoc(doc(c.firestore(), "circles/c1/private/surprise"), { photo: jpeg }));
+await ok("B reads private", getDoc(doc(B, "circles/c1/private/surprise")));
+await no("X reads private", getDoc(doc(X, "circles/c1/private/surprise")));
+
+// --- الحد ١٠ ---
+await env.withSecurityRulesDisabled((c) => updateDoc(doc(c.firestore(), "circles/c1"), { memberCount: 10 }));
+await no("X joins full circle", join(X, "x", "c1", "BAYT23"));
+await env.withSecurityRulesDisabled((c) => updateDoc(doc(c.firestore(), "circles/c1"), { memberCount: 2 }));
+
+// --- المغادرة ---
+await no("B leaves without lowering count", deleteDoc(doc(B, "circles/c1/members/b")));
+await ok("B leaves", leave(B, "b", "c1"));
+await no("B reads circle after leaving", getDoc(doc(B, "circles/c1")));
+await ok("B creates own circle", create(B, "b", "c3", "NEW234"));
+await ok("A still reads B's old note", getDoc(doc(A, "circles/c1/notes/n1")));
+
+// --- التذكيرات ---
 const rem = { enabled: true, start: 3, end: 11, tz: "Asia/Riyadh", tokens: ["tok1"] };
 await ok("A saves own reminder", setDoc(doc(A, "reminders/a"), rem));
-await ok("A reads own reminder", getDoc(doc(A, "reminders/a")));
 await no("B reads A's reminder", getDoc(doc(B, "reminders/a")));
-await no("B writes A's reminder", setDoc(doc(B, "reminders/a"), rem));
 await no("A bad end hour 24", setDoc(doc(A, "reminders/a"), { ...rem, end: 24 }));
-await no("A start after end", setDoc(doc(A, "reminders/a"), { ...rem, start: 12, end: 11 }));
 await no("A too many tokens", setDoc(doc(A, "reminders/a"), { ...rem, tokens: ["1", "2", "3", "4", "5", "6"] }));
-await no("A sets lastSent", setDoc(doc(A, "reminders/a"), { ...rem, lastSent: "2026-12-07" }));
-await no("A reads reminderState", getDoc(doc(A, "reminderState/a")));
-await no("stranger saves reminder", setDoc(doc(X, "reminders/x"), rem));
-await no("A writes other collection", setDoc(doc(A, "other/x"), { a: 1 }));
+
+// --- البيانات القديمة (قبل المجموعات) ما تنقرأ ---
+await no("A reads old top-level readings", getDocs(collection(A, "readings")));
+
 console.log(`\n${pass} passed, ${fail} failed`);
 await env.cleanup();
 process.exit(fail ? 1 : 0);

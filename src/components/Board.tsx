@@ -46,7 +46,9 @@ export default function Board({ day }: { day: string }) {
 
   // ترتيب المنصة: الفايز بالنص، واللي بعده على الجنب
   const ranked = members.map((m, i) => ({ m, p: scores[i] })).sort((a, b) => b.p - a.p);
-  const podium = ranked.length >= 2 ? [ranked[1], ranked[0], ...ranked.slice(2)] : ranked;
+  const top3 = ranked.slice(0, 3);
+  const podium = top3.length >= 2 ? [top3[1], top3[0], ...top3.slice(2)] : top3;
+  const rest = ranked.slice(3);
   const tie = win.length > 1;
 
   return (
@@ -56,17 +58,17 @@ export default function Board({ day }: { day: string }) {
           <h2 className="font-serif text-2xl font-bold">منصة التتويج 👑</h2>
           <p className="mt-1 text-sm text-mute">
             {!win.length ? (isToday ? "لسه محد بدأ اليوم، يلا مين يسبق؟" : "ما فيه عبادات مسجّلة هاليوم")
-              : tie ? "تعادل! الاثنين فايزين 🤍"
+              : tie ? (win.length === 2 ? "تعادل! الاثنين فايزين 🤍" : `تعادل! ${fmtNum(win.length)} فايزين 🤍`)
               : `${isToday ? "متصدّر اليوم" : "فايز هاليوم"}: ${displayName(members.find((m) => m.id === win[0]), me.id)}`}
           </p>
         </div>
 
-        <div className="mt-4 flex items-end justify-center gap-3 px-4 sm:gap-6">
+        <div className="mt-4 flex items-end justify-center gap-2 px-3 sm:gap-6">
           {podium.map(({ m, p }) => {
             const won = win.includes(m.id);
             const h = !win.length ? 70 : won ? 120 : 76;
             return (
-              <div key={m.id} className="flex w-32 flex-col items-center sm:w-36">
+              <div key={m.id} className={`flex flex-col items-center ${podium.length > 2 ? "w-24 sm:w-32" : "w-32 sm:w-36"}`}>
                 <span className={`text-3xl leading-none transition ${won ? "" : "opacity-0"}`} aria-hidden>👑</span>
                 <span className="mt-1 rounded-full p-[3px]" style={{ background: won ? GOLD : "transparent" }}>
                   <Avatar p={m} size={won ? 64 : 52} />
@@ -83,6 +85,18 @@ export default function Board({ day }: { day: string }) {
             );
           })}
         </div>
+        {rest.length > 0 && (
+          <ol className="mx-4 mt-3 grid gap-1.5 pb-3" start={4}>
+            {rest.map(({ m, p }, i) => (
+              <li key={m.id} className="flex items-center gap-3 rounded-xl bg-empty/40 px-3 py-1.5">
+                <span className="w-5 text-center text-sm text-mute tabular-nums">{fmtNum(i + 4)}</span>
+                <Avatar p={m} size={28} />
+                <span className="flex-1 truncate">{displayName(m, me.id)}</span>
+                <b className="tabular-nums">{fmtNum(p)}</b>
+              </li>
+            ))}
+          </ol>
+        )}
         <div className="border-t border-line bg-empty/40 px-4 py-2.5 text-center text-sm">
           تيجان آخر ٧ أيام:{" "}
           {members.map((m, i) => (

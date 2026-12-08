@@ -13,7 +13,7 @@ const CHIPS = ["أنا فخورة فيك 🤍", "الله يقوّيك", "أنا
 export const SEEN_KEY = "ahdna:notesSeen";
 
 export default function Support() {
-  const { me, members, today } = useApp();
+  const { me, members, today, circle } = useApp();
   const [shift, setShift] = useState(0);
   const h = hikmaOf(today, shift);
   const [notes, setNotes] = useState<Note[]>([]);
@@ -22,12 +22,12 @@ export default function Support() {
   const end = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const q = query(collection(db, "notes"), orderBy("at", "desc"), limit(200));
+    const q = query(collection(db, "circles", circle.id, "notes"), orderBy("at", "desc"), limit(200));
     return onSnapshot(q, (s) => {
       setNotes(s.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<Note, "id">) })).reverse());
       try { localStorage.setItem(SEEN_KEY, String(Date.now())); } catch {}
     }, () => setErr("تعذّر تحميل الرسائل."));
-  }, []);
+  }, [circle.id]);
   // أول تحميل نخلي الصفحة من فوق (حكمة اليوم)، وبعدها أي رسالة جديدة ننزل لها
   const loadedCount = useRef(-1);
   useEffect(() => {
@@ -40,7 +40,7 @@ export default function Support() {
     const v = t.trim().slice(0, 1000);
     if (!v) return;
     setText(""); setErr("");
-    try { await addDoc(collection(db, "notes"), { uid: me.id, text: v, at: serverTimestamp() }); }
+    try { await addDoc(collection(db, "circles", circle.id, "notes"), { uid: me.id, text: v, at: serverTimestamp() }); }
     catch { setErr("ما انرسلت، حاول مرة ثانية."); setText(v); }
   };
   const who = (uid: string) => displayName(members.find((m) => m.id === uid), me.id);
@@ -51,7 +51,7 @@ export default function Support() {
       <header className="bg-band px-4 pb-8 pt-[calc(24px+env(safe-area-inset-top))] text-band-ink">
         <div className="mx-auto max-w-3xl">
           <h1 className="font-serif text-4xl font-bold sm:text-5xl">دعم نفسي</h1>
-          <p className="mt-2 text-sm text-band-mute">مساحة خاصة لكم انتم الاثنين، كل واحد يكتب للثاني 🤍</p>
+          <p className="mt-2 text-sm text-band-mute">{members.length === 2 ? "مساحة خاصة لكم انتم الاثنين، كل واحد يكتب للثاني 🤍" : `مساحة خاصة لـ«${circle.name}»، محد يشوفها غيركم 🤍`}</p>
 
           <figure className="mt-5 rounded-3xl border border-white/15 bg-white/5 p-5">
             <figcaption className="flex items-center justify-between gap-2 text-sm text-band-mute">
@@ -62,7 +62,7 @@ export default function Support() {
             <p className="mt-2 text-sm text-band-mute">— أمير المؤمنين علي عليه السلام</p>
             <div className="mt-4 flex flex-wrap gap-2">
               <button onClick={() => setShift((v) => v + 1)} className="rounded-full border border-white/25 px-4 py-2 text-sm">حكمة ثانية ↻</button>
-              <button onClick={() => send(`«${h.ar.replace(/[.،]$/, "")}»\n— أمير المؤمنين ع، نهج البلاغة ${fmtNum(h.n)}`)} className="rounded-full border border-white/25 px-4 py-2 text-sm">{me.name === "آريا" ? "أرسلها له 🤍" : "أرسلها لها 🤍"}</button>
+              <button onClick={() => send(`«${h.ar.replace(/[.،]$/, "")}»\n— أمير المؤمنين ع، نهج البلاغة ${fmtNum(h.n)}`)} className="rounded-full border border-white/25 px-4 py-2 text-sm">{members.length === 2 ? (me.name === "آريا" ? "أرسلها له 🤍" : me.name === "سيد محمد" ? "أرسلها لها 🤍" : "أرسلها 🤍") : "أرسلها للمجموعة 🤍"}</button>
             </div>
           </figure>
         </div>

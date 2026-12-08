@@ -1,19 +1,21 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { collection, deleteDoc, doc, getDoc, onSnapshot, query, serverTimestamp, setDoc, updateDoc, where, type FirestoreError, type Timestamp } from "firebase/firestore";
+import { collection, deleteDoc, doc, onSnapshot, query, serverTimestamp, setDoc, updateDoc, where, type FirestoreError, type Timestamp } from "firebase/firestore";
 import type { User } from "firebase/auth";
 import { db } from "@/lib/firebase";
 import { addDays, todayKey } from "@/lib/dates";
 import { indexReadings, type ReadingIndex } from "@/lib/stats";
-import WhoAmI from "./WhoAmI";
+import CircleSetup from "./CircleSetup";
+import { leaveCircle, type Circle } from "@/lib/circle";
 import { wirdId, type WirdDay } from "@/lib/wird";
 import { MAX_COUNT, readingId, type Kind, type Profile, type Reading, type Settings } from "@/lib/types";
 
 type Ctx = {
   me: Profile;
-  /** أنا أولاً، بعدين شريكي (إذا سجّل دخول) */
+  /** أنا أولاً، بعدين باقي المجموعة */
   members: Profile[];
+  circle: Circle;
   settings: Settings;
   index: ReadingIndex;
   readings: Reading[];
@@ -26,9 +28,9 @@ type Ctx = {
   wird: WirdDay[];
   saveWird: (day: string, counts: Record<string, number>, labels: Record<string, string>) => Promise<void>;
   updateProfile: (patch: Partial<Pick<Profile, "name" | "photo">>) => Promise<void>;
-  updateSettings: (patch: Partial<Settings>) => Promise<void>;
+  updateSettings: (patch: Partial<Settings & { name: string }>) => Promise<void>;
+  leave: () => Promise<void>;
 };
-
 const AppContext = createContext<Ctx | null>(null);
 
 export const useApp = () => {
@@ -40,14 +42,38 @@ export const useApp = () => {
 const HISTORY_DAYS = 400;
 
 export default function AppData({ user, children }: { user: User; children: React.ReactNode }) {
+  // undefined: لسه نقرأ، null: مو في مجموعة
+  const [cid, setCid] = useState<string | null | undefined>(undefined);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => onSnapshot(doc(db, "users", user.uid), { includeMetadataChanges: true },
+    (s) => {
+      const c = (s.get("circle") as string | null | undefined) ?? null;
+      // انضمام: ننتظر السيرفر يأكده، وإلا القواعد ترفض القراءة لأنه لسه مو عضو
+      if (c && s.metadata.hasPendingWrites) return;
+      setFailed(false); setCid(c);
+    },
+    () => setFailed(true)), [user.uid]);
+
+  if (failed) return <Shell><p>ما قدرنا نوصل للبيانات. تأكد من الإنترنت وحدّث الصفحة.</p><SignOutButton /></Shell>;
+  if (cid === undefined) return <Loading />;
+  if (cid === null) return <CircleSetup user={user} onDone={setCid} />;
+  return <CircleData key={cid} user={user} cid={cid}>{children}</CircleData>;
+}
+
+const Loading = () => <div className="grid min-h-dvh place-items-center text-mute" aria-busy="true">لحظة…</div>;
+
+function CircleData({ user, cid, children }: { user: User; cid: string; children: React.ReactNode }) {
   const [profiles, setProfiles] = useState<Profile[] | null>(null);
   const [readings, setReadings] = useState<Reading[]>([]);
   const [wird, setWird] = useState<WirdDay[]>([]);
-  const [settings, setSettings] = useState<Settings | null>(null);
+  const [circle, setCircle] = useState<(Circle & Settings) | null>(null);
   const [today, setToday] = useState(todayKey);
   const [synced, setSynced] = useState(false);
   const [error, setError] = useState("");
   const [denied, setDenied] = useState(false);
+  // وهو يطلع من المجموعة القراءة تنرفض قبل ما توصل «مجموعتي = لا شي»، فما نعرض خطأ
+  const [leaving, setLeaving] = useState(false);
 
   // "اليوم" يتحدّث عند منتصف الليل أو الرجوع للتطبيق
   useEffect(() => {
@@ -57,36 +83,24 @@ export default function AppData({ user, children }: { user: User; children: Reac
     return () => { clearInterval(t); document.removeEventListener("visibilitychange", tick); };
   }, []);
 
-  // أول دخول: ننشئ الملف الشخصي والإعدادات إذا ما كانت موجودة
-  useEffect(() => {
-    (async () => {
-      try {
-        const meRef = doc(db, "users", user.uid);
-        if (!(await getDoc(meRef)).exists()) {
-          await setDoc(meRef, { name: "", photo: null, updatedAt: serverTimestamp() }); // الاسم يختاره من «مين أنت؟»
-        }
-        const sRef = doc(db, "settings", "shared");
-        if (!(await getDoc(sRef)).exists()) {
-          await setDoc(sRef, { cycleStart: todayKey(), hijriOffset: 0 });
-        }
-      } catch (e) {
-        if ((e as FirestoreError).code === "permission-denied") setDenied(true);
-      }
-    })();
-  }, [user]);
-
-  // اشتراك مباشر: أي تغيير من الطرف الثاني يوصل فوراً
+  // اشتراك مباشر: أي تغيير من أحد في المجموعة يوصل فوراً
   useEffect(() => {
     const onErr = (e: FirestoreError) => {
       if (e.code === "permission-denied") setDenied(true);
       else setError("انقطع الاتصال، بنحاول مرة ثانية…");
     };
     const since = addDays(todayKey(), -HISTORY_DAYS);
+    const c = doc(db, "circles", cid);
     const unsubs = [
-      onSnapshot(collection(db, "users"), (s) => {
+      onSnapshot(c, (s) => {
+        if (!s.exists()) return;
+        setCircle({ id: s.id, name: String(s.get("name") ?? ""), code: String(s.get("code") ?? ""), owner: String(s.get("owner") ?? ""),
+          memberCount: Number(s.get("memberCount") ?? 1), cycleStart: s.get("cycleStart"), hijriOffset: s.get("hijriOffset") ?? 0 });
+      }, onErr),
+      onSnapshot(collection(c, "members"), (s) => {
         setProfiles(s.docs.map((d) => ({ id: d.id, name: String(d.get("name") ?? ""), photo: (d.get("photo") as string) ?? null })));
       }, onErr),
-      onSnapshot(query(collection(db, "readings"), where("day", ">=", since)), { includeMetadataChanges: true }, (s) => {
+      onSnapshot(query(collection(c, "readings"), where("day", ">=", since)), { includeMetadataChanges: true }, (s) => {
         setReadings(s.docs.map((d) => {
           // "estimate": وقت تقريبي من الجهاز لين يأكده السيرفر، عشان يطلع في الجدول على طول
           const x = d.data({ serverTimestamps: "estimate" });
@@ -95,19 +109,16 @@ export default function AppData({ user, children }: { user: User; children: Reac
         setSynced(!s.metadata.fromCache);
         if (!s.metadata.fromCache) setError("");
       }, onErr),
-      onSnapshot(query(collection(db, "wird"), where("day", ">=", since)), (s) => {
+      onSnapshot(query(collection(c, "wird"), where("day", ">=", since)), (s) => {
         setWird(s.docs.map((d) => ({ uid: d.get("uid"), day: d.get("day"), counts: d.get("counts") ?? {}, labels: d.get("labels") ?? {} })));
-      }, onErr),
-      onSnapshot(doc(db, "settings", "shared"), (s) => {
-        if (s.exists()) setSettings({ cycleStart: s.get("cycleStart"), hijriOffset: s.get("hijriOffset") ?? 0 });
       }, onErr),
     ];
     return () => unsubs.forEach((u) => u());
-  }, []);
+  }, [cid]);
 
   // Firestore يحدّث الشاشة فوراً (latency compensation)، فما نحتاج تحديث متفائل يدوي
   const setCount = useCallback(async (kind: Kind, day: string, count: number) => {
-    const ref = doc(db, "readings", readingId(user.uid, kind, day));
+    const ref = doc(db, "circles", cid, "readings", readingId(user.uid, kind, day));
     const exists = readings.some((r) => r.uid === user.uid && r.kind === kind && r.day === day);
     const n = Math.min(MAX_COUNT[kind], Math.round(count));
     try {
@@ -118,59 +129,53 @@ export default function AppData({ user, children }: { user: User; children: Reac
     } catch {
       setError("ما انحفظت القراءة، حاول مرة ثانية");
     }
-  }, [user.uid, readings]);
+  }, [cid, user.uid, readings]);
 
   const saveWird = useCallback(async (day: string, counts: Record<string, number>, labels: Record<string, string>) => {
-    const ref = doc(db, "wird", wirdId(user.uid, day));
+    const ref = doc(db, "circles", cid, "wird", wirdId(user.uid, day));
     try {
       if (!Object.keys(counts).length) await deleteDoc(ref);
       else await setDoc(ref, { uid: user.uid, day, counts, labels, at: serverTimestamp() });
     } catch {}
-  }, [user.uid]);
+  }, [cid, user.uid]);
 
   const updateProfile = useCallback(async (patch: Partial<Pick<Profile, "name" | "photo">>) => {
-    const cur = profiles?.find((p) => p.id === user.uid);
-    await setDoc(doc(db, "users", user.uid), {
-      name: (patch.name ?? cur?.name ?? "").slice(0, 30),
-      photo: patch.photo !== undefined ? patch.photo : (cur?.photo ?? null),
-      updatedAt: serverTimestamp(),
-    });
-  }, [profiles, user.uid]);
+    const p: Record<string, unknown> = { updatedAt: serverTimestamp() };
+    if (patch.name !== undefined) p.name = patch.name.trim().slice(0, 30);
+    if (patch.photo !== undefined) p.photo = patch.photo;
+    await updateDoc(doc(db, "circles", cid, "members", user.uid), p);
+  }, [cid, user.uid]);
 
-  const updateSettings = useCallback(async (patch: Partial<Settings>) => {
-    if (!settings) return;
-    await setDoc(doc(db, "settings", "shared"), { ...settings, ...patch });
-  }, [settings]);
+  const updateSettings = useCallback(async (patch: Partial<Settings & { name: string }>) => {
+    await updateDoc(doc(db, "circles", cid), patch);
+  }, [cid]);
+
+  const leave = useCallback(async () => {
+    setLeaving(true);
+    try { await leaveCircle(user.uid, cid); } catch (e) { setLeaving(false); throw e; }
+  }, [cid, user.uid]);
 
   const index = useMemo(() => indexReadings(readings), [readings]);
 
-  if (denied) return <NotAllowed email={user.email} />;
+  // انحذف من المجموعة أو صار خطأ بالصلاحيات: يرجع يختار مجموعة
+  if (leaving) return <Loading />;
+  if (denied) return <Shell><p>ما تقدر تفتح هذي المجموعة.</p><button className="btn mt-6 border-white/30" onClick={() => setDoc(doc(db, "users", user.uid), { circle: null, updatedAt: serverTimestamp() })}>اختر مجموعة ثانية</button><SignOutButton /></Shell>;
   const me = profiles?.find((p) => p.id === user.uid);
-  if (!profiles || !settings || !me) {
-    return <div className="grid min-h-dvh place-items-center text-mute" aria-busy="true">لحظة…</div>;
-  }
-  if (!me.name.trim()) {
-    return <WhoAmI others={profiles.filter((p) => p.id !== me.id)} onPick={(name) => updateProfile({ name })} />;
-  }
+  if (!profiles || !circle || !me) return <Loading />;
   const members = [me, ...profiles.filter((p) => p.id !== me.id).sort((a, b) => (a.id < b.id ? -1 : 1))];
+  const settings = { cycleStart: circle.cycleStart, hijriOffset: circle.hijriOffset };
 
   return (
-    <AppContext.Provider value={{ me, members, settings, index, readings, wird, today, synced, error, setCount, saveWird, updateProfile, updateSettings }}>
+    <AppContext.Provider value={{ me, members, circle, settings, index, readings, wird, today, synced, error, setCount, saveWird, updateProfile, updateSettings, leave }}>
       {children}
     </AppContext.Provider>
   );
 }
 
-function NotAllowed({ email }: { email: string | null }) {
+function Shell({ children }: { children: React.ReactNode }) {
   return (
     <main className="grid min-h-dvh place-items-center bg-band px-6 text-center text-band-ink">
-      <div className="max-w-sm">
-        <h1 className="font-serif text-4xl font-bold">هذا التطبيق خاص</h1>
-        <p className="mt-3 text-band-mute">
-          الحساب <span dir="ltr" className="font-mono">{email}</span> مو من الحسابين المسموح لهم.
-        </p>
-        <SignOutButton />
-      </div>
+      <div className="grid max-w-sm justify-items-center">{children}</div>
     </main>
   );
 }
