@@ -154,6 +154,14 @@ export default function Support() {
               <span className="text-2xl" aria-hidden>🌿</span>
               <span className="leading-tight"><b className="block font-serif text-xl">طب الأئمة</b><small className="text-band-mute">أدعية ونصائح للمريض بحنان آل محمد عليهم السلام</small></span>
             </Link>
+            <Link href="/book/mafatih" className="flex items-center gap-3 rounded-2xl border border-white/15 bg-white/5 p-4">
+              <span className="text-2xl" aria-hidden>🗝️</span>
+              <span className="leading-tight"><b className="block font-serif text-xl">مفاتيح الجنان</b><small className="text-band-mute">الكتاب كامل</small></span>
+            </Link>
+            <Link href="/book/sahifa" className="flex items-center gap-3 rounded-2xl border border-white/15 bg-white/5 p-4">
+              <span className="text-2xl" aria-hidden>📿</span>
+              <span className="leading-tight"><b className="block font-serif text-xl">الصحيفة السجادية</b><small className="text-band-mute">الكتاب كامل</small></span>
+            </Link>
           </div>
         </div>
       </header>
