@@ -36,25 +36,79 @@ export function star(color = 0xffe066) {
   return new THREE.Mesh(geo, toon(color, { emissive: color, emissiveIntensity: 0.45 }));
 }
 
+// سعفة نخل مرسومة: عرق بالنص ووريقات على الجانبين (شفافة بين الوريقات)
+let frondTex: THREE.CanvasTexture | null = null;
+function frondTexture() {
+  if (frondTex) return frondTex;
+  const c = document.createElement("canvas");
+  c.width = 128;
+  c.height = 512;
+  const g = c.getContext("2d")!;
+  for (let i = 0; i < 34; i++) {
+    const y = 20 + i * 14;
+    const len = 58 * Math.sin(Math.min(1, (i + 3) / 36) * Math.PI) + 6;
+    for (const side of [-1, 1]) {
+      g.fillStyle = i % 2 ? "#3f9a4a" : "#358c41";
+      g.beginPath();
+      g.moveTo(64, y);
+      g.quadraticCurveTo(64 + side * len * 0.6, y + 10, 64 + side * len, y + 26);
+      g.quadraticCurveTo(64 + side * len * 0.5, y + 14, 64, y + 8);
+      g.fill();
+    }
+  }
+  g.strokeStyle = "#7a8a3a";
+  g.lineWidth = 5;
+  g.beginPath();
+  g.moveTo(64, 0);
+  g.lineTo(64, 512);
+  g.stroke();
+  frondTex = new THREE.CanvasTexture(c);
+  frondTex.colorSpace = THREE.SRGBColorSpace;
+  return frondTex;
+}
+
+function frondGeometry() {
+  const L = 2.6;
+  const geo = new THREE.PlaneGeometry(1.1, L, 1, 10);
+  const pos = geo.attributes.position as THREE.BufferAttribute;
+  for (let i = 0; i < pos.count; i++) {
+    const y = pos.getY(i) + L / 2; // 0 عند الجذع
+    const t = y / L;
+    // السعفة تطلع لفوق شوي وبعدين تنحني لتحت
+    pos.setXYZ(i, pos.getX(i) * (1 - t * 0.35), Math.sin(t * 1.6) * 0.9 - t * t * 1.6, y * 0.95);
+    // ثنية خفيفة على شكل V
+    pos.setY(i, pos.getY(i) + Math.abs(pos.getX(i)) * 0.35);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
 export function palm() {
   const g = new THREE.Group();
-  const trunkMat = toon(0x9b6b3d);
-  for (let i = 0; i < 6; i++) {
-    const seg = new THREE.Mesh(new THREE.CylinderGeometry(0.16 - i * 0.012, 0.2 - i * 0.012, 0.6, 8), trunkMat);
-    seg.position.set(i * 0.04, 0.3 + i * 0.55, 0);
+  // جذع بحلقات
+  const trunkMat = toon(0x8a6038, { roughness: 0.9 });
+  const H = 3.4;
+  for (let i = 0; i < 9; i++) {
+    const r = 0.2 - i * 0.008;
+    const seg = new THREE.Mesh(new THREE.CylinderGeometry(r, r + 0.035, H / 9 + 0.02, 10), trunkMat);
+    seg.position.set(Math.sin(i * 0.25) * 0.08, (i + 0.5) * (H / 9), 0);
     g.add(seg);
   }
-  const leafMat = toon(0x3fae5a, { side: THREE.DoubleSide });
-  for (let i = 0; i < 7; i++) {
-    const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.28, 2, 4), leafMat);
-    leaf.scale.z = 0.2;
-    const a = (i / 7) * Math.PI * 2;
-    leaf.position.set(0.25 + Math.cos(a) * 0.8, 3.3, Math.sin(a) * 0.8);
-    leaf.rotation.set(Math.sin(a) * 1.1, -a, -Math.cos(a) * 1.1 + 0.1);
-    g.add(leaf);
+  const fmat = new THREE.MeshStandardMaterial({ map: frondTexture(), alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.7 });
+  const fgeo = frondGeometry();
+  const top = new THREE.Vector3(0.16, H, 0);
+  for (let i = 0; i < 13; i++) {
+    const f = new THREE.Mesh(fgeo, fmat);
+    const a = i * 2.4;
+    const inner = i >= 9;
+    f.position.copy(top);
+    f.rotation.set(inner ? -0.5 : 0, a, 0);
+    f.scale.setScalar(inner ? 0.65 : 1 - (i % 3) * 0.08);
+    g.add(f);
   }
-  const dates = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), toon(0xc4572a));
-  dates.position.set(0.25, 3.05, 0);
+  const dates = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8), toon(0xb8501e));
+  dates.position.set(0.3, H - 0.25, 0.1);
+  dates.scale.set(1, 1.3, 1);
   g.add(dates);
   return g;
 }

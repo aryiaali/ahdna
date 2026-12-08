@@ -3,12 +3,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { HELPERS, PLACES, STATIONS, loadKid, saveKid, type Gender, type Helper, type Kid, type PlaceId, type Station } from "./data";
 import type { World } from "./worldScene";
+import { FullMap, MiniMap } from "./CityMap";
 
 const TIPS = [
   "اضغط على أي مكان بالأرض حتى نمشي له",
   "اسحب الشاشة يمين ويسار حتى تلف وتشوف كل شي",
   "اجمع النجوم الذهبية، كل نجمة لك!",
-  "افتح «وين نروح؟» وأنا أوصلك لأي مكان",
+  "افتح الخريطة وأنا أوصلك لأي مكان، والأعمدة الملوّنة تدلّك على الأماكن الباقية",
   "ادخل من باب الصحن ووقف على السجادة الخضراء قدّام الحرم حتى نسلّم",
   "شفت الحمام الأبيض يطير حوالين القبة؟",
 ];
@@ -79,6 +80,7 @@ function Icon({ name, className = "h-5 w-5" }: { name: IconName; className?: str
 }
 
 const KIND_ICON: Record<Station["kind"], IconName> = { story: "book", quiz: "quiz", salam: "heart", tasbih: "beads" };
+const KIND_NAME: Record<Station["kind"], string> = { story: "حكاية", quiz: "أسئلة", salam: "زيارة وسلام", tasbih: "تسبيح" };
 
 function DomeMark({ className = "h-10 w-10" }: { className?: string }) {
   return (
@@ -350,6 +352,7 @@ function WorldScreen({ kid, update }: { kid: Kid; update: (k: Kid | null) => voi
         name: kid.name,
         helperCut: helper.cut,
         helperColor: helper.color,
+        done: kidRef.current.done,
         onReady: () => setTimeout(() => setLoaded(true), 150),
         onStar: () => {
           addStars(1);
@@ -418,6 +421,15 @@ function WorldScreen({ kid, update }: { kid: Kid; update: (k: Kid | null) => voi
   };
 
   const here = STATIONS.filter((s) => s.place === place);
+  const getPose = useCallback(() => world.current?.getPose() ?? null, []);
+  const pick = (s: Station) => {
+    setSheet(false);
+    world.current?.goTo(s.id);
+    setSay(`يلا نروح لـ«${s.title}»!`);
+  };
+  useEffect(() => {
+    world.current?.setDone(kid.done);
+  }, [kid.done]);
   const doneHere = here.filter((s) => kid.done.includes(s.id)).length;
 
   return (
@@ -480,7 +492,7 @@ function WorldScreen({ kid, update }: { kid: Kid; update: (k: Kid | null) => voi
           </div>
           <div className="pointer-events-auto flex gap-2 self-stretch sm:self-auto">
             <button onClick={() => setSheet(true)} className={`flex flex-1 items-center justify-center gap-2 rounded-2xl px-5 py-3.5 text-[16px] font-bold text-[#2b2114] sm:flex-none ${panel}`}>
-              <Icon name="map" className="h-5 w-5 text-[#c98a12]" /> وين نروح؟
+              <Icon name="map" className="h-5 w-5 text-[#c98a12]" /> الخريطة
             </button>
             <button
               onClick={() => go(other)}
@@ -492,63 +504,81 @@ function WorldScreen({ kid, update }: { kid: Kid; update: (k: Kid | null) => voi
         </div>
       )}
 
-      {/* وين نروح؟ */}
+      {/* الخريطة الصغيرة: تلحق الطفل، والضغط عليها يفتح الخريطة الكاملة */}
+      {!open && !sheet && !travel && loaded && (
+        <div className="kids-pop absolute right-3 top-[calc(max(12px,env(safe-area-inset-top))+64px)] sm:right-4 sm:top-[84px]">
+          <MiniMap place={place} stations={here} done={kid.done} color={helper.color} getPose={getPose} onOpen={() => setSheet(true)} />
+        </div>
+      )}
+
+      {/* الخريطة الكاملة: «وين نروح؟» */}
       {sheet && (
-        <div className="absolute inset-0 z-10 flex items-end justify-center bg-[#1c1206]/30 sm:items-center" onClick={() => setSheet(false)}>
-          <div onClick={(e) => e.stopPropagation()} className={`kids-rise w-full max-w-lg rounded-t-[32px] p-5 pb-[max(20px,env(safe-area-inset-bottom))] sm:rounded-[32px] ${panel}`}>
-            <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-[#2b2114]/15 sm:hidden" />
-            <div className="flex items-center justify-between">
-              <h2 className="text-xl font-bold text-[#2b2114]">وين نروح بـ{PLACES[place].name}؟</h2>
-              <button onClick={() => setSheet(false)} className="grid h-9 w-9 place-items-center rounded-full text-[#8a7557] hover:bg-[#2b2114]/5" aria-label="إغلاق">
-                <Icon name="close" />
+        <div className="absolute inset-0 z-10 flex items-stretch justify-center bg-[#1c1206]/40 p-2 pb-[max(8px,env(safe-area-inset-bottom))] pt-[max(8px,env(safe-area-inset-top))] backdrop-blur-[2px] sm:items-center sm:p-6" onClick={() => setSheet(false)}>
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className={`kids-rise flex w-full max-w-5xl flex-col gap-3 rounded-[30px] p-3 sm:h-[min(88vh,760px)] sm:flex-row sm:p-4 ${panel}`}
+          >
+            <div className="flex min-h-0 flex-1 flex-col">
+              <div className="flex items-center justify-between px-2 pb-2 pt-1">
+                <div>
+                  <h2 className="flex items-center gap-2 text-xl font-bold text-[#2b2114]">
+                    <Icon name="map" className="h-5 w-5 text-[#c98a12]" /> خريطة {PLACES[place].name}
+                  </h2>
+                  <p className="text-[13px] font-semibold text-[#8a7557]">اضغط على أي مكان ونمشي له سوا</p>
+                </div>
+                <button onClick={() => setSheet(false)} className="grid h-10 w-10 place-items-center rounded-full bg-[#2b2114]/5 text-[#5a4526] hover:bg-[#2b2114]/10" aria-label="إغلاق">
+                  <Icon name="close" />
+                </button>
+              </div>
+              <div className="min-h-0 flex-1">
+                <FullMap place={place} stations={here} done={kid.done} color={helper.color} getPose={getPose} onPick={pick} />
+              </div>
+            </div>
+            <div className="flex shrink-0 flex-col gap-2 sm:w-72">
+              <div className="hidden items-center justify-between px-1 pt-2 sm:flex">
+                <span className="text-[15px] font-bold text-[#2b2114]">الأماكن</span>
+                <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700">
+                  {doneHere} من {here.length} تمّت
+                </span>
+              </div>
+              <div className="hidden min-h-0 flex-1 flex-col gap-2 overflow-y-auto sm:flex">
+                {here.map((s) => {
+                  const done = kid.done.includes(s.id);
+                  return (
+                    <button
+                      key={s.id}
+                      onClick={() => pick(s)}
+                      className="flex items-center gap-3 rounded-2xl bg-white p-2.5 text-right ring-1 ring-black/5 transition hover:-translate-y-0.5 hover:shadow-md active:scale-[.99]"
+                    >
+                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-white" style={{ background: hex(s.color) }}>
+                        <Icon name={KIND_ICON[s.kind]} className="h-5 w-5" />
+                      </span>
+                      <span className="flex-1">
+                        <span className="block text-[15px] font-bold text-[#2b2114]">{s.title}</span>
+                        <span className="block text-[12px] text-[#8a7557]">{KIND_NAME[s.kind]}</span>
+                      </span>
+                      {done ? (
+                        <span className="grid h-6 w-6 place-items-center rounded-full bg-emerald-600 text-white">
+                          <Icon name="check" className="h-3.5 w-3.5" />
+                        </span>
+                      ) : (
+                        <Icon name="next" className="h-5 w-5 text-[#c4b393]" />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+              <button onClick={() => go(other)} className="flex w-full items-center gap-3 rounded-2xl bg-[linear-gradient(180deg,#1f7a4a,#0f5a33)] p-3 text-right text-white">
+                <span className="grid h-10 w-10 place-items-center rounded-xl bg-white/15">
+                  <Icon name="bus" className="h-5 w-5" />
+                </span>
+                <span className="flex-1">
+                  <span className="block text-[15px] font-bold">رحلة إلى {PLACES[other].name}</span>
+                  <span className="block text-[12px] text-white/75">{other === "najaf" ? "حرم أمير المؤمنين وبرج الساعة" : "حرم الحسين والعباس وبين الحرمين"}</span>
+                </span>
+                <Icon name="next" className="h-5 w-5 text-white/70" />
               </button>
             </div>
-            <div className="mt-3 grid gap-2">
-              {here.map((s) => {
-                const done = kid.done.includes(s.id);
-                return (
-                  <button
-                    key={s.id}
-                    onClick={() => {
-                      setSheet(false);
-                      world.current?.goTo(s.id);
-                      setSay(`يلا نروح لـ«${s.title}»!`);
-                    }}
-                    className="flex items-center gap-3 rounded-2xl bg-white p-3 text-right ring-1 ring-black/5 transition hover:-translate-y-0.5 hover:shadow-md active:scale-[.99]"
-                  >
-                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-white" style={{ background: hex(s.color) }}>
-                      <Icon name={KIND_ICON[s.kind]} className="h-6 w-6" />
-                    </span>
-                    <span className="flex-1">
-                      <span className="block text-[16px] font-bold text-[#2b2114]">{s.title}</span>
-                      <span className="block text-[13px] text-[#8a7557]">
-                        {s.kind === "story" ? "حكاية" : s.kind === "quiz" ? "أسئلة" : s.kind === "salam" ? "زيارة وسلام" : "تسبيح"}
-                      </span>
-                    </span>
-                    {done ? (
-                      <span className="flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700">
-                        <Icon name="check" className="h-3.5 w-3.5" /> تمّت
-                      </span>
-                    ) : (
-                      <Icon name="next" className="h-5 w-5 text-[#c4b393]" />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-            <button
-              onClick={() => go(other)}
-              className="mt-3 flex w-full items-center gap-3 rounded-2xl bg-[linear-gradient(180deg,#1f7a4a,#0f5a33)] p-3 text-right text-white"
-            >
-              <span className="grid h-11 w-11 place-items-center rounded-xl bg-white/15">
-                <Icon name="bus" className="h-6 w-6" />
-              </span>
-              <span className="flex-1">
-                <span className="block text-[16px] font-bold">رحلة إلى {PLACES[other].name}</span>
-                <span className="block text-[13px] text-white/75">{other === "najaf" ? "حرم أمير المؤمنين وبرج الساعة" : "حرم الحسين والعباس وبين الحرمين"}</span>
-              </span>
-              <Icon name="next" className="h-5 w-5 text-white/70" />
-            </button>
           </div>
         </div>
       )}

@@ -1,10 +1,11 @@
 // العالم ثلاثي الأبعاد: كربلاء (حرم الحسين، بين الحرمين، حرم العباس) والنجف (حرم أمير المؤمنين وبرج الساعة)
-// سما حقيقية بضوء العصر، ذهب يلمع، الطفل يمشي باللمس أو الأسهم أو من قائمة «وين نروح؟»،
+// سما حقيقية بضوء العصر، ذهب يلمع، الطفل يمشي باللمس أو الأسهم أو من الخريطة،
 // والمساعد (علي أو فاطمة) واقف بالعالم يمشي جنبه
 
 import * as THREE from "three";
 import { cutoutSprite, label, lantern, palm, star } from "./bits";
 import { PLACES, STATIONS, type Gender, type PlaceId, type Station } from "./data";
+import { LAYOUTS, citySpots, type HolyPlace, type Rect } from "./layout";
 import { createStage } from "./look";
 import { cityBlocks, marbleTexture, pigeons, sahn, shinyGold, shrineBuilding, type Box } from "./shrines";
 
@@ -17,9 +18,9 @@ type Opts = {
   onStation: (id: string) => void;
   onStar: () => void;
   onReady: () => void;
+  done: string[];
 };
 
-type Rect = { minX: number; maxX: number; minZ: number; maxZ: number };
 type Circle = { x: number; z: number; r: number };
 type Gate = { x: number; z: number; facing: 1 | -1; rect: Rect };
 
@@ -347,7 +348,7 @@ function planter(scene: THREE.Scene, out: Built, x: number, z: number) {
 function holyPlace(
   scene: THREE.Scene,
   out: Built,
-  o: { cx: number; cz: number; facing: 1 | -1; sahnW: number; sahnD: number; gate: number; size: number; dome: "karbala" | "najaf"; text: string; flag: number; clock?: boolean; shrineZ: number },
+  o: HolyPlace,
 ) {
   const rot = o.facing === 1 ? 0 : Math.PI;
   const s = sahn(o.sahnW, o.sahnD, o.gate, { clock: o.clock });
@@ -411,20 +412,6 @@ function runner(scene: THREE.Scene, x: number, z: number, w: number, d: number) 
   scene.add(m);
 }
 
-function citySpots(bounds: Rect, pad: number) {
-  const spots: { x: number; z: number; w: number; d: number }[] = [];
-  let k = 0;
-  const rnd = () => ((Math.sin(++k * 12.9898) * 43758.5453) % 1 + 1) % 1;
-  for (let z = bounds.minZ - 14; z <= bounds.maxZ + 30; z += 6.5)
-    for (const side of [-1, 1])
-      for (let row = 0; row < 3; row++)
-        spots.push({ x: side * (bounds.maxX + pad + row * 7 + rnd() * 1.5), z: z + rnd() * 2, w: 4.5 + rnd() * 2, d: 4.5 + rnd() * 1.5 });
-  for (let x = bounds.minX - 6; x <= bounds.maxX + 6; x += 7)
-    for (const zEdge of [bounds.minZ - pad, bounds.maxZ + pad + 22])
-      for (let row = 0; row < 2; row++) spots.push({ x: x + rnd() * 2, z: zEdge + Math.sign(zEdge) * row * 7, w: 5 + rnd() * 1.5, d: 5 });
-  return spots;
-}
-
 const emptyBuilt = (bounds: Rect, starArea: Rect): Built => ({
   boxes: [],
   circles: [],
@@ -437,34 +424,24 @@ const emptyBuilt = (bounds: Rect, starArea: Rect): Built => ({
   water: [],
 });
 
-function buildKarbala(scene: THREE.Scene): Built {
-  const out = emptyBuilt({ minX: -15.5, maxX: 15.5, minZ: -46, maxZ: 44.5 }, { minX: -13, maxX: 13, minZ: -19, maxZ: 21 });
-  floor(scene, { minX: -16, maxX: 16, minZ: -21, maxZ: 23 });
-  holyPlace(scene, out, { cx: 0, cz: -34, facing: 1, sahnW: 30, sahnD: 26, gate: 7, size: 12, dome: "karbala", text: "يا حسين", flag: 0xc0122c, shrineZ: -2 });
-  holyPlace(scene, out, { cx: 0, cz: 34, facing: -1, sahnW: 26, sahnD: 22, gate: 7, size: 10, dome: "karbala", text: "يا أبا الفضل العباس", flag: 0x1f8a4c, shrineZ: -2 });
-  runner(scene, 0, 1, 3.4, 44);
-  for (let z = -16; z <= 18; z += 8.5) {
-    lampPost(scene, out, -3.4, z);
-    lampPost(scene, out, 3.4, z);
-  }
-  for (let z = -15; z <= 19; z += 8.5) {
-    planter(scene, out, -14, z);
-    planter(scene, out, 14, z);
-  }
+function buildPlace(scene: THREE.Scene, place: PlaceId): Built {
+  const L = LAYOUTS[place];
+  const out = emptyBuilt(L.bounds, L.starArea);
+  floor(scene, L.plaza);
+  for (const h of L.holy) holyPlace(scene, out, h);
+  runner(scene, L.runner.x, L.runner.z, L.runner.w, L.runner.d);
+  if (L.fountain) fountain(scene, out, L.fountain.x, L.fountain.z);
+  for (const [x, z] of L.palms) planter(scene, out, x, z);
+  for (const [x, z] of L.lamps) lampPost(scene, out, x, z);
   scene.add(cityBlocks(citySpots(out.bounds, 5)));
   return out;
 }
 
-function buildNajaf(scene: THREE.Scene): Built {
-  const out = emptyBuilt({ minX: -17.5, maxX: 17.5, minZ: -34, maxZ: 27 }, { minX: -15, maxX: 15, minZ: -3, maxZ: 25 });
-  floor(scene, { minX: -18, maxX: 18, minZ: -5, maxZ: 28 });
-  holyPlace(scene, out, { cx: 0, cz: -20, facing: 1, sahnW: 36, sahnD: 30, gate: 8, size: 13, dome: "najaf", text: "يا علي", flag: 0x1f8a4c, clock: true, shrineZ: -2.5 });
-  runner(scene, 0, 1.5, 3.4, 13);
-
-  // نافورة مثمّنة
+// نافورة مثمّنة
+function fountain(scene: THREE.Scene, out: Built, x: number, z: number) {
   const stone = new THREE.MeshStandardMaterial({ map: marbleTexture("#e3d3b4"), roughness: 0.4 });
   const basin = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.6, 0.6, 8), stone);
-  basin.position.set(0, 0.3, 11);
+  basin.position.set(x, 0.3, z);
   basin.castShadow = basin.receiveShadow = true;
   scene.add(basin);
   const water = new THREE.Mesh(
@@ -473,21 +450,16 @@ function buildNajaf(scene: THREE.Scene): Built {
   );
   water.rotation.x = -Math.PI / 2;
   water.rotation.z = Math.PI / 8;
-  water.position.set(0, 0.58, 11);
+  water.position.set(x, 0.58, z);
   scene.add(water);
   out.water.push(water);
   const column = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.4, 1.4, 12), stone);
-  column.position.set(0, 1, 11);
+  column.position.set(x, 1, z);
   scene.add(column);
   const bowl = new THREE.Mesh(new THREE.SphereGeometry(0.7, 20, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), shinyGold());
-  bowl.position.set(0, 1.9, 11);
+  bowl.position.set(x, 1.9, z);
   scene.add(bowl);
-  out.circles.push({ x: 0, z: 11, r: 2.6 });
-
-  for (const [x, z] of [[-15.5, 2], [15.5, 2], [-15.5, 13], [15.5, 13], [-15.5, 24], [15.5, 24]] as const) planter(scene, out, x, z);
-  for (const [x, z] of [[-4.2, -1], [4.2, -1], [-4.6, 21], [4.6, 21]] as const) lampPost(scene, out, x, z);
-  scene.add(cityBlocks(citySpots(out.bounds, 5)));
-  return out;
+  out.circles.push({ x, z, r: 2.6 });
 }
 
 /* ───── العالم ───── */
@@ -501,7 +473,7 @@ export function startWorld(canvas: HTMLCanvasElement, opts: Opts) {
   ground.receiveShadow = true;
   scene.add(ground);
 
-  const built = opts.place === "najaf" ? buildNajaf(scene) : buildKarbala(scene);
+  const built = buildPlace(scene, opts.place);
   const birds = built.domes.map((d) => {
     const p = pigeons(d, 12);
     scene.add(p.group);
@@ -513,6 +485,17 @@ export function startWorld(canvas: HTMLCanvasElement, opts: Opts) {
   const rings: THREE.Mesh[] = [];
   const icons: THREE.Object3D[] = [];
   const spots: { s: Station; g: THREE.Group }[] = [];
+  const beams = new Map<string, THREE.Mesh>();
+  // يتلاشى لفوق
+  const beamFade = canvasTexture(4, 128, (c) => {
+    const gr = c.createLinearGradient(0, 0, 0, 128);
+    gr.addColorStop(0, "#000");
+    gr.addColorStop(0.75, "#555");
+    gr.addColorStop(1, "#999");
+    c.fillStyle = gr;
+    c.fillRect(0, 0, 4, 128);
+  });
+  beamFade.colorSpace = THREE.NoColorSpace;
   for (const s of stations) {
     const g = new THREE.Group();
     g.position.set(s.x, 0, s.z);
@@ -551,6 +534,15 @@ export function startWorld(canvas: HTMLCanvasElement, opts: Opts) {
       }
     }
     g.add(tag);
+    // عمود ضوء فوق المحطات اللي ما خلصت: يبين من بعيد وين نروح
+    const beam = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.9, 1.5, 26, 24, 1, true),
+      new THREE.MeshBasicMaterial({ color: s.color, alphaMap: beamFade, transparent: true, opacity: 0.5, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false }),
+    );
+    beam.position.y = 13;
+    beam.visible = !opts.done.includes(s.id);
+    g.add(beam);
+    beams.set(s.id, beam);
     scene.add(g);
     spots.push({ s, g });
   }
@@ -817,6 +809,7 @@ export function startWorld(canvas: HTMLCanvasElement, opts: Opts) {
     for (const sp of spots) if (Math.hypot(sp.s.x - kp.x, sp.s.z - kp.z) < (sp.s.kind === "salam" ? 2.6 : 2.3)) near = sp.s.id;
     const pulse = 1 + Math.sin(t * 2.5) * 0.05;
     for (const r of rings) r.scale.set(pulse, pulse, 1);
+    for (const b of beams.values()) (b.material as THREE.MeshBasicMaterial).opacity = 0.42 + Math.sin(t * 2) * 0.1;
     for (const [i, ic] of icons.entries()) {
       ic.rotation.y = t * 0.8 + i;
       ic.position.y = 1.45 + Math.sin(t * 1.6 + i) * 0.12;
@@ -852,7 +845,7 @@ export function startWorld(canvas: HTMLCanvasElement, opts: Opts) {
     // الكاميرا: افتتاحية تنزل من فوق القبة، وبعدين تلحق الطفل
     const portrait = camera.aspect < 1;
     const dist2 = portrait ? 15 : 15.5;
-    const height = portrait ? 9.5 : 8.5;
+    const height = portrait ? 10.5 : 9.5;
     const camTo = new THREE.Vector3(kp.x + Math.sin(camYaw) * dist2, height, kp.z + Math.cos(camYaw) * dist2);
     // الكاميرا ما تدخل بجدار أو باب: تقرب من الطفل لين تطلع منه
     for (let k = 1; k > 0.25; k -= 0.04) {
@@ -894,6 +887,13 @@ export function startWorld(canvas: HTMLCanvasElement, opts: Opts) {
     setPaused(p: boolean) {
       paused = p;
       if (p) path = [];
+    },
+    // للخريطة: مكان الطفل واتجاهه
+    getPose() {
+      return { x: kid.group.position.x, z: kid.group.position.z, heading: kid.group.rotation.y, cam: camYaw };
+    },
+    setDone(ids: string[]) {
+      for (const [id, b] of beams) b.visible = !ids.includes(id);
     },
     goTo(id: string) {
       const s = stations.find((x) => x.id === id);
