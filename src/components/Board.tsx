@@ -10,7 +10,7 @@ import { KINDS, type Profile } from "@/lib/types";
 import { DEFAULTS, SHORT, TONES } from "@/lib/wird";
 
 const KIND_COLOR = { ashura: "var(--ashura)", ahd: "var(--ahd)", zahra: "var(--zahra)", layl: "var(--layl)" } as const;
-const KIND_SHORT = { ashura: "زيارة عاشوراء", ahd: "دعاء العهد", zahra: "تسبيحة الزهراء ع", layl: "صلاة الليل" } as const;
+const KIND_SHORT = { ashura: "زيارة عاشوراء", ahd: "دعاء العهد", zahra: "تسبيحة الزهراء عليها السلام", layl: "صلاة الليل" } as const;
 const GOLD = "#e0b13a";
 
 /** منصة التتويج وجدول كل العبادات والأذكار ليوم واحد */
