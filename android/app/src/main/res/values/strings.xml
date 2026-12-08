@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">عهدنا</string>
+    <string name="title_activity_main">عهدنا</string>
+    <string name="package_name">com.aryiaali.ahdna</string>
+    <string name="custom_url_scheme">com.aryiaali.ahdna</string>
+</resources>

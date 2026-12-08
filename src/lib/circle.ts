@@ -54,7 +54,8 @@ export async function leaveCircle(uid: string, cid: string) {
 }
 
 /** رابط دعوة يفتح التطبيق والكود جاهز */
-export const inviteLink = (code: string) => `${location.origin}/?join=${code}`;
+// في تطبيق الجوال location.origin يكون localhost، فنستخدم رابط الموقع
+export const inviteLink = (code: string) => `${location.protocol === "https:" && !/localhost/.test(location.host) ? location.origin : "https://ahdna-1e320.web.app"}/?join=${code}`;
 
 /** مجموعتنا الأولى (البيانات اللي قبل المجموعات انتقلت لها) */
 export const FIRST_CIRCLE = "RinOlURv9EfbFgJcXBnX";

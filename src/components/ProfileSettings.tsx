@@ -1,11 +1,12 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useApp, SignOutButton } from "./AppData";
 import Avatar, { displayName } from "./Avatar";
 import ReminderSettings from "./ReminderSettings";
 import { fmtDay, fmtNum, todayKey } from "@/lib/dates";
 import { inviteLink, MAX_MEMBERS } from "@/lib/circle";
+import { isNative } from "@/lib/nativeAuth";
 
 /**
  * يقص الصورة مربعة ويصغّرها لـ 256px ويرجعها data URL.
@@ -28,6 +29,8 @@ export default function ProfileSettings() {
   const { me, members, circle, settings, updateProfile, updateSettings, leave } = useApp();
   const [group, setGroup] = useState(circle.name);
   const [confirmLeave, setConfirmLeave] = useState(false);
+  const [native, setNative] = useState(false);
+  useEffect(() => setNative(isNative()), []);
   const [name, setName] = useState(me.name);
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
@@ -68,7 +71,8 @@ export default function ProfileSettings() {
         {msg && <p role="status" className="text-sm text-mute">{msg}</p>}
       </section>
 
-      <ReminderSettings />
+      {/* إشعارات الويب ما تشتغل داخل تطبيق الجوال (بتنضاف إشعارات خاصة فيه بعدين) */}
+      {!native && <ReminderSettings />}
 
       <section className="card grid gap-4 p-5">
         <h2 className="font-serif text-2xl font-bold">مجموعتنا</h2>
