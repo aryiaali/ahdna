@@ -154,7 +154,7 @@ export default function Reader({ slug }: { slug: ReadSlug }) {
         {!t.chapters && <div className="card mt-10 p-5 text-center">
           {slug === "tawassul" ? (
             weekDone
-              ? <p className="mb-3 font-serif text-xl">تقبّل الله 🤍 قرأته هالأسبوع، و+{fmtNum(POINTS.tawassul)} نقطة محسوبة لك<small className="mt-1 block font-sans text-sm text-mute">يرجع يتسجّل يوم {fmtDay(week.next, { weekday: "long", day: "numeric", month: "long" })}</small></p>
+              ? <p className="mb-3 font-serif text-xl">تقبّل الله 🤍 قرأته هالأسبوع، و{fmtNum(POINTS.tawassul)} نقطة محسوبة لك<small className="mt-1 block font-sans text-sm text-mute">يرجع يتسجّل يوم {fmtDay(week.next, { weekday: "long", day: "numeric", month: "long" })}</small></p>
               : <p className="mb-3 text-sm text-mute">دعاء التوسل مرة بالأسبوع = {fmtNum(POINTS.tawassul)} نقطة، من الثلاثاء للثلاثاء</p>
           ) : n > 0 && <p className="mb-3 font-serif text-xl">تقبّل الله 🤍 {slug === "layl" ? "انسجّلت صلاة الليل اليوم" : `مسجّلة اليوم ${n > 1 ? `×${fmtNum(n)}` : ""}`}</p>}
           {kind && n < MAX_COUNT[kind] && (

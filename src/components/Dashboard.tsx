@@ -104,10 +104,10 @@ export default function Dashboard() {
         {/* ليلة الأربعاء: الثلاثاء من العصر لين فجر الأربعاء */}
         {tawassulNight && (
           <Link href="/read/tawassul" className="mt-3 flex items-center gap-4 rounded-2xl border-2 border-ahd bg-card p-4">
-            <span className="text-3xl" aria-hidden>🌙</span>
+            <img src="/icons/tawassul.png" alt="" className="h-16 w-16 shrink-0 rounded-2xl shadow-md" />
             <span className="flex-1">
               <b className="block font-serif text-2xl">الليلة ليلة الأربعاء</b>
-              <small className="text-mute">{tawassulDone ? `✓ قرأت دعاء التوسل هالأسبوع · +${fmtNum(POINTS.tawassul)} نقطة` : `يُستحب فيها دعاء التوسل، اقرأه و+${fmtNum(POINTS.tawassul)} نقطة`}</small>
+              <small className="text-mute">{tawassulDone ? `✓ قرأت دعاء التوسل هالأسبوع، ولك ${fmtNum(POINTS.tawassul)} نقطة` : `يُستحب فيها دعاء التوسل، اقرأه ولك ${fmtNum(POINTS.tawassul)} نقطة`}</small>
             </span>
             <span className="text-ahd" aria-hidden>←</span>
           </Link>

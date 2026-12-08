@@ -15,19 +15,21 @@ export default function TodayCard({ kind, title, hint, color }: { kind: Kind; ti
   const set = async (v: number) => { setBusy(true); await setCount(kind, today, v); setBusy(false); };
 
   return (
-    <div className="card flex items-center gap-4 p-4 transition" style={{ borderColor: n ? color : undefined, borderWidth: n ? 2 : 1 }}>
+    <div className="card flex flex-wrap items-center gap-x-4 gap-y-2 p-4 transition" style={{ borderColor: n ? color : undefined, borderWidth: n ? 2 : 1 }}>
       <button
         onClick={() => set(n ? 0 : 1)}
         disabled={busy}
         aria-pressed={n > 0}
         className="flex min-h-16 flex-1 items-center gap-4 text-start"
       >
-        <span
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 text-xl text-white transition"
-          style={{ borderColor: n ? color : "var(--line)", background: n ? color : "transparent" }}
-          aria-hidden
-        >
-          ✓
+        <span className="relative shrink-0" aria-hidden>
+          <img src={`/icons/${kind}.png`} alt="" className="h-16 w-16 rounded-2xl shadow-md" />
+          <span
+            className="absolute -bottom-1.5 -end-1.5 grid h-7 w-7 place-items-center rounded-full border-2 text-sm text-white transition"
+            style={{ borderColor: n ? "white" : "var(--line)", background: n ? color : "var(--card)" }}
+          >
+            {n ? "✓" : ""}
+          </span>
         </span>
         <span>
           <b className="block font-serif text-2xl leading-tight">{title}</b>
@@ -40,7 +42,7 @@ export default function TodayCard({ kind, title, hint, color }: { kind: Kind; ti
         </Link>
       )}
       {n > 0 && MAX_COUNT[kind] > 1 && (
-        <div className="flex items-center gap-1" aria-label="عدد المرات اليوم">
+        <div className="flex basis-full items-center justify-end gap-1" aria-label="عدد المرات اليوم">
           <button className="btn h-9 min-h-9 w-9 px-0" onClick={() => set(n - 1)} disabled={busy} aria-label="إنقاص">−</button>
           <span className="w-7 text-center font-semibold tabular-nums">{fmtNum(n)}</span>
           <button className="btn h-9 min-h-9 w-9 px-0" onClick={() => set(n + 1)} disabled={busy || n >= MAX_COUNT[kind]} aria-label="زيادة">+</button>
