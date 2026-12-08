@@ -4,7 +4,7 @@ import { useApp } from "./AppData";
 import Avatar, { displayName } from "./Avatar";
 import BeadRing from "./BeadRing";
 import TodayCard from "./TodayCard";
-import AmaalToday from "./AmaalToday";
+import { AmaalTile } from "./AmaalToday";
 import ConfirmFromNotification from "./ConfirmFromNotification";
 import { addDays, diffDays, fmtDay, fmtHijri, fmtNum } from "@/lib/dates";
 import { countOn, streak, totals } from "@/lib/stats";
@@ -91,7 +91,7 @@ export default function Dashboard() {
 
       {error && <p role="alert" className="mx-auto mt-4 max-w-5xl rounded-xl bg-ashura/10 px-4 py-3 text-ashura">{error}</p>}
 
-      <AmaalToday />
+      <AmaalTile />
 
       <section className="mx-auto max-w-5xl px-4 pt-8">
         <h2 className="h2">اليوم</h2>

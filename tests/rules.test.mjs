@@ -93,6 +93,7 @@ const R = (db, id) => doc(db, "circles/c1/readings", id);
 const ts = { firstAt: now(), lastAt: now() };
 await ok("A records reading", setDoc(R(A, "a_ashura_2026-12-07"), { uid: "a", kind: "ashura", day: "2026-12-07", count: 1, ...ts }));
 await ok("A records riwaya", setDoc(R(A, "a_riwaya_2026-12-07"), { uid: "a", kind: "riwaya", day: "2026-12-07", count: 3, ...ts }));
+await ok("A records amal", setDoc(R(A, "a_amal_2026-12-07"), { uid: "a", kind: "amal", day: "2026-12-07", count: 2, ...ts }));
 await no("A unknown kind", setDoc(R(A, "a_other_2026-12-07"), { uid: "a", kind: "other", day: "2026-12-07", count: 1, ...ts }));
 await ok("A records layl", setDoc(R(A, "a_layl_2026-12-07"), { uid: "a", kind: "layl", day: "2026-12-07", count: 1, ...ts }));
 await no("A fake time", setDoc(R(A, "a_ahd_2026-12-07"), { uid: "a", kind: "ahd", day: "2026-12-07", count: 1, firstAt: new Date(2020, 0, 1), lastAt: now() }));
