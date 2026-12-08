@@ -105,7 +105,7 @@ export default function Support() {
             </div>
           </figure>
 
-          {/* أدعية من الصحيفة السجادية */}
+          {/* أدعية من الصحيفة السجادية، وطب الأئمة */}
           <div className="mt-4 grid grid-cols-2 gap-3">
             {DUA_SLUGS.map((d) => (
               <Link key={d} href={`/read/${d}`} className="flex items-center gap-3 rounded-2xl border border-white/15 bg-white/5 p-4">
@@ -113,6 +113,10 @@ export default function Support() {
                 <span className="leading-tight"><b className="block font-serif text-xl">{DUAS[d].title}</b><small className="text-band-mute">من الصحيفة السجادية</small></span>
               </Link>
             ))}
+            <Link href="/read/tibb" className="col-span-2 flex items-center gap-3 rounded-2xl border border-white/15 bg-white/5 p-4">
+              <span className="text-2xl" aria-hidden>🌿</span>
+              <span className="leading-tight"><b className="block font-serif text-xl">طب الأئمة</b><small className="text-band-mute">أدعية ونصائح للمريض بحنان آل محمد عليهم السلام</small></span>
+            </Link>
           </div>
         </div>
       </header>

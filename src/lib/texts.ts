@@ -1,11 +1,12 @@
 import { DUA_SLUGS, DUAS } from "./duas";
+import { TIBB } from "./tibb";
 /** نصوص القراءة. زيارة عاشوراء من نسخة «مدرسة الوحي»، ودعاء العهد ودعاء التوسل من «مفاتيح الجنان»، منقولة حرفيًا */
 export type Passage = { ar: string; note?: string; repeat?: number };
 export type Section = { title?: string; intro?: string; info?: boolean; passages: Passage[] };
 export type ReadText = { title: string; source: string; sections: Section[]; /** زر الرجوع (الافتراضي الرئيسية) */ back?: string };
 export const READ_SLUGS = ["ashura", "ahd", "layl", "tawassul"] as const;
 /** كل النصوص: العبادات + أدعية «أمان القائم» */
-export const ALL_SLUGS = [...READ_SLUGS, ...DUA_SLUGS] as const;
+export const ALL_SLUGS = [...READ_SLUGS, ...DUA_SLUGS, "tibb"] as const;
 export type ReadSlug = (typeof ALL_SLUGS)[number];
 const WORSHIP: Record<(typeof READ_SLUGS)[number], ReadText> = {
   "ashura": {
@@ -218,4 +219,4 @@ const WORSHIP: Record<(typeof READ_SLUGS)[number], ReadText> = {
   }
 };
 
-export const TEXTS: Record<ReadSlug, ReadText> = { ...WORSHIP, ...DUAS };
+export const TEXTS: Record<ReadSlug, ReadText> = { ...WORSHIP, ...DUAS, tibb: TIBB };
