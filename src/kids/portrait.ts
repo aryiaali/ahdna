@@ -2,13 +2,14 @@
 // حتى تطابق اللي يشوفه الطفل بالعالم
 
 import * as THREE from "three";
-import { makeCharacter, type CharKind, type Look } from "./characters";
+import { makeCharacter, type CharKind } from "./characters";
+import type { Look } from "./looks";
 
 let renderer: THREE.WebGLRenderer | null = null;
 const cache = new Map<string, string>();
 
 export function portrait(kind: CharKind, look: Look = { skin: 0, outfit: 0 }, mode: "face" | "body" = "face"): string {
-  const key = `${kind}-${look.skin}-${look.outfit}-${mode}`;
+  const key = `${kind}-${JSON.stringify(look)}-${mode}`;
   const hit = cache.get(key);
   if (hit) return hit;
   const W = mode === "face" ? 256 : 320;

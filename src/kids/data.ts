@@ -2,15 +2,20 @@
 
 export type Gender = "boy" | "girl";
 
-export type GuideId = "ali" | "fatima";
+import type { Look } from "./looks";
+
+export type GuideId = "ali" | "fatima" | "grandpa" | "maryam" | "hoopoe";
+export type HeroId = "ali" | "fatima" | "custom";
 export type Kid = {
   name: string;
   gender: Gender;
   stars: number;
   done: string[];
   place?: PlaceId;
+  hero?: HeroId; // يلعب بعلي، بفاطمة، أو بشخصيته اللي صمّمها
   guide?: GuideId; // المرشد اللي اختاره الطفل
-  look?: { skin: number; outfit: number };
+  look?: Look;
+  hearts?: number; // قلوب الستر
 };
 
 export type Helper = {
@@ -42,8 +47,40 @@ export const HELPERS: Record<Gender, Helper> = {
   },
 };
 
+// شخصيات المساعدة الطيبة
+export const GUIDES: Record<GuideId, Helper> = {
+  ali: HELPERS.boy,
+  fatima: HELPERS.girl,
+  grandpa: {
+    id: "grandpa",
+    name: "الجد الحكيم",
+    title: "الجد الحكيم",
+    cut: "",
+    color: "#8a5a2e",
+    traits: ["يرشدك لآداب وأخلاق أهل البيت"],
+  },
+  maryam: {
+    id: "maryam",
+    name: "المعلمة مريم",
+    title: "المعلمة مريم",
+    cut: "",
+    color: "#2f6fc0",
+    traits: ["تساعدك في حل الألغاز واكتساب المعرفة"],
+  },
+  hoopoe: {
+    id: "hoopoe",
+    name: "طائر السلام",
+    title: "طائر السلام (هدهد)",
+    cut: "",
+    color: "#d9822b",
+    traits: ["يرشدك للطريق وينبهك للمحتاجين!"],
+  },
+};
+
 // المرشد: اللي اختاره الطفل، ولو ما اختار (لاعب قديم) نفس جنسه
-export const guideOf = (k: Kid): Helper => (k.guide ? (k.guide === "ali" ? HELPERS.boy : HELPERS.girl) : HELPERS[k.gender]);
+export const guideOf = (k: Kid): Helper => (k.guide ? GUIDES[k.guide] : HELPERS[k.gender]);
+// شخصية اللاعب بالعالم
+export const heroKind = (k: Kid): "ali" | "fatima" | Gender => (k.hero === "ali" || k.hero === "fatima" ? k.hero : k.gender);
 
 export type PlaceId = "hub" | "karbala" | "najaf";
 

@@ -16,8 +16,9 @@ type Opts = {
   place: PlaceId;
   gender: Gender;
   helperCut: string;
-  guide: "ali" | "fatima";
-  look?: { skin: number; outfit: number };
+  guide: "ali" | "fatima" | "grandpa" | "maryam" | "hoopoe";
+  hero: "ali" | "fatima" | "boy" | "girl";
+  look?: import("./looks").Look;
   helperColor: string;
   name: string;
   onStation: (id: string) => void;
@@ -630,7 +631,7 @@ export function startWorld(canvas: HTMLCanvasElement, opts: Opts) {
   }
 
   // الطفل والمساعد
-  const kid = makeCharacter(opts.gender, opts.look);
+  const kid = makeCharacter(opts.hero, opts.look);
   const [sx, sz] = PLACES[opts.place].spawn;
   kid.group.position.set(sx, 0, sz);
   kid.group.rotation.y = Math.PI;
