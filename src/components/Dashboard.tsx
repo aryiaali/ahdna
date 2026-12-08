@@ -91,6 +91,8 @@ export default function Dashboard() {
 
       {error && <p role="alert" className="mx-auto mt-4 max-w-5xl rounded-xl bg-ashura/10 px-4 py-3 text-ashura">{error}</p>}
 
+      <AmaalToday />
+
       <section className="mx-auto max-w-5xl px-4 pt-8">
         <h2 className="h2">اليوم</h2>
         {/* ليلة الأربعاء: الثلاثاء من العصر لين فجر الأربعاء */}
@@ -114,8 +116,6 @@ export default function Dashboard() {
           ))}
         </nav>
       </section>
-
-      <AmaalToday />
 
       <section className="mx-auto max-w-5xl px-4 pt-10">
         <div className="flex flex-wrap items-baseline justify-between gap-2">

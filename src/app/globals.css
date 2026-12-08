@@ -110,6 +110,26 @@
   :root[data-mood="joy"] .bg-band [class*="bg-white/"] { background-color: rgb(255 255 255 / 0.08); }
 }
 
+/* أعمال اليوم */
+.amaal-box {
+  background: linear-gradient(150deg, color-mix(in srgb, var(--ahd) 16%, var(--card)) 0%, var(--card) 55%, color-mix(in srgb, var(--layl) 10%, var(--card)) 100%);
+  border: 1.5px solid color-mix(in srgb, var(--ahd) 45%, transparent);
+  box-shadow: 0 10px 30px -18px color-mix(in srgb, var(--ahd) 70%, transparent);
+}
+.amal { border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+.amal-tag { background: var(--empty); }
+.amal-btn { border: 1px solid var(--line); }
+.amal-night { background: linear-gradient(160deg, #191746 0%, #2b2870 60%, #3b2f7a 100%); color: #f3f0ff; border-color: #3d3a8a; }
+.amal-night .amal-tag { background: rgb(255 255 255 / 0.14); }
+.amal-night .amal-btn { background: #f3f0ff; color: #1d1a4e; border-color: transparent; }
+.amal-day { background: linear-gradient(160deg, color-mix(in srgb, var(--ahd) 22%, var(--card)) 0%, var(--card) 70%); border-color: color-mix(in srgb, var(--ahd) 45%, transparent); }
+.amal-day .amal-tag { background: color-mix(in srgb, var(--ahd) 25%, transparent); }
+.amal-day .amal-btn { background: var(--ahd); color: #fff; border-color: transparent; }
+.amal-month { border-inline-start: 5px solid var(--zahra); }
+.amal-month .amal-tag { background: color-mix(in srgb, var(--zahra) 18%, transparent); }
+:root[data-mood="grief"] .amal-night { background: linear-gradient(160deg, #0d0d0d, #2a2a2a); border-color: #333; }
+:root[data-mood="grief"] .amal-night .amal-btn { color: #111; }
+
 @theme inline {
   --color-bg: var(--bg);
   --color-card: var(--card);
