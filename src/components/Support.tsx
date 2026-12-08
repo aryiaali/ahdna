@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { addDoc, collection, deleteDoc, doc, limit, onSnapshot, orderBy, query, serverTimestamp, type Timestamp } from "firebase/firestore";
+import { addDoc, collection, deleteDoc, doc, updateDoc, limit, onSnapshot, orderBy, query, serverTimestamp, type Timestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { useApp } from "./AppData";
 import Link from "./Link";
@@ -17,7 +17,7 @@ import { SEEN_KEY } from "./MessageAlert";
 import { isOnline, lastSeenLabel, markSeen, usePresence } from "./Presence";
 import { FIRST_CIRCLE } from "@/lib/circle";
 
-type Note = { id: string; uid: string; text: string; at: Timestamp | null; pending: boolean };
+type Note = { id: string; uid: string; text: string; at: Timestamp | null; pending: boolean; edited: boolean };
 const CHIPS = ["أنا فخورة فيك 🤍", "الله يقوّيك", "أنا معك دايماً", "ادعيلي", "تعبان اليوم", "احتاج أسمع صوتك"];
 
 export default function Support() {
@@ -68,7 +68,7 @@ export default function Support() {
   useEffect(() => {
     const q = query(collection(db, "circles", circle.id, "notes"), orderBy("at", "desc"), limit(200));
     return onSnapshot(q, { includeMetadataChanges: true }, (s) => {
-      setNotes(s.docs.map((d) => ({ id: d.id, uid: String(d.get("uid")), text: String(d.get("text") ?? ""), at: d.get("at") as Timestamp | null, pending: d.metadata.hasPendingWrites })).reverse());
+      setNotes(s.docs.map((d) => ({ id: d.id, uid: String(d.get("uid")), text: String(d.get("text") ?? ""), at: d.get("at") as Timestamp | null, pending: d.metadata.hasPendingWrites, edited: d.get("editedAt") != null })).reverse());
       try { localStorage.setItem(SEEN_KEY, String(Date.now())); } catch {}
       if (document.visibilityState === "visible") markSeen(circle.id, me.id);
     }, () => setErr("تعذّر تحميل الرسائل."));
@@ -97,6 +97,16 @@ export default function Support() {
     setText(""); setErr("");
     try { await addDoc(collection(db, "circles", circle.id, "notes"), { uid: me.id, text: v, at: serverTimestamp() }); }
     catch { setErr("ما انرسلت، حاول مرة ثانية."); setText(v); }
+  };
+  const [editing, setEditing] = useState<{ id: string; text: string } | null>(null);
+  const saveEdit = async () => {
+    if (!editing) return;
+    const v = editing.text.trim().slice(0, 1000);
+    if (!v) return;
+    const id = editing.id;
+    setEditing(null);
+    try { await updateDoc(doc(db, "circles", circle.id, "notes", id), { text: v, editedAt: serverTimestamp() }); }
+    catch { setErr("ما انعدلت، حاول مرة ثانية."); }
   };
   const remove = async (id: string) => {
     if (!confirm("تحذف هالرسالة؟ بتنحذف عند الكل.")) return;
@@ -212,9 +222,25 @@ export default function Support() {
                       : seenByAll(n) ? <b className="ms-1.5 tracking-[-0.25em] text-sky-500" aria-label="انقرت">✓✓</b>
                       : <b className="ms-1.5 text-mute" aria-label="وصلت">✓</b>)}
                   </span>
-                  {mine && <button onClick={() => remove(n.id)} aria-label="حذف الرسالة" className="-m-2 p-2 text-mute hover:text-ashura">حذف</button>}
+                  {mine && editing?.id !== n.id && (
+                    <span className="flex gap-1">
+                      <button onClick={() => setEditing({ id: n.id, text: n.text })} aria-label="تعديل الرسالة" className="-my-2 p-2 text-mute hover:text-ink">تعديل</button>
+                      <button onClick={() => remove(n.id)} aria-label="حذف الرسالة" className="-my-2 p-2 text-mute hover:text-ashura">حذف</button>
+                    </span>
+                  )}
                 </small>
-                <p className="mt-1 whitespace-pre-wrap text-lg leading-relaxed">{n.text}</p>
+                {editing?.id === n.id ? (
+                  <form className="mt-2" onSubmit={(e) => { e.preventDefault(); saveEdit(); }}>
+                    <textarea autoFocus value={editing.text} onChange={(e) => setEditing({ id: n.id, text: e.target.value })} rows={3} maxLength={1000} aria-label="عدّل رسالتك"
+                      className="w-full rounded-xl border border-line bg-card px-3 py-2 text-lg" />
+                    <div className="mt-2 flex justify-end gap-2">
+                      <button type="button" onClick={() => setEditing(null)} className="rounded-full border border-line px-4 py-1.5 text-sm">إلغاء</button>
+                      <button disabled={!editing.text.trim()} className="rounded-full bg-band px-4 py-1.5 text-sm font-bold text-band-ink">حفظ</button>
+                    </div>
+                  </form>
+                ) : (
+                  <p className="mt-1 whitespace-pre-wrap text-lg leading-relaxed">{n.text}{n.edited && <small className="ms-2 text-xs text-mute">(معدّلة)</small>}</p>
+                )}
               </div>
             );
           })}

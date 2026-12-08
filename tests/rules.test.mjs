@@ -169,6 +169,14 @@ await env.withSecurityRulesDisabled(async (c) => {
   await setDoc(doc(f, "circles/g1/private/gallery"), { uids: ["a", "b"] });
   await setDoc(doc(f, "circles/c9/private/gallery"), { uids: ["a"] });
 });
+// --- تعديل الرسائل ---
+await env.withSecurityRulesDisabled((c) => setDoc(doc(c.firestore(), "circles/g1/notes/n1"), { uid: "a", text: "هلا", at: new Date() }));
+await ok("A edits own message", updateDoc(doc(A, "circles/g1/notes/n1"), { text: "هلا والله", editedAt: now() }));
+await no("B edits A's message", updateDoc(doc(B, "circles/g1/notes/n1"), { text: "x", editedAt: now() }));
+await no("A changes sender", updateDoc(doc(A, "circles/g1/notes/n1"), { uid: "b", editedAt: now() }));
+await no("A edits without editedAt", updateDoc(doc(A, "circles/g1/notes/n1"), { text: "y" }));
+await no("A empties message", updateDoc(doc(A, "circles/g1/notes/n1"), { text: "", editedAt: now() }));
+
 // --- الحضور ---
 await ok("A sets own presence", setDoc(doc(A, "circles/g1/presence/a"), { at: now(), active: true }, { merge: true }));
 await ok("A marks seen", setDoc(doc(A, "circles/g1/presence/a"), { at: now(), active: true, seen: now() }, { merge: true }));

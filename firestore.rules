@@ -146,7 +146,11 @@ service cloud.firestore {
           && data().uid == me()
           && data().text is string && data().text.size() > 0 && data().text.size() <= 1000
           && data().at == request.time;
-        allow update: if false;
+        // تعديل رسالتي: النص بس، ويتسجّل وقت التعديل
+        allow update: if isMember(cid) && resource.data.uid == me()
+          && data().diff(resource.data).affectedKeys().hasOnly(['text', 'editedAt'])
+          && data().text is string && data().text.size() > 0 && data().text.size() <= 1000
+          && data().editedAt == request.time;
         allow delete: if isMember(cid) && resource.data.uid == me();
       }
 

@@ -56,15 +56,16 @@ export function AmaalTile() {
   if (!list.length && !next) return null;
   return (
     <section className="mx-auto max-w-5xl px-4 pt-6" aria-label="أعمال اليوم">
-      <Link href="/amaal/" aria-label="أعمال اليوم" className="relative mx-auto block max-w-2xl overflow-hidden rounded-3xl shadow-md" style={{ aspectRatio: "1600 / 576", containerType: "inline-size" }}>
-        <img src="/amaal-frame.jpg" alt="" aria-hidden className="absolute inset-0 h-full w-full" />
-        <span className="absolute text-start leading-tight" style={{ insetInlineStart: "26%", insetInlineEnd: "18%", top: "29%" }}>
-          <b className="block font-serif font-bold text-[#f3ecd8]" style={{ fontSize: "5.4cqw" }}>أعمال اليوم</b>
-          <small className="mt-[0.6cqw] block truncate text-[#b8c2ae]" style={{ fontSize: "3.1cqw" }}>
+      <Link href="/amaal/" className="amaal-box flex items-center gap-4 rounded-3xl p-4">
+        <img src="/icon-192.png" alt="" className="h-16 w-16 shrink-0 rounded-2xl shadow-md" />
+        <span className="flex-1 leading-tight">
+          <b className="block font-serif text-2xl">أعمال اليوم</b>
+          <small className="text-mute">
             {list.length ? `${fmtNum(list.length)} ${list.length === 1 ? "عمل" : list.length === 2 ? "عملين" : "أعمال"} · كل عمل ${fmtNum(POINTS.amal)} نقاط` : next ? `الجاي: ${next.title}` : ""}
-            {count > 0 && <span className="ms-2 rounded-full bg-[#d9b45a] px-[1.2cqw] font-bold text-[#10261d]">✓ {fmtNum(count)}</span>}
           </small>
         </span>
+        {count > 0 && <span className="rounded-full bg-ahd px-2.5 py-1 text-sm font-bold text-white">✓ {fmtNum(count)}</span>}
+        <span className="text-mute" aria-hidden>←</span>
       </Link>
     </section>
   );
