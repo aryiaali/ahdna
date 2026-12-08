@@ -18,7 +18,7 @@ import { useMemo } from "react";
 const COLOR = { ashura: "var(--ashura)", ahd: "var(--ahd)", zahra: "var(--zahra)", layl: "var(--layl)" } as const;
 
 export default function Dashboard() {
-  const { me, settings, members, index, today, synced, error } = useApp();
+  const { me, settings, members, index, today, synced, error, circle, circles } = useApp();
   const now = new Date();
   const tawassulNight = (now.getDay() === 2 && now.getHours() >= 15) || (now.getDay() === 3 && now.getHours() < 5);
   const ids = members.map((m) => m.id);
@@ -42,6 +42,7 @@ export default function Dashboard() {
               <p className="mt-2 text-sm text-band-mute">
                 {fmtHijri(today, settings.hijriOffset)} · {fmtDay(today, { day: "numeric", month: "long" })}
               </p>
+              {circles.length > 1 && <Link href="/profile/#groups" className="mt-1 inline-block rounded-full border border-white/20 px-2.5 py-0.5 text-xs">👥 {circle.name} · بدّل المجموعة</Link>}
             </div>
             <span className="flex items-center gap-2 text-xs text-band-mute" title={synced ? "متزامن" : "يعرض آخر نسخة محفوظة"}>
               <span className={`h-2 w-2 rounded-full ${synced ? "bg-emerald-400" : "bg-[var(--band-mute)]/50"}`} />

@@ -7,7 +7,7 @@ import { fmtNum } from "@/lib/dates";
 import { SignOutButton } from "./AppData";
 
 /** أول دخول: اسمك، وبعدين تسوي مجموعة أو تنضم لمجموعة بكود */
-export default function CircleSetup({ user, onDone }: { user: User; onDone: (cid: string) => void }) {
+export default function CircleSetup({ user, prev = [], onDone, onCancel }: { user: User; prev?: string[]; onDone: (cid: string) => void; onCancel?: () => void }) {
   const [name, setName] = useState((user.displayName ?? "").split(" ")[0].slice(0, 30));
   const [mode, setMode] = useState<"join" | "create">("create");
   const [code, setCode] = useState("");
@@ -26,9 +26,9 @@ export default function CircleSetup({ user, onDone }: { user: User; onDone: (cid
     if (!name.trim()) { setErr("اكتب اسمك"); return; }
     setBusy(true); setErr("");
     try {
-      if (mode === "create") { onDone(await createCircle(user.uid, name, group.trim() || `مجموعة ${name.trim()}`)); return; }
+      if (mode === "create") { onDone(await createCircle(user.uid, name, group.trim() || `مجموعة ${name.trim()}`, prev)); return; }
       else {
-        const r = await joinCircle(user.uid, code, name);
+        const r = await joinCircle(user.uid, code, name, prev);
         if (!r.ok) setErr(r.error === "not-found" ? "الكود غلط، تأكد منه" : r.error === "full" ? `المجموعة مكتملة (${fmtNum(MAX_MEMBERS)} أشخاص)` : "ما قدرنا ننضم، حاول مرة ثانية");
         else { if (location.search.includes("join")) history.replaceState(null, "", location.pathname); onDone(r.cid); return; }
       }
@@ -45,8 +45,11 @@ export default function CircleSetup({ user, onDone }: { user: User; onDone: (cid
   return (
     <main className="grid min-h-dvh place-items-center bg-band px-4 py-10 text-band-ink">
       <form onSubmit={go} className="w-full max-w-sm text-center">
-        <h1 className="font-serif text-5xl font-bold">أهلاً 🤍</h1>
-        <p className="mt-2 text-band-mute">عهدنا يجمعك مع أهلك وأحبابك: كل مجموعة لها جدولها ومنصتها ورسائلها، لين {fmtNum(MAX_MEMBERS)} أشخاص.</p>
+        <h1 className="font-serif text-5xl font-bold">{onCancel ? "مجموعة ثانية" : "أهلاً 🤍"}</h1>
+        <p className="mt-2 text-band-mute">
+          {onCancel ? "سوِّ مجموعة جديدة وادعُ لها ناس، أو انضم لمجموعة بكودها. تبقى في مجموعاتك كلها، وعباداتك تنحسب فيها كلها."
+            : <>عهدنا يجمعك مع أهلك وأحبابك: كل مجموعة لها جدولها ومنصتها ورسائلها، لين {fmtNum(MAX_MEMBERS)} أشخاص.</>}
+        </p>
 
         <label className="mt-8 grid gap-1.5 text-start text-sm">اسمك (يشوفه أفراد مجموعتك)
           <input className={input} value={name} maxLength={30} onChange={(e) => setName(e.target.value)} required />
@@ -71,7 +74,8 @@ export default function CircleSetup({ user, onDone }: { user: User; onDone: (cid
           {busy ? "لحظة…" : mode === "create" ? "سوِّ المجموعة" : "انضم"}
         </button>
         {err && <p role="alert" className="mt-4 text-sm text-[#ffb3bd]">{err}</p>}
-        <SignOutButton className="mt-8 text-sm text-band-mute underline" />
+        {onCancel ? <button type="button" onClick={onCancel} className="mt-8 text-sm text-band-mute underline">رجوع لمجموعتي</button>
+          : <SignOutButton className="mt-8 text-sm text-band-mute underline" />}
       </form>
     </main>
   );

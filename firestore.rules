@@ -21,11 +21,12 @@ service cloud.firestore {
       return isDay(d.cycleStart) && d.hijriOffset is int && d.hijriOffset >= -2 && d.hijriOffset <= 2;
     }
 
-    // users/{uid}: بس رقم مجموعتي، خاص فيني
+    // users/{uid}: المجموعة المفتوحة وكل مجموعاتي، خاص فيني
     match /users/{uid} {
       allow read: if signedIn() && me() == uid;
       allow create, update: if signedIn() && me() == uid
-        && data().keys().hasOnly(['circle', 'updatedAt'])
+        && data().keys().hasOnly(['circle', 'circles', 'updatedAt'])
+        && (!('circles' in data()) || (data().circles is list && data().circles.size() <= 10))
         && data().updatedAt == request.time
         && (data().circle == null || (data().circle is string && existsAfter(memberPath(data().circle, uid))));
       allow delete: if false;

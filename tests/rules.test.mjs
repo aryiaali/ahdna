@@ -140,6 +140,21 @@ await no("B reads A's progress", getDoc(doc(B, "progress/a")));
 await no("B writes A's progress", setDoc(doc(B, "progress/a"), { tasbih: tas, at: now() }));
 await no("A progress extra field", setDoc(doc(A, "progress/a"), { tasbih: tas, x: 1, at: now() }, { merge: true }));
 
+// --- أكثر من مجموعة ---
+{
+  const b = writeBatch(B);
+  b.set(doc(B, "codes", "THNY23"), { circle: "c9" });
+  b.set(doc(B, "circles", "c9"), { name: "الثانية", code: "THNY23", owner: "b", createdAt: now(), cycleStart: "2026-12-07", hijriOffset: 0, memberCount: 1 });
+  b.set(doc(B, "circles", "c9", "members", "b"), { name: "ب", photo: null, updatedAt: now(), code: "THNY23" });
+  b.set(doc(B, "users", "b"), { circle: "c9", circles: ["c3", "c9"], updatedAt: now() });
+  await ok("B creates a second circle keeping the list", b.commit());
+}
+await ok("B records in second circle", setDoc(doc(B, "circles/c9/readings", "b_ahd_2026-12-08"), { uid: "b", kind: "ahd", day: "2026-12-08", count: 1, ...ts }));
+await ok("B switches back to first circle", setDoc(doc(B, "users/b"), { circle: "c3", circles: ["c3", "c9"], updatedAt: now() }));
+await no("B opens a circle he's not in", setDoc(doc(B, "users/b"), { circle: "c2", circles: ["c1", "c2"], updatedAt: now() }));
+await no("circles list too long", setDoc(doc(B, "users/b"), { circle: "c1", circles: Array.from({ length: 11 }, (_, i) => "c" + i), updatedAt: now() }));
+await no("circles not a list", setDoc(doc(B, "users/b"), { circle: "c1", circles: "c1", updatedAt: now() }));
+
 // --- البيانات القديمة (قبل المجموعات) ما تنقرأ ---
 await no("A reads old top-level readings", getDocs(collection(A, "readings")));
 

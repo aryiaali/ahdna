@@ -1,13 +1,13 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { collection, deleteDoc, doc, increment, onSnapshot, query, serverTimestamp, setDoc, updateDoc, where, type FirestoreError, type Timestamp } from "firebase/firestore";
+import { collection, deleteDoc, doc, getDoc, increment, onSnapshot, query, serverTimestamp, setDoc, updateDoc, where, type FirestoreError, type Timestamp } from "firebase/firestore";
 import type { User } from "firebase/auth";
 import { db, NO_CACHE_KEY, usingCache } from "@/lib/firebase";
 import { addDays, todayKey } from "@/lib/dates";
 import { indexReadings, type ReadingIndex } from "@/lib/stats";
 import CircleSetup from "./CircleSetup";
-import { leaveCircle, type Circle } from "@/lib/circle";
+import { dropCircle, leaveCircle, switchCircle, type Circle } from "@/lib/circle";
 import { wirdId, type WirdDay } from "@/lib/wird";
 import { MAX_COUNT, readingId, type Kind, type Profile, type Reading, type Settings } from "@/lib/types";
 
@@ -31,6 +31,11 @@ type Ctx = {
   updateProfile: (patch: Partial<Pick<Profile, "name" | "photo">>) => Promise<void>;
   updateSettings: (patch: Partial<Settings & { name: string }>) => Promise<void>;
   leave: () => Promise<void>;
+  /** كل مجموعاتي (العبادات تنحسب فيها كلها) */
+  circles: string[];
+  switchTo: (cid: string) => Promise<void>;
+  /** يفتح شاشة «مجموعة جديدة / انضم بكود» */
+  addGroup: () => void;
 };
 const AppContext = createContext<Ctx | null>(null);
 
@@ -45,21 +50,31 @@ const HISTORY_DAYS = 400;
 export default function AppData({ user, children }: { user: User; children: React.ReactNode }) {
   // undefined: لسه نقرأ، null: مو في مجموعة
   const [cid, setCid] = useState<string | null | undefined>(undefined);
+  const [circles, setCircles] = useState<string[]>([]);
   const [failed, setFailed] = useState(false);
+  const [adding, setAdding] = useState(false);
 
   useEffect(() => onSnapshot(doc(db, "users", user.uid), { includeMetadataChanges: true },
     (s) => {
       const c = (s.get("circle") as string | null | undefined) ?? null;
       // انضمام: ننتظر السيرفر يأكده، وإلا القواعد ترفض القراءة لأنه لسه مو عضو
       if (c && s.metadata.hasPendingWrites) return;
+      // الحسابات القديمة: مجموعة وحدة بدون قائمة
+      const list = (s.get("circles") as string[] | undefined) ?? [];
+      setCircles([...new Set([...list, ...(c ? [c] : [])])]);
       setFailed(false); setCid(c);
     },
     () => setFailed(true)), [user.uid]);
 
+  // رابط دعوة لمجموعة ثانية وأنا أصلاً في مجموعة: نفتح شاشة الانضمام
+  useEffect(() => { if (cid && new URLSearchParams(location.search).get("join")) setAdding(true); }, [cid]);
+
   if (failed) return <Shell><p>ما قدرنا نوصل للبيانات. تأكد من الإنترنت وحدّث الصفحة.</p><SignOutButton /></Shell>;
   if (cid === undefined) return <Loading />;
-  if (cid === null) return <CircleSetup user={user} onDone={setCid} />;
-  return <CircleData key={cid} user={user} cid={cid}>{children}</CircleData>;
+  if (cid === null) return <CircleSetup user={user} prev={circles} onDone={setCid} />;
+  if (adding) return <CircleSetup user={user} prev={circles} onDone={(c) => { setAdding(false); setCid(c); }}
+    onCancel={() => { setAdding(false); if (location.search.includes("join")) history.replaceState(null, "", location.pathname); }} />;
+  return <CircleData key={cid} user={user} cid={cid} circles={circles} addGroup={() => setAdding(true)}>{children}</CircleData>;
 }
 
 /** «لحظة…»: إذا طوّلت، غالبًا كاش الجهاز عالق، فنعيد الفتح مرة بدون كاش. وإذا بعد طوّلت نعرض زر */
@@ -86,7 +101,7 @@ function Loading() {
   );
 }
 
-function CircleData({ user, cid, children }: { user: User; cid: string; children: React.ReactNode }) {
+function CircleData({ user, cid, circles, addGroup, children }: { user: User; cid: string; circles: string[]; addGroup: () => void; children: React.ReactNode }) {
   const [profiles, setProfiles] = useState<Profile[] | null>(null);
   const [readings, setReadings] = useState<Reading[]>([]);
   const [wird, setWird] = useState<WirdDay[]>([]);
@@ -151,19 +166,31 @@ function CircleData({ user, cid, children }: { user: User; cid: string; children
       else await setDoc(ref, { uid: user.uid, kind, day, count: n, firstAt: serverTimestamp(), lastAt: serverTimestamp() });
     } catch {
       setError("ما انحفظت القراءة، حاول مرة ثانية");
+      return;
     }
-  }, [cid, user.uid, readings]);
+    // نفس العبادة تنحسب في باقي مجموعاتي
+    await Promise.all(circles.filter((c) => c !== cid).map(async (c) => {
+      const r = doc(db, "circles", c, "readings", readingId(user.uid, kind, day));
+      try {
+        if (n <= 0) { await deleteDoc(r); return; }
+        if ((await getDoc(r)).exists()) await updateDoc(r, { count: n, lastAt: serverTimestamp() });
+        else await setDoc(r, { uid: user.uid, kind, day, count: n, firstAt: serverTimestamp(), lastAt: serverTimestamp() });
+      } catch {} // طلعت منها أو انقطع النت: المجموعة المفتوحة هي الأساس
+    }));
+  }, [cid, circles, user.uid, readings]);
 
   const addWird = useCallback(async (day: string, deltas: Record<string, number>, labels: Record<string, string>) => {
-    const ref = doc(db, "circles", cid, "wird", wirdId(user.uid, day));
     const counts = Object.fromEntries(Object.entries(deltas).filter(([, d]) => d).map(([id, d]) => [id, increment(d)]));
     if (!Object.keys(counts).length) return;
+    const write = (c: string) => setDoc(doc(db, "circles", c, "wird", wirdId(user.uid, day)), { uid: user.uid, day, counts, labels, at: serverTimestamp() }, { merge: true });
     try {
-      await setDoc(ref, { uid: user.uid, day, counts, labels, at: serverTimestamp() }, { merge: true });
+      await write(cid);
     } catch {
       setError("ما انحفظ الورد، حاول مرة ثانية");
+      return;
     }
-  }, [cid, user.uid]);
+    await Promise.all(circles.filter((c) => c !== cid).map((c) => write(c).catch(() => {})));
+  }, [cid, circles, user.uid]);
 
   const updateProfile = useCallback(async (patch: Partial<Pick<Profile, "name" | "photo">>) => {
     const p: Record<string, unknown> = { updatedAt: serverTimestamp() };
@@ -178,21 +205,23 @@ function CircleData({ user, cid, children }: { user: User; cid: string; children
 
   const leave = useCallback(async () => {
     setLeaving(true);
-    try { await leaveCircle(user.uid, cid); } catch (e) { setLeaving(false); throw e; }
-  }, [cid, user.uid]);
+    try { await leaveCircle(user.uid, cid, circles); } catch (e) { setLeaving(false); throw e; }
+  }, [cid, circles, user.uid]);
+
+  const switchTo = useCallback(async (c: string) => { if (c !== cid) await switchCircle(user.uid, c, circles); }, [cid, circles, user.uid]);
 
   const index = useMemo(() => indexReadings(readings), [readings]);
 
   // انحذف من المجموعة أو صار خطأ بالصلاحيات: يرجع يختار مجموعة
   if (leaving) return <Loading />;
-  if (denied) return <Shell><p>ما تقدر تفتح هذي المجموعة.</p><button className="btn mt-6 border-white/30" onClick={() => setDoc(doc(db, "users", user.uid), { circle: null, updatedAt: serverTimestamp() })}>اختر مجموعة ثانية</button><SignOutButton /></Shell>;
+  if (denied) return <Shell><p>ما تقدر تفتح هذي المجموعة.</p><button className="btn mt-6 border-white/30" onClick={() => dropCircle(user.uid, cid, circles)}>اختر مجموعة ثانية</button><SignOutButton /></Shell>;
   const me = profiles?.find((p) => p.id === user.uid);
   if (!profiles || !circle || !me) return <Loading />;
   const members = [me, ...profiles.filter((p) => p.id !== me.id).sort((a, b) => (a.id < b.id ? -1 : 1))];
   const settings = { cycleStart: circle.cycleStart, hijriOffset: circle.hijriOffset };
 
   return (
-    <AppContext.Provider value={{ me, members, circle, settings, index, readings, wird, today, synced, error, setCount, addWird, updateProfile, updateSettings, leave }}>
+    <AppContext.Provider value={{ me, members, circle, settings, index, readings, wird, today, synced, error, setCount, addWird, updateProfile, updateSettings, leave, circles, switchTo, addGroup }}>
       {children}
     </AppContext.Provider>
   );

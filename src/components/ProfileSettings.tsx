@@ -6,6 +6,8 @@ import Avatar, { displayName } from "./Avatar";
 import ReminderSettings from "./ReminderSettings";
 import { fmtDay, fmtNum, todayKey } from "@/lib/dates";
 import { inviteLink, MAX_MEMBERS } from "@/lib/circle";
+import { doc, getDoc } from "firebase/firestore";
+import { db } from "@/lib/firebase";
 import { isNative } from "@/lib/nativeAuth";
 
 /**
@@ -26,7 +28,7 @@ async function toAvatarDataUrl(file: File): Promise<string> {
 }
 
 export default function ProfileSettings() {
-  const { me, members, circle, settings, updateProfile, updateSettings, leave } = useApp();
+  const { me, members, circle, settings, updateProfile, updateSettings, leave, circles, switchTo, addGroup } = useApp();
   const [group, setGroup] = useState(circle.name);
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [native, setNative] = useState(false);
@@ -75,7 +77,7 @@ export default function ProfileSettings() {
       {!native && <ReminderSettings />}
 
       <section className="card grid gap-4 p-5">
-        <h2 className="font-serif text-2xl font-bold">مجموعتنا</h2>
+        <h2 className="font-serif text-2xl font-bold">{circles.length > 1 ? `مجموعة «${circle.name}»` : "مجموعتنا"}</h2>
         <form className="grid gap-2" onSubmit={(e) => { e.preventDefault(); run("تم حفظ اسم المجموعة", () => updateSettings({ name: group.trim() })); }}>
           <label htmlFor="gn" className="text-sm">اسم المجموعة</label>
           <div className="flex gap-2">
@@ -107,6 +109,8 @@ export default function ProfileSettings() {
             </div>
           )}
       </section>
+
+      <MyGroups current={circle.id} circles={circles} switchTo={switchTo} addGroup={addGroup} />
 
       {!native && <GetApp />}
 
@@ -163,6 +167,35 @@ function GetApp() {
         <p className="text-sm">افتح الموقع في <b>Chrome</b> ← القائمة (⋮) ← <b>«تثبيت التطبيق»</b> أو «إضافة إلى الشاشة الرئيسية».</p>
       </div>
       <p className="text-sm text-mute">تطلع لك أيقونة عهدنا، ويفتح بشاشة كاملة مثل أي تطبيق.</p>
+    </section>
+  );
+}
+
+/** كل مجموعاتي: أفتح أي وحدة، أو أسوي/أنضم لمجموعة جديدة */
+function MyGroups({ current, circles, switchTo, addGroup }: { current: string; circles: string[]; switchTo: (c: string) => Promise<void>; addGroup: () => void }) {
+  const [names, setNames] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState("");
+  useEffect(() => {
+    circles.forEach((c) => getDoc(doc(db, "circles", c)).then((d) => setNames((p) => ({ ...p, [c]: String(d.get("name") ?? "مجموعة") }))).catch(() => {}));
+  }, [circles.join()]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <section id="groups" className="card grid gap-3 p-5">
+      <h2 className="font-serif text-2xl font-bold">مجموعاتي</h2>
+      <p className="text-sm text-mute">تقدر تكون في أكثر من مجموعة. أي عبادة تسجّلها تنحسب في مجموعاتك كلها.</p>
+      {circles.length > 1 && (
+        <ul className="grid gap-2">
+          {circles.map((c) => (
+            <li key={c}>
+              <button disabled={c === current || !!busy} onClick={async () => { setBusy(c); try { await switchTo(c); } finally { setBusy(""); } }}
+                className={`flex w-full items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-start ${c === current ? "border-ahd bg-ahd/10" : "border-line"}`}>
+                <b>{names[c] ?? "…"}</b>
+                <small className="text-mute">{c === current ? "مفتوحة الحين ✓" : busy === c ? "لحظة…" : "افتحها ←"}</small>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <button className="btn-solid w-full" onClick={addGroup}>＋ مجموعة جديدة أو انضم بكود</button>
     </section>
   );
 }
