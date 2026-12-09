@@ -4,7 +4,8 @@ import { useApp } from "./AppData";
 import Avatar, { displayName } from "./Avatar";
 import BeadRing from "./BeadRing";
 import TodayCard from "./TodayCard";
-import { POINTS } from "@/lib/score";
+import { POINTS, dayScore, winners } from "@/lib/score";
+import { useCustomTargets } from "./useSharedWird";
 import { AmaalTile } from "./AmaalToday";
 import { GalleryTile } from "./Gallery";
 import ConfirmFromNotification from "./ConfirmFromNotification";
@@ -20,7 +21,10 @@ import { useMemo } from "react";
 const COLOR = { ashura: "var(--ashura)", ahd: "var(--ahd)", zahra: "var(--zahra)", layl: "var(--layl)" } as const;
 
 export default function Dashboard() {
-  const { me, settings, members, index, today, synced, error, circle, circles } = useApp();
+  const { me, settings, members, index, today, synced, error, circle, circles, wird } = useApp();
+  // المتصدر اليوم: ياخذ تاج 👑 على صورته
+  const custom = useCustomTargets();
+  const leaders = members.length > 1 ? winners(index, wird, members.map((m) => m.id), today, custom) : [];
   const now = new Date();
   const tw = tawassulWeek(today);
   const tawassulDone = Array.from({ length: diffDays(today, tw.start) + 1 }, (_, i) => addDays(tw.start, i)).some((d) => countOn(index, me.id, "tawassul", d) > 0);
@@ -75,9 +79,12 @@ export default function Dashboard() {
               const a = countOn(index, m.id, "ashura", today), h = countOn(index, m.id, "ahd", today), z = countOn(index, m.id, "zahra", today), l = countOn(index, m.id, "layl", today);
               return (
                 <li key={m.id} className={`flex items-center gap-3 rounded-full border bg-white/5 py-1.5 ps-1.5 pe-5 ${m.id === me.id ? "border-ahd" : "border-white/15"}`}>
-                  <Avatar p={m} size={48} />
+                  <span className="relative">
+                    <Avatar p={m} size={48} />
+                    {leaders.includes(m.id) && <span className="absolute -top-4 left-1/2 -translate-x-1/2 -rotate-12 text-2xl drop-shadow" aria-label="المتصدر اليوم">👑</span>}
+                  </span>
                   <div className="leading-tight">
-                    <b className="block">{displayName(m, me.id)}</b>
+                    <b className="block">{displayName(m, me.id)}{members.length > 1 && <span className="ms-2 text-xs font-normal text-band-mute">{fmtNum(dayScore(index, wird, m.id, today, custom))} نقطة</span>}</b>
                     <small className="text-band-mute">
                       {a || h || z || l ? [a && "الزيارة ✓", h && "العهد ✓", z && `التسبيحة ×${fmtNum(z)}`, l && "صلاة الليل ✓"].filter(Boolean).join(" · ") : "لم يُسجَّل اليوم"}
                     </small>
