@@ -1,6 +1,6 @@
 "use client";
 
-import { DHIKR_BLOCK_POINTS, DHIKR_PER_POINT, DHIKR_POINTS, dhikrPoints } from "@/lib/score";
+import { ALL_WIRD_BONUS, TARGET_BONUS, DHIKR_BLOCK_POINTS, DHIKR_PER_POINT, DHIKR_POINTS, dhikrPoints } from "@/lib/score";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { deleteField, doc, onSnapshot, serverTimestamp, setDoc, updateDoc } from "firebase/firestore";
@@ -114,6 +114,10 @@ export default function Wird() {
       <div>
         <h1 className="h2">الورد اليومي</h1>
         <p className="mt-2 text-mute">اختر الذكر واضغط الدائرة. العدد يتصفّر كل يوم، ويقدر يتعدّى الهدف.</p>
+        {(() => {
+          const left = DEFAULTS.filter((d) => countOf(d.id) < d.target).length;
+          return <p className="mt-2 rounded-xl bg-empty px-3 py-2 text-sm">{left ? `كل ذكر يكمّل هدفه +${fmtNum(TARGET_BONUS)}، وإذا خلّصت الورد كله +${fmtNum(ALL_WIRD_BONUS)} زيادة · باقي ${fmtNum(left)}` : `خلّصت الورد كله، تقبّل الله 🤍 +${fmtNum(ALL_WIRD_BONUS)} نقاط زيادة`}</p>;
+        })()}
         <ul className="mt-4 grid gap-2">
           {list.map((d) => {
             const c = countOf(d.id), ok = d.target > 0 && c >= d.target, t = toneOf(list, d.id);
@@ -159,8 +163,8 @@ export default function Wird() {
           <span className={`block font-serif leading-snug ${cur.text.length > 45 ? "text-lg" : "text-2xl"}`}>{cur.text}</span>
           <span className="mt-2 block text-7xl font-semibold tabular-nums">{fmtNum(n)}</span>
           {!DHIKR_POINTS[cur.id] && <span className="mb-1 block text-sm" style={{ color: tone.ring }}>كل {fmtNum(DHIKR_PER_POINT)} مرة = {fmtNum(DHIKR_BLOCK_POINTS)} نقطة</span>}
-          {DHIKR_POINTS[cur.id] && <span className="mb-1 block text-sm" style={{ color: tone.ring }}>{DHIKR_POINTS[cur.id].per === 1 ? "كل مرة" : `كل ${fmtNum(DHIKR_POINTS[cur.id].per)} مرة`} = {fmtNum(DHIKR_POINTS[cur.id].pts)} نقاط{n ? ` · ${fmtNum(dhikrPoints(cur.id, n))} نقطة` : ""}</span>}
-          <span style={{ color: tone.ring }}>{done ? "اكتمل الهدف، تقبّل الله 🤍" : cur.target ? `من ${fmtNum(cur.target)}` : "بدون هدف"}</span>
+          {DHIKR_POINTS[cur.id] && <span className="mb-1 block text-sm" style={{ color: tone.ring }}>{DHIKR_POINTS[cur.id].per === 1 ? "كل مرة" : `كل ${fmtNum(DHIKR_POINTS[cur.id].per)} مرة`} = {fmtNum(DHIKR_POINTS[cur.id].pts)} {DHIKR_POINTS[cur.id].pts > 10 ? "نقطة" : "نقاط"}{n ? ` · ${fmtNum(dhikrPoints(cur.id, n))} نقطة` : ""}</span>}
+          <span style={{ color: tone.ring }}>{done ? `اكتمل الهدف، تقبّل الله 🤍 +${fmtNum(TARGET_BONUS)}` : cur.target ? `من ${fmtNum(cur.target)}` : "بدون هدف"}</span>
         </span>
       </button>
     </div>
