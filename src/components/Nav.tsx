@@ -2,6 +2,7 @@
 
 import Link from "./Link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 import { useUnread } from "./MessageAlert";
 
 const ITEMS = [
@@ -16,8 +17,37 @@ const ITEMS = [
 export default function Nav() {
   const path = usePathname();
   const unread = useUnread();
+  // الآيباد (تقسيم الشاشة، تكبير النافذة، الكيبورد) أحياناً يخلي الشريط الثابت فوق نص الشاشة.
+  // نرجّعه لتحت: نقارن طول الشاشة الظاهر بطول الصفحة، ونعيد رسمه كل ما تغيّر الحجم
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const vv = window.visualViewport;
+    const fix = () => {
+      const el = ref.current;
+      if (!el) return;
+      const gap = vv ? Math.round(vv.height + vv.offsetTop - window.innerHeight) : 0;
+      el.style.transform = gap > 0 ? `translateY(${gap}px)` : "";
+      el.style.display = "none"; void el.offsetHeight; el.style.display = "";
+    };
+    const later = () => { fix(); setTimeout(fix, 300); };
+    window.addEventListener("resize", later);
+    window.addEventListener("orientationchange", later);
+    window.addEventListener("pageshow", later);
+    document.addEventListener("visibilitychange", later);
+    vv?.addEventListener("resize", later);
+    vv?.addEventListener("scroll", fix);
+    return () => {
+      window.removeEventListener("resize", later);
+      window.removeEventListener("orientationchange", later);
+      window.removeEventListener("pageshow", later);
+      document.removeEventListener("visibilitychange", later);
+      vv?.removeEventListener("resize", later);
+      vv?.removeEventListener("scroll", fix);
+    };
+  }, []);
   return (
     <nav
+      ref={ref}
       aria-label="التنقل"
       className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
     >
