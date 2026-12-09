@@ -78,10 +78,12 @@ export default function Dashboard() {
             {members.map((m) => {
               const a = countOn(index, m.id, "ashura", today), h = countOn(index, m.id, "ahd", today), z = countOn(index, m.id, "zahra", today), l = countOn(index, m.id, "layl", today);
               return (
-                <li key={m.id} className={`flex items-center gap-3 rounded-full border bg-white/5 py-1.5 ps-1.5 pe-5 ${m.id === me.id ? "border-ahd" : "border-white/15"}`}>
-                  <span className="relative">
+                <li key={m.id} aria-label={leaders.includes(m.id) ? "المتصدر اليوم" : undefined}
+                  className={`flex items-center gap-3 rounded-full py-1.5 ps-1.5 pe-5 transition ${leaders.includes(m.id)
+                    ? "border-2 border-[#f3c74f] bg-gradient-to-l from-[#f3c74f]/30 to-[#f3c74f]/10 shadow-[0_0_18px_rgba(243,199,79,.55)]"
+                    : `border bg-white/5 ${m.id === me.id ? "border-ahd" : "border-white/15"}`}`}>
+                  <span className={`relative rounded-full ${leaders.includes(m.id) ? "ring-2 ring-[#f3c74f] ring-offset-2 ring-offset-transparent" : ""}`}>
                     <Avatar p={m} size={48} />
-                    {leaders.includes(m.id) && <span className="absolute -top-6 left-1/2 -translate-x-1/2 -rotate-12 text-4xl drop-shadow" aria-label="المتصدر اليوم">👑</span>}
                   </span>
                   <div className="leading-tight">
                     <b className="block">{displayName(m, me.id)}{members.length > 1 && <span className="ms-2 text-xs font-normal text-band-mute">{fmtNum(dayScore(index, wird, m.id, today, custom))} نقطة</span>}</b>
