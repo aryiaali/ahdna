@@ -3,7 +3,7 @@ import type { Kind } from "./types";
 import type { WirdDay } from "./wird";
 
 /** نقاط المنافسة اليومية */
-export const POINTS: Record<Kind, number> = { ashura: 10, layl: 30, ahd: 5, zahra: 3, riwaya: 5, amal: 15, tawassul: 50 };
+export const POINTS: Record<Kind, number> = { ashura: 10, layl: 30, ahd: 20, zahra: 3, riwaya: 5, amal: 15, tawassul: 50 };
 /** كل ٥٠ ذكر من الورد = نقطة */
 export const DHIKR_PER_POINT = 50;
 /** أذكار لها نقاط خاصة: كل «per» مرة = pts. الصلاة على محمد وآله: كل مرة ١٠، الصلاة على فاطمة: كل ١٤ مرة ١٠ */
