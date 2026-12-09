@@ -1,5 +1,7 @@
 "use client";
 
+import { SALAWAT_POINTS } from "@/lib/score";
+
 import { useEffect, useRef, useState } from "react";
 import { useApp } from "./AppData";
 import { fmtNum } from "@/lib/dates";
@@ -130,6 +132,7 @@ export default function Wird() {
         <span className="relative">
           <span className={`block font-serif leading-snug ${cur.text.length > 45 ? "text-lg" : "text-2xl"}`}>{cur.text}</span>
           <span className="mt-2 block text-7xl font-semibold tabular-nums">{fmtNum(n)}</span>
+          {cur.id === "salawat" && <span className="mb-1 block text-sm" style={{ color: tone.ring }}>كل صلاة = {fmtNum(SALAWAT_POINTS)} نقاط{n ? ` · ${fmtNum(n * SALAWAT_POINTS)} نقطة` : ""}</span>}
           <span style={{ color: tone.ring }}>{done ? "اكتمل الهدف، تقبّل الله 🤍" : cur.target ? `من ${fmtNum(cur.target)}` : "بدون هدف"}</span>
         </span>
       </button>
