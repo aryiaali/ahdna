@@ -212,29 +212,20 @@ body { background: var(--bg); color: var(--ink); overflow-x: clip; }
 :root[data-mood="mawlid"] body::before {
   content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background:
-    url("/mawlid/meadow.webp") bottom center / auto max(52vh, 330px) repeat-x,
-    url("/mawlid/clouds.svg") top 10% center / max(100%, 700px) auto no-repeat,
-    radial-gradient(30rem 22rem at 60% 28%, rgb(255 250 225 / 0.6), transparent 65%),
-    linear-gradient(180deg, #3d9ad9 0%, #7cc0ec 35%, #cfe8f6 60%, #e9f3e2 100%);
+    url("/mawlid/garden.webp") center bottom / cover no-repeat, #c9dfe9;
 }
 @media (prefers-color-scheme: dark) {
   :root[data-mood="mawlid"] body { background: #101a33; }
   :root[data-mood="mawlid"] body::before {
-    background:
-      url("/mawlid/meadow.webp") bottom center / auto max(52vh, 330px) repeat-x,
-      radial-gradient(1.5px 1.5px at 20% 12%, #fff9, transparent), radial-gradient(1.5px 1.5px at 70% 8%, #fffb, transparent),
-      radial-gradient(1px 1px at 45% 22%, #fff8, transparent), radial-gradient(1.5px 1.5px at 85% 28%, #fff9, transparent),
-      radial-gradient(1px 1px at 10% 35%, #fff7, transparent), radial-gradient(1px 1px at 60% 38%, #fff7, transparent),
-      radial-gradient(26rem 18rem at 70% 10%, rgb(255 230 170 / 0.16), transparent 65%),
-      linear-gradient(180deg, #0c1530 0%, #1a2b55 50%, #2a3d62 72%, #1d2d26 100%);
-    filter: brightness(0.66) saturate(0.95);
+    background: linear-gradient(180deg, rgb(6 12 30 / 0.55), rgb(6 12 30 / 0.35) 55%, rgb(6 12 30 / 0.45)), url("/mawlid/garden.webp") center bottom / cover no-repeat, #101a33;
+    filter: saturate(0.9);
   }
 }
 /* بطاقات زجاجية فوق المرج */
 :root[data-mood="mawlid"] .card, :root[data-mood="mawlid"] .amaal-box {
-  background: rgb(255 255 255 / 0.62);
-  -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2);
-  border-color: rgb(233 200 120 / 0.75);
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.72), rgb(255 255 255 / 0.5));
+  -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3);
+  border: 1.5px solid rgb(233 200 120 / 0.8);
   box-shadow: 0 14px 34px -22px rgb(20 60 40 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.7);
 }
 @media (prefers-color-scheme: dark) {
@@ -242,7 +233,7 @@ body { background: var(--bg); color: var(--ink); overflow-x: clip; }
 }
 /* شريط التنقل زجاجي أخضر */
 :root[data-mood="mawlid"] nav[aria-label="التنقل"] {
-  background: rgb(13 74 53 / 0.55); border-color: rgb(241 215 154 / 0.35);
+  background: rgb(13 60 44 / 0.42); border-color: rgb(241 215 154 / 0.35);
   -webkit-backdrop-filter: blur(16px) saturate(1.3); backdrop-filter: blur(16px) saturate(1.3);
 }
 :root[data-mood="mawlid"] nav[aria-label="التنقل"] a { color: rgb(255 250 240 / 0.78); }
@@ -259,8 +250,8 @@ body { background: var(--bg); color: var(--ink); overflow-x: clip; }
   box-shadow: inset 0 0 0 5px #0b4632, inset 0 0 0 6.5px rgb(233 190 90 / 0.8), 0 12px 28px -16px rgb(0 0 0 / 0.6);
   color: #fff8e6;
 }
-.mawlid-banner .corner { position: absolute; width: 38px; height: 38px; background: url("/mawlid/corner.svg") center / contain no-repeat; }
-.mawlid-banner .lantern { position: absolute; top: 0; width: 22px; transform-origin: 50% 0; animation: mawlid-sway 3.8s ease-in-out infinite; }
+.mawlid-banner .corner { position: absolute; width: 58px; height: 58px; background: url("/mawlid/corner.svg") center / contain no-repeat; }
+.mawlid-banner .lantern { position: absolute; top: 0; width: 22px; z-index: 2; transform-origin: 50% 0; animation: mawlid-sway 3.8s ease-in-out infinite; }
 .mawlid-banner .gold { background: linear-gradient(180deg, #fff1b0 0%, #f0c85e 45%, #c48d22 100%); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 1px 0 rgb(0 0 0 / 0.25)); }
 .mawlid-banner .chip { display: inline-block; border-radius: 999px; padding: 0.1rem 0.6rem; font-size: 0.72rem; font-weight: 700; }
 @keyframes mawlid-sway { 0%,100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }

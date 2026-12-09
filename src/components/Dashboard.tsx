@@ -85,12 +85,12 @@ export default function Dashboard() {
           )}
 
           {mawlid && (
-            <section aria-label="تهنئة المولد" className="mawlid-banner mt-5 flex items-center gap-2 px-4 py-5 sm:px-6">
-              <span className="corner right-1.5 top-1.5" /><span className="corner left-1.5 top-1.5 -scale-x-100" />
-              <span className="corner bottom-1.5 right-1.5 -scale-y-100" /><span className="corner bottom-1.5 left-1.5 -scale-100" />
-              <img src="/mawlid/lantern.svg" alt="" className="lantern right-9" />
-              <img src="/mawlid/lantern.svg" alt="" className="lantern left-[44%]" style={{ animationDelay: "1.3s", width: 18 }} />
-              <div className="relative z-[1] min-w-0 flex-1 pe-1 ps-3 pt-8 text-center">
+            <section aria-label="تهنئة المولد" className="mawlid-banner mt-5 flex items-center gap-1 px-9 py-6 sm:px-12">
+              <span className="corner right-2 top-2 -scale-x-100" /><span className="corner left-2 top-2" />
+              <span className="corner bottom-2 right-2 -scale-100" /><span className="corner bottom-2 left-2 -scale-y-100" />
+              <img src="/mawlid/lantern.svg" alt="" className="lantern right-4" style={{ top: 18 }} />
+              <img src="/mawlid/lantern.svg" alt="" className="lantern left-4" style={{ animationDelay: "1.3s", top: 18 }} />
+              <div className="relative z-[1] min-w-0 flex-1 pt-2 text-center">
                 <p className="gold font-serif text-xl font-bold leading-tight sm:text-2xl">{mawlidEve ? "الليلة نبارك لكم" : "نبارك لكم"}</p>
                 <p className="gold font-serif text-[1.7rem] font-bold leading-tight sm:text-4xl">بالمولد الشريف</p>
                 <p className="mt-1.5 text-[0.8rem] leading-snug text-[#fff3d6] sm:text-sm">{mawlidEve ? `ليلة ${mawlid.title}` : mawlid.title}</p>
@@ -100,7 +100,7 @@ export default function Dashboard() {
                   <span className="chip border border-[#e9bd52]/60 text-[#f1d79a]">{mawlidEve ? "ليلة المولد" : "عيد اليوم"}</span>
                 </p>
               </div>
-              <img src="/mawlid/shrine.svg" alt="" className="relative z-[1] w-[42%] max-w-[210px] shrink-0 self-end" />
+              <img src="/mawlid/shrine.svg" alt="" className="relative z-[1] w-[40%] max-w-[200px] shrink-0 self-center" />
             </section>
           )}
 
