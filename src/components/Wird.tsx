@@ -1,20 +1,38 @@
 "use client";
 
-import { SALAWAT_POINTS } from "@/lib/score";
+import { DHIKR_POINTS } from "@/lib/score";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { deleteField, doc, onSnapshot, serverTimestamp, setDoc, updateDoc } from "firebase/firestore";
+import { db } from "@/lib/firebase";
 import { useApp } from "./AppData";
 import { fmtNum } from "@/lib/dates";
 
 import { DEFAULTS, toneOf, withDefaults, type Dhikr } from "@/lib/wird";
 
-// على الجهاز: قائمة الأذكار والمختار بس. الأعداد على السيرفر (مشتركة بين كل أجهزتك)
+// على الجهاز: الذكر المختار بس. الأعداد على السيرفر، والأذكار الخاصة مشتركة للمجموعة كلها
+// (circles/{cid}/shared/wird) عشان تثبت عند الكل. list القديمة تنقل مرة وحدة للمشتركة
 type Store = { list: Dhikr[]; sel: string; day?: string; counts?: Record<string, number> };
+type Shared = Record<string, { text: string; target: number; o: number }>;
 const KEY = "ahdna:wird";
 
 export default function Wird() {
-  const { today, me, wird, addWird } = useApp();
+  const { today, me, wird, addWird, circle } = useApp();
   const [st, setSt] = useState<Store>({ list: DEFAULTS, sel: DEFAULTS[0].id });
+  const [shared, setShared] = useState<Shared | null>(null);
+  const sharedRef = doc(db, "circles", circle.id, "shared", "wird");
+  useEffect(() => onSnapshot(doc(db, "circles", circle.id, "shared", "wird"), (s) => setShared((s.get("items") as Shared) ?? {}), () => setShared({})), [circle.id]);
+  const putItems = (items: Shared) => setDoc(sharedRef, { items, at: serverTimestamp() }, { merge: true }).catch(() => {});
+  // نقل الأذكار الخاصة القديمة (اللي كانت على الجهاز بس) للقائمة المشتركة
+  const migrated = useRef(false);
+  useEffect(() => {
+    if (!shared || migrated.current || !loaded.current) return;
+    migrated.current = true;
+    const old = st.list.filter((d) => d.id.startsWith("c") && !shared[d.id]);
+    if (old.length) putItems(Object.fromEntries(old.map((d, i) => [d.id, { text: d.text, target: d.target, o: Date.now() + i }])));
+    // بعد النقل القائمة على الجهاز ما تلزم (عشان اللي ينحذف ما يرجع)
+    setSt((p) => ({ ...p, list: DEFAULTS }));
+  }, [shared]); // eslint-disable-line react-hooks/exhaustive-deps
   const [adding, setAdding] = useState(false);
   const [nt, setNt] = useState(""); const [ng, setNg] = useState("100");
   // ضغطات لسه ما انرسلت (ننتظر يوقف الضغط شوي ونرسلها مرة وحدة)
@@ -32,12 +50,14 @@ export default function Wird() {
   useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify({ list: st.list, sel: st.sel })); } catch {} }, [st]);
 
   const remote = wird.find((w) => w.uid === me.id && w.day === today);
-  // أذكار خاصة سجّلها من جهاز ثاني: تطلع هنا بعد
-  useEffect(() => {
-    if (!remote) return;
-    const extra = Object.keys(remote.labels).filter((id) => (remote.counts[id] ?? 0) > 0 && !st.list.some((d) => d.id === id));
-    if (extra.length) setSt((p) => ({ ...p, list: [...p.list, ...extra.map((id) => ({ id, text: remote.labels[id], target: 0 }))] }));
-  }, [remote]); // eslint-disable-line react-hooks/exhaustive-deps
+  const list = useMemo<Dhikr[]>(() => {
+    const own = Object.entries(shared ?? {}).sort((a, b) => a[1].o - b[1].o).map(([id, d]) => ({ id, text: d.text, target: d.target }));
+    // قبل ما تتحمّل المشتركة نعرض القديمة اللي على الجهاز
+    const base = shared ? [...DEFAULTS, ...own] : withDefaults(st.list);
+    // ذكر انعدّ اليوم وانحذف من القائمة: يظل يطلع لين آخر اليوم
+    const extra = remote ? Object.keys(remote.labels).filter((id) => (remote.counts[id] ?? 0) > 0 && !base.some((d) => d.id === id)).map((id) => ({ id, text: remote.labels[id], target: 0 })) : [];
+    return [...base, ...extra];
+  }, [shared, st.list, remote]);
 
   const countOf = (id: string) => Math.max(0, (remote?.counts[id] ?? 0) + (pending[id] ?? 0));
 
@@ -49,7 +69,7 @@ export default function Wird() {
       const sent = pending;
       const labels: Record<string, string> = {};
       for (const id of Object.keys(sent)) {
-        const d = st.list.find((x) => x.id === id);
+        const d = list.find((x) => x.id === id);
         if (d && !DEFAULTS.some((x) => x.id === id)) labels[id] = d.text.slice(0, 120);
       }
       addWird(day.current, sent, labels);
@@ -60,7 +80,7 @@ export default function Wird() {
   // يوم جديد: الضغطات القديمة تنحسب لليوم اللي انضغطت فيه
   useEffect(() => { if (day.current !== today) { if (Object.values(pending).some(Boolean)) addWird(day.current, pending, {}); setPending({}); day.current = today; } }, [today]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const cur = st.list.find((d) => d.id === st.sel) ?? st.list[0];
+  const cur = list.find((d) => d.id === st.sel) ?? list[0];
   const n = countOf(cur.id);
   const done = cur.target > 0 && n >= cur.target;
   const setN = (v: number) => { const d = Math.max(0, v) - n; if (d) setPending((p) => ({ ...p, [cur.id]: (p[cur.id] ?? 0) + d })); };
@@ -76,12 +96,18 @@ export default function Wird() {
   });
   const add = () => {
     const text = nt.trim().slice(0, 120); if (!text) return;
-    const d = { id: "c" + Date.now(), text, target: Math.max(0, Math.min(100000, parseInt(ng) || 0)) };
-    setSt((p) => ({ ...p, list: [...p.list, d], sel: d.id })); setNt(""); setNg("100"); setAdding(false);
+    const id = "c" + Date.now(), target = Math.max(0, Math.min(100000, parseInt(ng) || 0));
+    putItems({ [id]: { text, target, o: Date.now() } });
+    setSt((p) => ({ ...p, sel: id })); setNt(""); setNg("100"); setAdding(false);
   };
-  const remove = (id: string) => { const c = countOf(id); if (c) setPending((p) => ({ ...p, [id]: (p[id] ?? 0) - c })); setSt((p) => { const list = p.list.filter((d) => d.id !== id); return { ...p, list: list.length ? list : DEFAULTS, sel: list[0]?.id ?? DEFAULTS[0].id }; }); };
+  // الحذف يشيله من القائمة عند الكل، والعدد اللي انعدّ اليوم يظل محسوب
+  const remove = (id: string) => {
+    if (!confirm("تشيل هالذكر من الورد؟ بينشال عند الكل.")) return;
+    updateDoc(sharedRef, { [`items.${id}`]: deleteField(), at: serverTimestamp() }).catch(() => {});
+    setSt((p) => ({ ...p, list: p.list.filter((d) => d.id !== id), sel: p.sel === id ? DEFAULTS[0].id : p.sel }));
+  };
 
-  const tone = toneOf(st.list, cur.id);
+  const tone = toneOf(list, cur.id);
   const R = 46, C = 2 * Math.PI * R, pct = cur.target ? Math.min(1, n / cur.target) : 0;
   return (
     <div className="grid gap-8 md:grid-cols-2 md:items-start">
@@ -89,8 +115,8 @@ export default function Wird() {
         <h1 className="h2">الورد اليومي</h1>
         <p className="mt-2 text-mute">اختر الذكر واضغط الدائرة. العدد يتصفّر كل يوم، ويقدر يتعدّى الهدف.</p>
         <ul className="mt-4 grid gap-2">
-          {st.list.map((d) => {
-            const c = countOf(d.id), ok = d.target > 0 && c >= d.target, t = toneOf(st.list, d.id);
+          {list.map((d) => {
+            const c = countOf(d.id), ok = d.target > 0 && c >= d.target, t = toneOf(list, d.id);
             return (
               <li key={d.id} className="flex items-center gap-2">
                 <button onClick={() => setSt((p) => ({ ...p, sel: d.id }))} aria-pressed={d.id === cur.id}
@@ -101,7 +127,7 @@ export default function Wird() {
                   </span>
                   <span className={`shrink-0 tabular-nums text-sm ${ok ? "font-bold" : "text-mute"}`} style={ok ? { color: t.b } : undefined}>{ok ? "✓ " : ""}{fmtNum(c)}{d.target ? ` / ${fmtNum(d.target)}` : ""}</span>
                 </button>
-                {d.id.startsWith("c") && <button className="btn h-10 min-h-10 w-10 px-0" onClick={() => remove(d.id)} aria-label={`حذف ${d.text}`}>×</button>}
+                {d.id.startsWith("c") && shared?.[d.id] && <button className="btn h-10 min-h-10 w-10 px-0" onClick={() => remove(d.id)} aria-label={`حذف ${d.text}`}>×</button>}
               </li>
             );
           })}
@@ -115,7 +141,7 @@ export default function Wird() {
             </label>
             <div className="flex gap-2"><button className="btn-solid flex-1">إضافة</button><button type="button" className="btn" onClick={() => setAdding(false)}>إلغاء</button></div>
           </form>
-        ) : <button className="btn mt-3 w-full" onClick={() => setAdding(true)}>+ أضف ذكر خاص</button>}
+        ) : <button className="btn mt-3 w-full" onClick={() => setAdding(true)}>+ أضف ذكر (يطلع عند الكل)</button>}
         <div className="mt-3 flex gap-2">
           <button className="btn" onClick={() => setN(n - 1)} disabled={!n}>تراجع واحد</button>
           <button className="btn" onClick={() => setN(0)} disabled={!n}>تصفير هذا الذكر</button>
@@ -132,7 +158,7 @@ export default function Wird() {
         <span className="relative">
           <span className={`block font-serif leading-snug ${cur.text.length > 45 ? "text-lg" : "text-2xl"}`}>{cur.text}</span>
           <span className="mt-2 block text-7xl font-semibold tabular-nums">{fmtNum(n)}</span>
-          {cur.id === "salawat" && <span className="mb-1 block text-sm" style={{ color: tone.ring }}>كل صلاة = {fmtNum(SALAWAT_POINTS)} نقاط{n ? ` · ${fmtNum(n * SALAWAT_POINTS)} نقطة` : ""}</span>}
+          {DHIKR_POINTS[cur.id] && <span className="mb-1 block text-sm" style={{ color: tone.ring }}>كل مرة = {fmtNum(DHIKR_POINTS[cur.id])} {DHIKR_POINTS[cur.id] <= 10 ? "نقاط" : "نقطة"}{n ? ` · ${fmtNum(n * DHIKR_POINTS[cur.id])} نقطة` : ""}</span>}
           <span style={{ color: tone.ring }}>{done ? "اكتمل الهدف، تقبّل الله 🤍" : cur.target ? `من ${fmtNum(cur.target)}` : "بدون هدف"}</span>
         </span>
       </button>

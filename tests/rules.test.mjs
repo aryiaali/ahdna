@@ -5,7 +5,7 @@
 //   npx firebase emulators:exec --only firestore --project demo-ahdna "node rules.test.mjs"
 
 import { initializeTestEnvironment, assertSucceeds, assertFails } from "@firebase/rules-unit-testing";
-import { doc, getDoc, setDoc, updateDoc, deleteDoc, serverTimestamp, getDocs, collection, writeBatch, increment } from "firebase/firestore";
+import { doc, getDoc, setDoc, updateDoc, deleteDoc, serverTimestamp, getDocs, collection, writeBatch, increment, deleteField } from "firebase/firestore";
 import fs from "fs";
 
 const env = await initializeTestEnvironment({
@@ -176,6 +176,13 @@ await no("B edits A's message", updateDoc(doc(B, "circles/g1/notes/n1"), { text:
 await no("A changes sender", updateDoc(doc(A, "circles/g1/notes/n1"), { uid: "b", editedAt: now() }));
 await no("A edits without editedAt", updateDoc(doc(A, "circles/g1/notes/n1"), { text: "y" }));
 await no("A empties message", updateDoc(doc(A, "circles/g1/notes/n1"), { text: "", editedAt: now() }));
+
+// --- الأذكار المشتركة ---
+await ok("A adds shared dhikr", setDoc(doc(A, "circles/g1/shared/wird"), { items: { c1: { text: "يا زهراء", target: 100, o: 1 } }, at: now() }, { merge: true }));
+await ok("B removes it", updateDoc(doc(B, "circles/g1/shared/wird"), { "items.c1": deleteField(), at: now() }));
+await no("X outside circle reads", getDoc(doc(X, "circles/c1/shared/wird")));
+await no("other shared doc name", setDoc(doc(A, "circles/g1/shared/other"), { items: {}, at: now() }));
+await no("too many items", setDoc(doc(A, "circles/g1/shared/wird"), { items: Object.fromEntries(Array.from({ length: 41 }, (_, i) => ["c" + i, { text: "x", target: 1, o: i }])), at: now() }));
 
 // --- الحضور ---
 await ok("A sets own presence", setDoc(doc(A, "circles/g1/presence/a"), { at: now(), active: true }, { merge: true }));

@@ -5,7 +5,7 @@ import { useApp } from "./AppData";
 import Avatar, { displayName } from "./Avatar";
 import { addDays, fmtNum } from "@/lib/dates";
 import { countOn } from "@/lib/stats";
-import { DHIKR_PER_POINT, SALAWAT_POINTS, POINTS, dayScore, winners } from "@/lib/score";
+import { DHIKR_PER_POINT, DHIKR_POINTS, POINTS, dayScore, winners } from "@/lib/score";
 import { KINDS, type Profile } from "@/lib/types";
 import { DEFAULTS, SHORT, TONES } from "@/lib/wird";
 
@@ -142,7 +142,7 @@ export default function Board({ day }: { day: string }) {
         </table>
       </section>
       <p className="mt-2 px-1 text-xs leading-relaxed text-mute">
-        النقاط: زيارة عاشوراء {fmtNum(POINTS.ashura)}، صلاة الليل {fmtNum(POINTS.layl)}، دعاء العهد {fmtNum(POINTS.ahd)}، كل تسبيحة زهراء {fmtNum(POINTS.zahra)}، كل رواية من كامل الزيارات {fmtNum(POINTS.riwaya)}، كل عمل من أعمال اليوم {fmtNum(POINTS.amal)}، دعاء التوسل {fmtNum(POINTS.tawassul)} (مرة بالأسبوع، من الثلاثاء للثلاثاء)، كل «اللهم صل على محمد وآل محمد» {fmtNum(SALAWAT_POINTS)} نقاط، وكل {fmtNum(DHIKR_PER_POINT)} ذكر ثاني من الورد نقطة.
+        النقاط: زيارة عاشوراء {fmtNum(POINTS.ashura)}، صلاة الليل {fmtNum(POINTS.layl)}، دعاء العهد {fmtNum(POINTS.ahd)}، كل تسبيحة زهراء {fmtNum(POINTS.zahra)}، كل رواية من كامل الزيارات {fmtNum(POINTS.riwaya)}، كل عمل من أعمال اليوم {fmtNum(POINTS.amal)}، دعاء التوسل {fmtNum(POINTS.tawassul)} (مرة بالأسبوع، من الثلاثاء للثلاثاء)، كل «اللهم صل على محمد وآل محمد» {fmtNum(DHIKR_POINTS.salawat)} نقاط، كل «اللهم صل على فاطمة…» {fmtNum(DHIKR_POINTS.fatima)} نقطة، وكل {fmtNum(DHIKR_PER_POINT)} ذكر ثاني من الورد نقطة.
       </p>
     </>
   );
