@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* عهدنا — الأساس: أخضر كربلائي عميق وعاجي.
-   بالمواليد والأعياد: ذهبي مشرق (data-mood="joy"). بأيام الوفاة والاستشهاد: أسود ورمادي (data-mood="grief"). */
+   بالمواليد والأعياد: ذهبي مشرق (data-mood="joy"). بأيام الوفاة والاستشهاد: ليل وستائر سوداء وذهب وبطاقات عاجية (data-mood="grief"). */
 :root {
   --bg: #f5f1e8;
   --card: #fffdf8;
@@ -33,19 +33,19 @@
   --layl: #7b61ff;
 }
 :root[data-mood="grief"] {
-  --bg: #e9e9e9;
-  --card: #f6f6f6;
-  --ink: #141414;
-  --mute: #5a5a5a;
-  --line: #cacaca;
-  --empty: #dadada;
-  --band: #000000;
-  --band-ink: #ededed;
-  --band-mute: #9b9b9b;
-  --ashura: #2e2e2e;
-  --ahd: #5c5c5c;
-  --zahra: #7a7a7a;
-  --layl: #444444;
+  --bg: #0c1712;
+  --card: #15241d;
+  --ink: #f3ead2;
+  --mute: #b9ae92;
+  --line: #34463b;
+  --empty: #22322a;
+  --band: #123528;
+  --band-ink: #f5ecd4;
+  --band-mute: #d8bf7a;
+  --ashura: #c4454f;
+  --ahd: #d1ab55;
+  --zahra: #5aa77f;
+  --layl: #a493e0;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -76,21 +76,7 @@
     --zahra: #4fd1c0;
     --layl: #a998ff;
   }
-  :root[data-mood="grief"] {
-    --bg: #0b0b0b;
-    --card: #161616;
-    --ink: #e6e6e6;
-    --mute: #9a9a9a;
-    --line: #2a2a2a;
-    --empty: #1f1f1f;
-    --band: #000000;
-    --band-ink: #ededed;
-    --band-mute: #8f8f8f;
-    --ashura: #bdbdbd;
-    --ahd: #a3a3a3;
-    --zahra: #8a8a8a;
-    --layl: #cfcfcf;
-  }
+  :root[data-mood="grief"] { --bg: #0c1712; }
 }
 
 /* أيام الفرح: الشريط ذهبي متدرّج، والخلفية فيها نور خفيف */
@@ -268,3 +254,41 @@ body { background: var(--bg); color: var(--ink); overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) { .mawlid-petals { display: none; } }
 @media (prefers-color-scheme: dark) { .mawlid-petals span { opacity: 0.6; filter: saturate(1.2); } }
 
+
+/* ثيم الوفيات والاستشهاد: شريط أخضر داكن، لافتة عزاء بستائر سوداء، خلفية ليلية، وبطاقات عاجية بإطار مزخرف */
+:root[data-mood="grief"] .bg-band { background-image: radial-gradient(28rem 14rem at 80% -10%, rgb(216 191 122 / 0.12), transparent 60%), linear-gradient(170deg, #17402f 0%, #123528 55%, #0c271d 100%); }
+:root[data-mood="grief"] .bg-band [class*="border-white"] { border-color: rgb(216 191 122 / 0.3); }
+:root[data-mood="grief"] .bg-band [class*="bg-white/"] { background-color: rgb(255 246 220 / 0.05); }
+:root[data-mood="grief"] body { background: #0c1712; }
+:root[data-mood="grief"] body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, rgb(8 14 12 / 0.55), rgb(8 14 12 / 0.25) 50%, rgb(8 14 12 / 0.5)), url("/grief/bg.webp") center bottom / cover no-repeat, #0c1712;
+}
+:root[data-mood="grief"] .card, :root[data-mood="grief"] .amaal-box {
+  --ink: #2a2216; --mute: #6f6550; --line: #d8c79a; --empty: #ebe2cc; --card: #f6f0e1;
+  --ashura: #9e2a33; --ahd: #9a7420; --zahra: #2f7a55; --layl: #5d4aa8;
+  color: var(--ink);
+  background:
+    url("/grief/c-tl.svg") top 6px left 6px / 26px no-repeat, url("/grief/c-tr.svg") top 6px right 6px / 26px no-repeat,
+    url("/grief/c-bl.svg") bottom 6px left 6px / 26px no-repeat, url("/grief/c-br.svg") bottom 6px right 6px / 26px no-repeat,
+    radial-gradient(120% 90% at 50% 50%, #fbf6ea 0%, #f1e8d2 100%);
+  border: 1.5px solid #c9b27a;
+  box-shadow: inset 0 0 0 4px #f6f0e1, inset 0 0 0 5px rgb(170 140 70 / 0.45), 0 16px 32px -18px #000;
+}
+:root[data-mood="grief"] nav[aria-label="التنقل"] { background: rgb(14 40 30 / 0.94); border-color: rgb(216 191 122 / 0.3); }
+:root[data-mood="grief"] nav[aria-label="التنقل"] a { color: rgb(245 236 212 / 0.72); }
+:root[data-mood="grief"] nav[aria-label="التنقل"] a[aria-current="page"] { color: #f5ecd4; }
+:root[data-mood="grief"] nav[aria-label="التنقل"] .border-card { border-color: #123528; }
+
+.grief-banner {
+  position: relative; overflow: hidden; border-radius: 1.25rem; min-height: 190px;
+  background: linear-gradient(160deg, #143a2c 0%, #0f2c21 60%, #0a2018 100%);
+  border: 1.5px solid rgb(201 162 74 / 0.75);
+  box-shadow: 0 14px 30px -16px #000;
+  color: #f5ecd4;
+}
+.grief-banner .scene { position: absolute; inset: 0 auto 0 0; width: 50%; height: 100%; object-fit: cover; object-position: 30% 40%;
+  -webkit-mask-image: linear-gradient(to right, #000 55%, transparent); mask-image: linear-gradient(to right, #000 55%, transparent); }
+.grief-banner .curtain { position: absolute; top: -2px; width: 78px; filter: drop-shadow(0 4px 6px rgb(0 0 0 / .5)); z-index: 2; pointer-events: none; }
+.grief-banner .gold { background: linear-gradient(180deg, #fbe7a6 0%, #d9b45c 50%, #a17a26 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.grief-banner .chip { display: inline-block; border-radius: 999px; padding: 0.1rem 0.7rem; font-size: 0.72rem; border: 1px solid rgb(201 162 74 / 0.7); color: #e6cf8c; }

@@ -46,6 +46,9 @@ export default function Dashboard() {
   const preview = !live && previewMawlid ? soon.find((o) => o.type === "joy" && isMawlid(o.title)) : undefined;
   const mawlid = live?.occ ?? preview;
   const mawlidEve = live?.eve ?? false;
+  const [previewGrief, setPreviewGrief] = useState(false);
+  useEffect(() => { try { setPreviewGrief(sessionStorage.getItem("ahdna:mood") === "grief"); } catch {} }, []);
+  const grief = todays.find((o) => o.type === "grief") ?? (previewGrief ? soon.find((o) => o.type === "grief") : undefined);
   const next = soon.find((o) => o.inDays > 0);
   const sum = (k: "ashura" | "ahd") => ids.reduce((s, id) => s + totals(index, id, k).times, 0);
 
@@ -82,6 +85,21 @@ export default function Dashboard() {
                 </p>
               )}
             </Link>
+          )}
+
+          {grief && (
+            <section aria-label="تعزية" className="grief-banner mt-5 flex items-center">
+              <img src="/grief/scene.webp" alt="" className="scene" />
+              <img src="/grief/curtain.svg" alt="" className="curtain left-0" />
+              <img src="/grief/curtain.svg" alt="" className="curtain right-0 -scale-x-100" />
+              <div className="relative z-[1] me-auto w-[64%] py-6 pe-1 ps-7 text-center">
+                <p className="gold font-serif text-lg font-bold leading-tight">عظّم الله أجوركم</p>
+                <p className="gold mt-0.5 whitespace-nowrap font-serif text-[1.3rem] font-bold leading-tight sm:text-3xl">{/وفاة/.test(grief.title) ? "ذكرى الوفاة الأليمة" : "ذكرى الاستشهاد الأليم"}</p>
+                <p className="mt-1.5 text-[0.8rem] leading-snug text-[#f5ecd4]">{grief.title}</p>
+                <p className="mt-0.5 text-[0.72rem] leading-snug text-[#d8bf7a]/90">أعظم الله أجورنا وأجوركم بهذا المصاب الجلل</p>
+                <p className="mt-2"><span className="chip">عزاء ومواساة</span></p>
+              </div>
+            </section>
           )}
 
           {mawlid && (
