@@ -114,7 +114,7 @@
 .amal-month { border-inline-start: 5px solid var(--zahra); }
 .amal-month .amal-tag { background: color-mix(in srgb, var(--zahra) 18%, transparent); }
 :root[data-mood="grief"] .amal-night { background: linear-gradient(160deg, #0d0d0d, #2a2a2a); border-color: #333; }
-:root[data-mood="grief"] .amal-night .amal-btn { color: #111; }
+:root[data-mood="grief"] .amal-night .amal-btn { background: #b8923e; color: #16120a; }
 
 @theme inline {
   --color-bg: var(--bg);
@@ -265,16 +265,18 @@ body { background: var(--bg); color: var(--ink); overflow-x: clip; }
   background: linear-gradient(180deg, rgb(8 14 12 / 0.55), rgb(8 14 12 / 0.25) 50%, rgb(8 14 12 / 0.5)), url("/grief/bg.webp") center bottom / cover no-repeat, #0c1712;
 }
 :root[data-mood="grief"] .card, :root[data-mood="grief"] .amaal-box {
-  --ink: #2a2216; --mute: #6f6550; --line: #d8c79a; --empty: #ebe2cc; --card: #f6f0e1;
-  --ashura: #9e2a33; --ahd: #9a7420; --zahra: #2f7a55; --layl: #5d4aa8;
-  color: var(--ink);
+  --card: #13221b; --line: #3c4c40; --empty: #24352c;
   background:
     url("/grief/c-tl.svg") top 6px left 6px / 26px no-repeat, url("/grief/c-tr.svg") top 6px right 6px / 26px no-repeat,
     url("/grief/c-bl.svg") bottom 6px left 6px / 26px no-repeat, url("/grief/c-br.svg") bottom 6px right 6px / 26px no-repeat,
-    radial-gradient(120% 90% at 50% 50%, #fbf6ea 0%, #f1e8d2 100%);
-  border: 1.5px solid #c9b27a;
-  box-shadow: inset 0 0 0 4px #f6f0e1, inset 0 0 0 5px rgb(170 140 70 / 0.45), 0 16px 32px -18px #000;
+    radial-gradient(120% 90% at 50% 40%, rgb(26 44 35 / 0.94) 0%, rgb(12 22 17 / 0.96) 100%);
+  border: 1.5px solid rgb(201 162 74 / 0.7);
+  box-shadow: inset 0 0 0 4px rgb(14 26 20 / 0.9), inset 0 0 0 5px rgb(201 162 74 / 0.3), 0 16px 32px -18px #000;
 }
+/* ما في شي أبيض بأيام الحزن: الأزرار والعناصر الفاتحة تصير ذهبي أو أخضر داكن */
+:root[data-mood="grief"] .bg-white, :root[data-mood="grief"] .bg-ink { background-color: #b8923e !important; color: #16120a !important; }
+:root[data-mood="grief"] [class*="bg-white/7"], :root[data-mood="grief"] [class*="bg-white/8"], :root[data-mood="grief"] [class*="bg-white/9"] { background-color: rgb(19 34 27 / 0.85) !important; }
+:root[data-mood="grief"] input, :root[data-mood="grief"] textarea, :root[data-mood="grief"] select { background-color: #13221b; color: #f3ead2; }
 :root[data-mood="grief"] nav[aria-label="التنقل"] { background: rgb(14 40 30 / 0.94); border-color: rgb(216 191 122 / 0.3); }
 :root[data-mood="grief"] nav[aria-label="التنقل"] a { color: rgb(245 236 212 / 0.72); }
 :root[data-mood="grief"] nav[aria-label="التنقل"] a[aria-current="page"] { color: #f5ecd4; }
@@ -292,3 +294,16 @@ body { background: var(--bg); color: var(--ink); overflow-x: clip; }
 .grief-banner .curtain { position: absolute; top: -2px; width: 78px; filter: drop-shadow(0 4px 6px rgb(0 0 0 / .5)); z-index: 2; pointer-events: none; }
 .grief-banner .gold { background: linear-gradient(180deg, #fbe7a6 0%, #d9b45c 50%, #a17a26 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .grief-banner .chip { display: inline-block; border-radius: 999px; padding: 0.1rem 0.7rem; font-size: 0.72rem; border: 1px solid rgb(201 162 74 / 0.7); color: #e6cf8c; }
+/* السبحة بأيام الحزن: لؤلؤ ذهبي وخرز أخضر داكن بدل الأبيض */
+:root[data-mood="grief"] #pd stop:nth-child(1) { stop-color: #fbe7a6; }
+:root[data-mood="grief"] #pd stop:nth-child(2) { stop-color: #c9a24a; }
+:root[data-mood="grief"] #pd stop:nth-child(3) { stop-color: #7d5f20; }
+:root[data-mood="grief"] #pt stop:first-child, :root[data-mood="grief"] #tq0 stop:first-child, :root[data-mood="grief"] #rs0 stop:first-child { stop-color: #4a6355; }
+:root[data-mood="grief"] #pt stop:last-child, :root[data-mood="grief"] #tq0 stop:last-child, :root[data-mood="grief"] #rs0 stop:last-child { stop-color: #1a2a22; }
+:root[data-mood="grief"] circle[fill="#fff"] { fill: #e9d28a; }
+/* إطار السبحة بأيام الحزن: يغمق الصورة بلون أخضر ليلي بدل الأبيض */
+:root[data-mood="grief"] .zahra-frame::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(12 30 22 / 0.72), rgb(8 20 15 / 0.8)); }
+:root[data-mood="grief"] .zahra-frame [class*="bg-white/"] { background-color: rgb(19 34 27 / 0.85) !important; color: #e9d28a !important; }
+:root[data-mood="grief"] .zahra-frame [class*="text-shadow"] { text-shadow: 0 1px 8px rgb(0 0 0 / 0.8) !important; color: #f3ead2 !important; }
+:root[data-mood="grief"] .zahra-frame circle[fill^="url(#t-"] { fill: url(#pt); }
+:root[data-mood="grief"] .zahra-frame circle[fill^="url(#d-"], :root[data-mood="grief"] .zahra-frame ellipse { fill: url(#pd); }

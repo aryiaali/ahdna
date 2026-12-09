@@ -81,7 +81,7 @@ export default function Zahra() {
         <button
           onClick={tap}
           aria-label={`${step.text}: ${s.c} من ${step.n}`}
-          className="relative isolate block aspect-[320/360] w-full touch-manipulation select-none overflow-hidden rounded-[2rem] shadow-[0_12px_32px_rgba(80,40,30,.22)] transition active:scale-[.985]"
+          className="zahra-frame relative isolate block aspect-[320/360] w-full touch-manipulation select-none overflow-hidden rounded-[2rem] shadow-[0_12px_32px_rgba(80,40,30,.22)] transition active:scale-[.985]"
           style={ts.bg}
         >
           {ts.overlay && <span className="absolute inset-0" style={ts.overlay} />}
