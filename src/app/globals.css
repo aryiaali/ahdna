@@ -162,3 +162,74 @@ body { background: var(--bg); color: var(--ink); overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* ثيم المولد: زمردي ليلي فيه فوانيس معلّقة وزينة ذهبية، والخلفية عاجية فيها نجوم ونور وردي */
+:root[data-mood="mawlid"] {
+  --bg: #fbf6ea;
+  --card: #fffdf7;
+  --ink: #10302a;
+  --mute: #5f6f66;
+  --line: #ead9b0;
+  --empty: #f3ead2;
+  --band: #0b4a3b;
+  --band-ink: #fff6dc;
+  --band-mute: #f0d898;
+  --ashura: #d2457a;
+  --ahd: #c08a1c;
+  --zahra: #1f8f86;
+  --layl: #6a4fc8;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-mood="mawlid"] {
+    --bg: #071a15;
+    --card: #0d2720;
+    --ink: #fff3d6;
+    --mute: #c9c2a4;
+    --line: #2b4a3c;
+    --empty: #163a2f;
+    --band: #06281f;
+    --band-ink: #fff3d6;
+    --band-mute: #f0d898;
+    --ashura: #ff7aa6;
+    --ahd: #f2c24e;
+    --zahra: #4fd1c0;
+    --layl: #a998ff;
+  }
+}
+:root[data-mood="mawlid"] .bg-band {
+  background-image:
+    url("/mawlid/lights.svg"),
+    radial-gradient(40rem 18rem at 85% -10%, rgb(255 214 110 / 0.35) 0%, transparent 60%),
+    radial-gradient(30rem 16rem at 0% 110%, rgb(230 90 150 / 0.25) 0%, transparent 60%),
+    url("/mawlid/stars.svg"),
+    linear-gradient(160deg, #0b4a3b 0%, #0f5f4a 45%, #13385a 100%);
+  background-size: 420px auto, auto, auto, 240px auto, auto;
+  background-repeat: repeat-x, no-repeat, no-repeat, repeat, no-repeat;
+  background-position: top center, 0 0, 0 0, 0 0, 0 0;
+}
+:root[data-mood="mawlid"] header.bg-band { padding-top: calc(52px + env(safe-area-inset-top)); }
+:root[data-mood="mawlid"] .bg-band [class*="border-white"] { border-color: rgb(240 216 152 / 0.35); }
+:root[data-mood="mawlid"] .bg-band [class*="bg-white/"] { background-color: rgb(255 246 220 / 0.08); }
+:root[data-mood="mawlid"] body {
+  background-image:
+    radial-gradient(50rem 28rem at 100% 0%, rgb(255 225 150 / 0.35) 0%, transparent 60%),
+    radial-gradient(40rem 26rem at 0% 30%, rgb(255 205 225 / 0.35) 0%, transparent 55%),
+    url("/mawlid/stars-soft.svg");
+  background-size: auto, auto, 300px auto;
+  background-attachment: fixed;
+}
+:root[data-mood="mawlid"] .card, :root[data-mood="mawlid"] .amaal-box { box-shadow: 0 10px 28px -20px rgb(192 138 28 / 0.6); }
+@media (prefers-color-scheme: dark) {
+  :root[data-mood="mawlid"] body { background-image: radial-gradient(50rem 28rem at 100% 0%, rgb(242 194 78 / 0.12) 0%, transparent 60%), url("/mawlid/stars-soft.svg"); }
+}
+.mawlid-greet {
+  background: linear-gradient(135deg, #fff4d2 0%, #ffe3ec 55%, #e7f6ee 100%);
+  border: 1.5px solid #e9c46a;
+  color: #3a2a10;
+}
+@media (prefers-color-scheme: dark) {
+  .mawlid-greet { background: linear-gradient(135deg, #2c2410 0%, #2e1622 55%, #0f2b22 100%); color: #fff3d6; border-color: #8a6a1e; }
+}
+@keyframes mawlid-sway { 0%,100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+.mawlid-lantern { transform-origin: 50% 0; animation: mawlid-sway 3.5s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .mawlid-lantern { animation: none; } }
