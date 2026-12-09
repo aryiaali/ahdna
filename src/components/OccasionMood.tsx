@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useApp } from "./AppData";
-import { occasionNow, upcoming } from "@/lib/occasions";
+import { occasionNow } from "@/lib/occasions";
 
 /** يتحدّث كل دقيقة عشان الثيم يتغيّر وحده أول ما تدخل ليلة المولد */
 export function useMinute() {
@@ -21,10 +21,8 @@ export default function OccasionMood() {
   const tick = useMinute();
   const [mood, setMood] = useState("");
   useEffect(() => {
-    const todays = upcoming(today, settings.hijriOffset, 1).filter((o) => o.inDays === 0);
     const cur = occasionNow(today, settings.hijriOffset);
-    let m = cur ? cur.kind
-      : todays.some((o) => o.type === "joy" || o.type === "eid") ? "joy" : "";
+    let m: string = cur ? cur.kind : "";
     // للمعاينة: ?mood=mawlid أو joy أو grief
     try { const q = new URLSearchParams(location.search).get("mood"); if (q && ["mawlid", "joy", "grief", "none"].includes(q)) { sessionStorage.setItem("ahdna:mood", q); } const f = sessionStorage.getItem("ahdna:mood"); if (f) m = f === "none" ? "" : f; } catch {}
     const el = document.documentElement;

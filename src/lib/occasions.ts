@@ -129,15 +129,17 @@ export const occasionsOn = (day: string, offset = 0) => upcoming(day, offset, 1)
 
 export { toKey };
 
-/** مناسبة الثيم الحالية (وفاة أو مولد): من ليلتها (الساعة ٥ العصر تقريبًا قبل المغرب) لآخر يومها.
+/** مناسبة الثيم الحالية (وفاة أو مولد أو عيد وفرح): من ليلتها (الساعة ٥ العصر تقريبًا قبل المغرب) لآخر يومها.
  *  بعد المغرب الليلة تتبع اليوم الجاي، فليلة المناسبة الجاية تتقدّم على اليوم الحالي. والوفاة تتقدّم على المولد إذا اجتمعوا. */
-export function occasionNow(today: string, offset: number, now: Date = new Date()): { occ: DatedOccasion; eve: boolean; kind: "grief" | "mawlid" } | null {
+export function occasionNow(today: string, offset: number, now: Date = new Date()): { occ: DatedOccasion; eve: boolean; kind: "grief" | "mawlid" | "joy" } | null {
   const list = upcoming(today, offset, 2);
   const pick = (d: number) => {
     const g = list.find((o) => o.inDays === d && o.type === "grief");
     if (g) return { occ: g, kind: "grief" as const };
     const m = list.find((o) => o.inDays === d && o.type === "joy" && /ولادة|المولد/.test(o.title));
-    return m ? { occ: m, kind: "mawlid" as const } : null;
+    if (m) return { occ: m, kind: "mawlid" as const };
+    const j = list.find((o) => o.inDays === d && (o.type === "joy" || o.type === "eid"));
+    return j ? { occ: j, kind: "joy" as const } : null;
   };
   if (now.getHours() >= 17) { const e = pick(1); if (e) return { ...e, eve: true }; }
   const d = pick(0);
