@@ -81,7 +81,7 @@ export default function Dashboard() {
                 <li key={m.id} className={`flex items-center gap-3 rounded-full border bg-white/5 py-1.5 ps-1.5 pe-5 ${m.id === me.id ? "border-ahd" : "border-white/15"}`}>
                   <span className="relative">
                     <Avatar p={m} size={48} />
-                    {leaders.includes(m.id) && <span className="absolute -top-4 left-1/2 -translate-x-1/2 -rotate-12 text-2xl drop-shadow" aria-label="المتصدر اليوم">👑</span>}
+                    {leaders.includes(m.id) && <span className="absolute -top-6 left-1/2 -translate-x-1/2 -rotate-12 text-4xl drop-shadow" aria-label="المتصدر اليوم">👑</span>}
                   </span>
                   <div className="leading-tight">
                     <b className="block">{displayName(m, me.id)}{members.length > 1 && <span className="ms-2 text-xs font-normal text-band-mute">{fmtNum(dayScore(index, wird, m.id, today, custom))} نقطة</span>}</b>
