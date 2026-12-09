@@ -394,19 +394,40 @@ function Login({ onDone }: { onDone: (k: Kid) => void }) {
   );
 }
 
-/* ───── صمّم شخصيتك: غرفة، والشخصية بالنص وعلي وفاطمة على الجنبين ───── */
+/* ───── صمّم شخصيتك: نفس اللوحة المرسومة بالضبط، والأزرار فوقها ───── */
 
 type DTab = "hair" | "eyes" | "clothes" | "colors";
-const DTABS: { id: DTab; icon: string; name: string }[] = [
-  { id: "hair", icon: "💇", name: "الشعر" },
-  { id: "eyes", icon: "👁️", name: "العيون" },
-  { id: "clothes", icon: "👕", name: "اللباس" },
-  { id: "colors", icon: "🎨", name: "الألوان" },
-];
+// أماكن الأشياء على اللوحة (بكسلات الصورة الأصلية 1344×756)
+const ART_W = 1344;
+const ART_H = 756;
+const at = (x: number, y: number, w: number, h: number): React.CSSProperties => ({
+  position: "absolute",
+  left: `${(x / ART_W) * 100}%`,
+  top: `${(y / ART_H) * 100}%`,
+  width: `${(w / ART_W) * 100}%`,
+  height: `${(h / ART_H) * 100}%`,
+});
+const TAB_AT: Record<DTab, [number, number, number, number]> = {
+  hair: [857, 213, 60, 59],
+  eyes: [857, 280, 60, 60],
+  clothes: [857, 345, 60, 60],
+  colors: [857, 410, 60, 60],
+};
+const ROW_AT: Record<Gender, [number, number, number, number][]> = {
+  girl: [
+    [940, 213, 355, 84],
+    [940, 303, 355, 82],
+    [940, 393, 355, 69],
+  ],
+  boy: [
+    [940, 547, 355, 80],
+    [940, 640, 355, 78],
+  ],
+};
 
 function Swatch({ on, onClick, style, label, children }: { on: boolean; onClick: () => void; style?: React.CSSProperties; label: string; children?: React.ReactNode }) {
   return (
-    <button onClick={onClick} aria-label={label} title={label} className={`grid h-11 min-w-11 place-items-center rounded-xl px-2 text-[13px] font-bold transition ${on ? "ring-4 ring-[#f2b632]" : "ring-2 ring-[#eadcbc] hover:-translate-y-0.5"}`} style={style}>
+    <button onClick={onClick} aria-label={label} title={label} className={`grid h-[3.4cqw] min-w-[3.4cqw] place-items-center rounded-[0.8cqw] px-[0.6cqw] text-[1.1cqw] font-bold transition ${on ? "ring-[0.3cqw] ring-[#f2b632]" : "ring-[0.15cqw] ring-[#eadcbc] hover:-translate-y-0.5"}`} style={style}>
       {children}
     </button>
   );
@@ -414,152 +435,140 @@ function Swatch({ on, onClick, style, label, children }: { on: boolean; onClick:
 
 function Designer({ gender, setGender, look, set, onBack, onDone }: { gender: Gender; setGender: (g: Gender) => void; look: Required<Look>; set: (k: keyof Look, v: number) => void; onBack: () => void; onDone: () => void }) {
   const [tab, setTab] = useState<DTab>("clothes");
-  const covers = COVERS[gender];
   const good = look.cover === 0;
+  const note = COVERS[gender][look.cover]?.note;
+  const pick = (g: Gender, i: number) => {
+    if (g !== gender) setGender(g);
+    // setGender يرجّع الستر للأول، فنختار بعده
+    setTimeout(() => set("cover", i), 0);
+    setTab("clothes");
+  };
   return (
-    <div className="kids-rise w-full">
-      <h1 className={`mx-auto w-fit rounded-2xl px-6 py-2 text-center text-2xl font-black text-[#fff3c4] [text-shadow:0_2px_0_#5a3612] sm:px-10 sm:text-4xl ${wood}`}>صمّم شخصيتك الخاصة بالمغامرة!</h1>
-      <p className="mx-auto mt-1.5 w-fit rounded-full bg-[#fff6dc] px-5 py-1 text-[14px] font-black text-[#5a3612] ring-2 ring-[#e6b866] sm:text-lg">اختر مظهرك المناسب لأخلاق أهل البيت</p>
+    <div className="fixed inset-0 z-10 grid place-items-center overflow-hidden bg-[#3b2510]" dir="rtl">
+      <img src="/kids/design/room.webp" alt="" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-xl" />
+      <div className="kids-rise relative aspect-[1344/756] w-[min(100vw,calc(100dvh*1344/756))] overflow-hidden shadow-2xl [container-type:inline-size]">
+        <img src="/kids/design/room.webp" alt="غرفة تصميم الشخصية" className="absolute inset-0 h-full w-full" draggable={false} />
 
-      <div className="mt-3 grid gap-3 lg:grid-cols-[1.35fr_1fr]">
-        {/* الغرفة */}
-        <div className="relative h-[360px] overflow-hidden rounded-[28px] ring-[6px] ring-[#8a5a2b] sm:h-[460px]" style={{ background: "linear-gradient(180deg,#f3e2c4 0%,#ead3ad 62%,#b47a45 62%,#8f5a2e 100%)" }}>
-          {/* الشبّاك يطل على الحرم */}
-          <div className="absolute right-[6%] top-[8%] h-[42%] w-[30%] overflow-hidden rounded-t-[40px] ring-8 ring-[#8a5a2b]" style={{ background: "linear-gradient(180deg,#8fd0ff,#e8f6ff 70%,#e9d3a6 70%)" }}>
-            <DomeMark className="absolute bottom-[18%] left-1/2 h-[62%] w-[62%] -translate-x-1/2" />
-            <span className="absolute inset-y-0 left-1/2 w-1.5 -translate-x-1/2 bg-[#8a5a2b]" />
-          </div>
-          <span className="absolute right-[2%] top-0 h-[64%] w-[7%] rounded-b-3xl bg-[linear-gradient(90deg,#8e2a2a,#c0473f,#8e2a2a)] opacity-90" />
-          {/* رف كتب */}
-          <div className="absolute left-[5%] top-[14%] flex h-[34%] w-[16%] flex-col justify-around rounded-lg bg-[#7a4a22] p-1.5">
-            {[0, 1, 2].map((r) => (
-              <div key={r} className="flex h-[26%] items-end gap-0.5">
-                {["#2f6fc0", "#c0473f", "#1f7a4a", "#e9a514", "#7b4bd6"].slice(r, r + 4).map((c, i) => (
-                  <span key={i} className="block w-[22%] rounded-sm" style={{ background: c, height: `${70 + ((i * 13) % 30)}%` }} />
-                ))}
-              </div>
-            ))}
-          </div>
-          {/* السجادة */}
-          <span className="absolute bottom-[6%] left-1/2 h-[16%] w-[46%] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(ellipse,#e6b866_0%,#b5452f_35%,#7a2a1e_60%,#e6b866_62%,#7a2a1e_70%)] opacity-90" />
+        {/* الشخصية بالنص */}
+        {gender === "boy" ? (
+          <img key="boy" src="/kids/design/boy.webp" alt="ولد" className="kids-pop pointer-events-none" style={at(360, 220, 240, 420)} draggable={false} />
+        ) : (
+          <>
+            <span className="pointer-events-none rounded-full bg-[radial-gradient(circle,rgba(255,244,200,.95),rgba(255,236,170,.5)_45%,transparent_70%)]" style={at(300, 220, 360, 400)} />
+            <span className="pointer-events-none rounded-[50%] bg-[radial-gradient(ellipse,rgba(255,240,200,.9),rgba(255,230,180,.4)_55%,transparent_72%)]" style={at(370, 545, 220, 80)} />
+            <img
+              key="girl"
+              src="/kids/design/girl.webp"
+              alt="بنت"
+              className="kids-pop pointer-events-none [mask-image:linear-gradient(180deg,#000_80%,transparent)]"
+              style={at(312, 248, 336, 308)}
+              draggable={false}
+            />
+          </>
+        )}
 
-          {/* ولد / بنت */}
-          <div className="absolute left-1/2 top-3 z-10 flex -translate-x-1/2 overflow-hidden rounded-2xl ring-[3px] ring-[#8a5a2b]">
-            {(["girl", "boy"] as const).map((g) => (
-              <button key={g} onClick={() => setGender(g)} className={`flex items-center gap-1 px-4 py-1.5 text-[15px] font-black ${gender === g ? "bg-[#fff6dc] text-[#2b2114]" : "bg-[#b07a42] text-[#fff3c4]"}`}>
-                {g === "girl" ? "👧 بنت" : "👦 ولد"}
-              </button>
-            ))}
-          </div>
-          {good && <span className="kids-pop absolute right-3 top-3 z-10 rounded-full bg-white/90 px-3 py-1 text-[13px] font-black text-[#c8336b] ring-2 ring-[#f2b632]">❤️ +{MODEST_HEARTS} قلوب الستر</span>}
-
-          {/* الشخصيات */}
-          <div className="absolute bottom-[8%] left-[2%] w-[28%] text-center">
-            <Body kind="ali" className="mx-auto h-[190px] drop-shadow-xl sm:h-[250px]" />
-            <span className="rounded-lg bg-[#fff6dc] px-2 py-0.5 text-[12px] font-black text-[#2b2114] ring-2 ring-[#e6b866]">المرشد علي</span>
-          </div>
-          <div className="absolute bottom-[8%] right-[2%] w-[28%] text-center">
-            <Body kind="fatima" className="mx-auto h-[190px] drop-shadow-xl sm:h-[250px]" />
-            <span className="rounded-lg bg-[#fff6dc] px-2 py-0.5 text-[12px] font-black text-[#2b2114] ring-2 ring-[#e6b866]">المرشدة فاطمة</span>
-          </div>
-          <div className="absolute bottom-[9%] left-1/2 w-[42%] -translate-x-1/2">
-            <span className="absolute inset-x-[10%] top-[10%] h-[70%] rounded-full bg-[radial-gradient(circle,rgba(255,244,200,.85),transparent_65%)]" />
-            <Body kind={gender} look={look} className="relative mx-auto h-[250px] drop-shadow-[0_14px_16px_rgba(0,0,0,.35)] sm:h-[330px]" />
-          </div>
+        {/* ولد / بنت */}
+        <div className="flex overflow-hidden rounded-[1.1cqw] ring-[0.25cqw] ring-[#8a5a2b]" style={at(345, 167, 251, 44)}>
+          {(["girl", "boy"] as const).map((g) => (
+            <button key={g} onClick={() => setGender(g)} className={`flex flex-1 items-center justify-center gap-[0.5cqw] text-[1.75cqw] font-black transition ${gender === g ? "bg-[#fbf1dc] text-[#3b2a12]" : "bg-[#b8875a] text-[#fff6dc]"}`}>
+              <span className="text-[1.6cqw]">{g === "girl" ? "👧" : "👦"}</span>
+              {g === "girl" ? "بنت" : "ولد"}
+            </button>
+          ))}
         </div>
 
-        {/* لوحة الخيارات */}
-        <div className="flex gap-2">
-          <div className="flex flex-col gap-2">
-            {DTABS.map((t) => (
-              <button key={t.id} onClick={() => setTab(t.id)} aria-label={t.name} className={`grid h-14 w-14 place-items-center rounded-2xl text-2xl transition ${tab === t.id ? "bg-[#fff6dc] ring-4 ring-[#f2b632]" : `${wood}`}`}>
-                {t.icon}
+        {/* قلوب الستر تنطفي لو الخيار مو ساتر */}
+        {!good && <span className="pointer-events-none rounded-full bg-[#f3ead8]/85" style={at(755, 170, 152, 32)} />}
+
+        {/* التبويبات */}
+        {(Object.keys(TAB_AT) as DTab[]).map((t) => (
+          <button key={t} onClick={() => setTab(t)} aria-label={t} className={`rounded-[0.8cqw] transition ${tab === t ? "ring-[0.3cqw] ring-[#f2b632] bg-[#fff6dc]/25" : "hover:bg-white/15"}`} style={at(...TAB_AT[t])} />
+        ))}
+
+        {/* خيارات الستر للبنت وللولد */}
+        {(["girl", "boy"] as const).map((g) =>
+          ROW_AT[g].map((r, i) => {
+            const on = gender === g && look.cover === i;
+            return (
+              <button key={g + i} onClick={() => pick(g, i)} aria-label={COVERS[g][i].name} className={`rounded-[1cqw] transition ${on ? (i === 0 ? "ring-[0.35cqw] ring-[#23963d]" : "ring-[0.35cqw] ring-[#f2a516]") : gender !== g ? "bg-[#f5ecd9]/55 hover:bg-[#f5ecd9]/25" : "hover:bg-white/20"}`} style={at(...r)}>
+                {on && i > 0 && <span className="absolute -left-[0.8cqw] -top-[0.8cqw] grid h-[2.3cqw] w-[2.3cqw] place-items-center rounded-full bg-[#f2a516] text-[1.3cqw] font-black text-white ring-[0.2cqw] ring-white">!</span>}
               </button>
-            ))}
-          </div>
-          <div className="flex-1 rounded-[24px] bg-[#fff8e8]/95 p-3 ring-4 ring-[#e6b866]">
-            <h2 className={`mx-auto mb-3 w-fit rounded-xl px-4 py-1 text-[15px] font-black text-[#fff6dc] ${wood}`}>
-              {tab === "clothes" ? `خيار اللباس والستر ${gender === "girl" ? "للفتاة" : "للولد"}` : DTABS.find((t) => t.id === tab)!.name}
-            </h2>
-            {tab === "clothes" && (
-              <div className="flex flex-col gap-2">
-                {covers.map((c, i) => {
-                  const on = look.cover === i;
-                  return (
-                    <button key={c.name} onClick={() => set("cover", i)} className={`relative flex items-center gap-2 rounded-2xl p-2.5 text-right transition ${on ? (c.good ? "bg-[#e3f8dc] ring-4 ring-[#6ad86f]" : "bg-[#fff3dc] ring-4 ring-[#f2b632]") : "bg-white ring-2 ring-[#eadcbc]"}`}>
-                      {on && c.good && <span className="absolute -right-2 -top-2 grid h-7 w-7 place-items-center rounded-full bg-[#23963d] text-white ring-2 ring-white"><Icon name="check" className="h-4 w-4" /></span>}
-                      <span className="flex-1">
-                        <span className="block text-[15px] font-black text-[#2b2114]">{c.name}</span>
-                        <span className="mt-0.5 block text-[12px] font-semibold leading-5 text-[#6b5536]">{c.good ? "❤️ " : "💬 "}{c.note}</span>
-                      </span>
-                    </button>
-                  );
-                })}
-                <p className="mt-1 text-[13px] font-bold text-[#8a7557]">لون اللباس</p>
-                <div className="flex flex-wrap gap-2">
-                  {OUTFITS[gender].map((o, i) => (
-                    <Swatch key={o.name} on={look.outfit === i} onClick={() => set("outfit", i)} label={o.name} style={{ background: `linear-gradient(135deg, ${o.a} 50%, ${o.b} 50%)` }} />
-                  ))}
-                </div>
-              </div>
-            )}
+            );
+          }),
+        )}
+
+        {/* لوحة الشعر / العيون / الألوان فوق الخيارات */}
+        {tab !== "clothes" && (
+          <div className="kids-pop flex flex-col gap-[1cqw] rounded-[1.6cqw] bg-[linear-gradient(180deg,#fdf6e3,#f3e4c2)] p-[1.4cqw] shadow-2xl ring-[0.35cqw] ring-[#c99a5a]" style={at(925, 170, 385, 560)}>
+            <div className="flex items-center justify-between">
+              <h3 className="rounded-[0.8cqw] bg-[linear-gradient(180deg,#b07a42,#7c4f22)] px-[1.2cqw] py-[0.3cqw] text-[1.5cqw] font-black text-[#fff6dc]">{tab === "hair" ? "الشعر" : tab === "eyes" ? "العيون" : "لون البشرة"}</h3>
+              <button onClick={() => setTab("clothes")} className="grid h-[2.6cqw] w-[2.6cqw] place-items-center rounded-full bg-[#8a5a2b] text-[1.4cqw] font-black text-white" aria-label="إغلاق">✕</button>
+            </div>
+            <div className="flex items-center gap-[1cqw] rounded-[1cqw] bg-white/70 p-[0.8cqw]">
+              <Face kind={gender} look={look} className="h-[6cqw] w-[6cqw]" />
+              <p className="text-[1.15cqw] font-bold leading-[1.7cqw] text-[#5a3612]">هذا شكلك بالعالم، والتغيير يطلع على شخصيتك وانت تمشي بمدينة الأحباب</p>
+            </div>
             {tab === "hair" && (
-              <div className="flex flex-col gap-3">
-                {gender === "boy" && (
-                  <div className="flex flex-wrap gap-2">
+              <>
+                {gender === "boy" ? (
+                  <div className="flex flex-wrap gap-[0.7cqw]">
                     {HAIR_STYLES.map((h, i) => (
                       <Swatch key={h} on={look.hair === i} onClick={() => set("hair", i)} label={h} style={{ background: "#fff" }}>
                         {h}
                       </Swatch>
                     ))}
                   </div>
+                ) : (
+                  <p className="text-[1.1cqw] font-semibold text-[#6b5536]">الحجاب الكامل يستر الشعر 🌸</p>
                 )}
-                {gender === "girl" && look.cover === 0 && <p className="text-[13px] font-semibold text-[#6b5536]">الحجاب الكامل يستر الشعر، اختاري لونه لو يبين 🌸</p>}
-                <p className="text-[13px] font-bold text-[#8a7557]">لون الشعر</p>
-                <div className="flex gap-2">
+                <p className="text-[1.1cqw] font-bold text-[#8a7557]">لون الشعر</p>
+                <div className="flex gap-[0.7cqw]">
                   {HAIR_COLORS.map((c, i) => (
                     <Swatch key={c} on={look.hairColor === i} onClick={() => set("hairColor", i)} label={`شعر ${i + 1}`} style={{ background: c }} />
                   ))}
                 </div>
-              </div>
+              </>
             )}
             {tab === "eyes" && (
-              <div className="flex gap-2">
+              <div className="flex gap-[0.7cqw]">
                 {EYE_COLORS.map((c, i) => (
                   <Swatch key={c} on={look.eyes === i} onClick={() => set("eyes", i)} label={`عيون ${i + 1}`} style={{ background: `radial-gradient(circle, #111 0 22%, ${c} 24% 55%, #fff 57%)` }} />
                 ))}
               </div>
             )}
             {tab === "colors" && (
-              <div>
-                <p className="mb-2 text-[13px] font-bold text-[#8a7557]">لون البشرة</p>
-                <div className="flex gap-2">
+              <>
+                <div className="flex gap-[0.7cqw]">
                   {SKINS.map((c, i) => (
                     <Swatch key={c} on={look.skin === i} onClick={() => set("skin", i)} label={`بشرة ${i + 1}`} style={{ background: c }} />
                   ))}
                 </div>
-              </div>
+                <p className="text-[1.1cqw] font-bold text-[#8a7557]">لون اللباس</p>
+                <div className="flex gap-[0.7cqw]">
+                  {OUTFITS[gender].map((o, i) => (
+                    <Swatch key={o.name} on={look.outfit === i} onClick={() => set("outfit", i)} label={o.name} style={{ background: `linear-gradient(135deg, ${o.a} 50%, ${o.b} 50%)` }} />
+                  ))}
+                </div>
+              </>
             )}
           </div>
-        </div>
-      </div>
+        )}
 
-      <div className="mt-3 flex flex-col items-center gap-3 sm:flex-row sm:justify-between">
-        <div className="flex items-center gap-2 rounded-2xl bg-[#fff8e8]/95 p-2 pe-4 ring-2 ring-[#e6b866]">
-          <Face kind="fatima" className="h-12 w-12" />
-          <Face kind="ali" className="h-12 w-12" />
-          <p className="text-[13px] font-black leading-6 text-[#2b2114] sm:text-[15px]">نختار لباسًا ساترًا ومحبّبًا لأهل البيت (ع) لنبدأ مغامرتنا!</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <button onClick={onBack} className="rounded-full bg-white/90 px-4 py-3 text-[15px] font-bold text-[#5a3612] ring-2 ring-[#e6b866]">رجوع</button>
-          <button onClick={onDone} className={`flex items-center gap-2 px-7 py-3 text-xl sm:text-2xl ${GREEN_BTN}`}>
-            <span className="grid h-8 w-8 place-items-center rounded-full bg-[#ffd35c] text-[#23963d]">
-              <svg viewBox="0 0 24 24" className="h-4 w-4 -scale-x-100" fill="currentColor"><path d="M7 4.5v15l12-7.5z" /></svg>
-            </span>
-            تأكيد الشخصية والبدء
-          </button>
-        </div>
+        {/* المرشد ينبّه بلطف لو الخيار مو ساتر */}
+        {!good && note && (
+          <div key={note} className="kids-pop rounded-[1.4cqw] rounded-b-none bg-white/95 p-[0.9cqw] text-center text-[1.2cqw] font-black leading-[1.75cqw] text-[#5a3612] shadow-xl ring-[0.25cqw] ring-[#f2a516]" style={gender === "girl" ? at(40, 205, 300, 92) : at(585, 205, 300, 92)}>
+            <span className="block text-[1cqw]" style={{ color: gender === "girl" ? "#c8336b" : "#168a45" }}>{gender === "girl" ? "المرشدة فاطمة" : "المرشد علي"}</span>
+            {note}
+          </div>
+        )}
+
+        {/* رجوع + تأكيد */}
+        <button onClick={onBack} aria-label="رجوع" className="grid place-items-center rounded-full bg-[linear-gradient(180deg,#5fb3f0,#2a6fc4)] text-[1.8cqw] font-black text-white shadow-lg ring-[0.25cqw] ring-[#e6b866]" style={at(22, 18, 58, 58)}>
+          ➜
+        </button>
+        <button onClick={onDone} aria-label="تأكيد الشخصية والبدء" className="rounded-full transition hover:bg-white/10 active:scale-[.97]" style={at(612, 668, 293, 70)} />
       </div>
+      <p className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-black/40 px-4 py-1.5 text-[13px] font-bold text-white landscape:hidden">🔄 لفّ جهازك حتى تشوف الشاشة أكبر</p>
     </div>
   );
 }
