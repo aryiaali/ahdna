@@ -129,13 +129,19 @@ export const occasionsOn = (day: string, offset = 0) => upcoming(day, offset, 1)
 
 export { toKey };
 
-/** مولد اليوم، أو مولد بكرة إذا دخلت ليلته (من المغرب تقريبًا: الساعة ٥ العصر وبعد) */
-export function mawlidNow(today: string, offset: number, now: Date = new Date()): { occ: DatedOccasion; eve: boolean } | null {
-  const isMawlid = (o: DatedOccasion) => o.type === "joy" && /ولادة|المولد/.test(o.title);
+/** مناسبة الثيم الحالية (وفاة أو مولد): من ليلتها (الساعة ٥ العصر تقريبًا قبل المغرب) لآخر يومها.
+ *  بعد المغرب الليلة تتبع اليوم الجاي، فليلة المناسبة الجاية تتقدّم على اليوم الحالي. والوفاة تتقدّم على المولد إذا اجتمعوا. */
+export function occasionNow(today: string, offset: number, now: Date = new Date()): { occ: DatedOccasion; eve: boolean; kind: "grief" | "mawlid" } | null {
   const list = upcoming(today, offset, 2);
-  if (list.some((o) => o.inDays === 0 && o.type === "grief")) return null;
-  const d = list.find((o) => o.inDays === 0 && isMawlid(o));
-  if (d) return { occ: d, eve: false };
-  if (now.getHours() >= 17) { const e = list.find((o) => o.inDays === 1 && isMawlid(o)); if (e) return { occ: e, eve: true }; }
-  return null;
+  const pick = (d: number) => {
+    const g = list.find((o) => o.inDays === d && o.type === "grief");
+    if (g) return { occ: g, kind: "grief" as const };
+    const m = list.find((o) => o.inDays === d && o.type === "joy" && /ولادة|المولد/.test(o.title));
+    return m ? { occ: m, kind: "mawlid" as const } : null;
+  };
+  if (now.getHours() >= 17) { const e = pick(1); if (e) return { ...e, eve: true }; }
+  const d = pick(0);
+  return d ? { ...d, eve: false } : null;
 }
+export const mawlidNow = (today: string, offset: number, now?: Date) => { const r = occasionNow(today, offset, now); return r?.kind === "mawlid" ? r : null; };
+export const griefNow = (today: string, offset: number, now?: Date) => { const r = occasionNow(today, offset, now); return r?.kind === "grief" ? r : null; };

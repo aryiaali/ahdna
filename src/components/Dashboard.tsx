@@ -14,7 +14,7 @@ import { tawassulWeek, addDays, diffDays, fmtDay, fmtHijri, fmtNum } from "@/lib
 import { countOn, streak, totals } from "@/lib/stats";
 import { KINDS } from "@/lib/types";
 import { READ_SLUGS, TEXTS } from "@/lib/texts";
-import { mawlidNow, upcoming } from "@/lib/occasions";
+import { griefNow, mawlidNow, upcoming } from "@/lib/occasions";
 import { TYPE_COLOR, inDaysLabel } from "./Occasions";
 import Link from "./Link";
 import { useEffect, useMemo, useState } from "react";
@@ -48,7 +48,9 @@ export default function Dashboard() {
   const mawlidEve = live?.eve ?? false;
   const [previewGrief, setPreviewGrief] = useState(false);
   useEffect(() => { try { setPreviewGrief(sessionStorage.getItem("ahdna:mood") === "grief"); } catch {} }, []);
-  const grief = todays.find((o) => o.type === "grief") ?? (previewGrief ? soon.find((o) => o.type === "grief") : undefined);
+  const griefLive = griefNow(today, settings.hijriOffset);
+  const griefEve = griefLive?.eve ?? false;
+  const grief = griefLive?.occ ?? (previewGrief ? soon.find((o) => o.type === "grief") : undefined);
   const next = soon.find((o) => o.inDays > 0);
   const sum = (k: "ashura" | "ahd") => ids.reduce((s, id) => s + totals(index, id, k).times, 0);
 
@@ -95,7 +97,7 @@ export default function Dashboard() {
               <div className="relative z-[1] me-auto w-[64%] py-6 pe-1 ps-7 text-center">
                 <p className="gold font-serif text-lg font-bold leading-tight">عظّم الله أجوركم</p>
                 <p className="gold mt-0.5 whitespace-nowrap font-serif text-[1.3rem] font-bold leading-tight sm:text-3xl">{/وفاة/.test(grief.title) ? "ذكرى الوفاة الأليمة" : "ذكرى الاستشهاد الأليم"}</p>
-                <p className="mt-1.5 text-[0.8rem] leading-snug text-[#f5ecd4]">{grief.title}</p>
+                <p className="mt-1.5 text-[0.8rem] leading-snug text-[#f5ecd4]">{griefEve ? `ليلة ${grief.title}` : grief.title}</p>
                 <p className="mt-0.5 text-[0.72rem] leading-snug text-[#d8bf7a]/90">أعظم الله أجورنا وأجوركم بهذا المصاب الجلل</p>
                 <p className="mt-2"><span className="chip">عزاء ومواساة</span></p>
               </div>
