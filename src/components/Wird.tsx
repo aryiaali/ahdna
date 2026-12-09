@@ -1,6 +1,6 @@
 "use client";
 
-import { DHIKR_POINTS, dhikrPoints } from "@/lib/score";
+import { DHIKR_BLOCK_POINTS, DHIKR_PER_POINT, DHIKR_POINTS, dhikrPoints } from "@/lib/score";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { deleteField, doc, onSnapshot, serverTimestamp, setDoc, updateDoc } from "firebase/firestore";
@@ -158,6 +158,7 @@ export default function Wird() {
         <span className="relative">
           <span className={`block font-serif leading-snug ${cur.text.length > 45 ? "text-lg" : "text-2xl"}`}>{cur.text}</span>
           <span className="mt-2 block text-7xl font-semibold tabular-nums">{fmtNum(n)}</span>
+          {!DHIKR_POINTS[cur.id] && <span className="mb-1 block text-sm" style={{ color: tone.ring }}>كل {fmtNum(DHIKR_PER_POINT)} مرة = {fmtNum(DHIKR_BLOCK_POINTS)} نقطة</span>}
           {DHIKR_POINTS[cur.id] && <span className="mb-1 block text-sm" style={{ color: tone.ring }}>{DHIKR_POINTS[cur.id].per === 1 ? "كل مرة" : `كل ${fmtNum(DHIKR_POINTS[cur.id].per)} مرة`} = {fmtNum(DHIKR_POINTS[cur.id].pts)} نقاط{n ? ` · ${fmtNum(dhikrPoints(cur.id, n))} نقطة` : ""}</span>}
           <span style={{ color: tone.ring }}>{done ? "اكتمل الهدف، تقبّل الله 🤍" : cur.target ? `من ${fmtNum(cur.target)}` : "بدون هدف"}</span>
         </span>
