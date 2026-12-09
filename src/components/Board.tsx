@@ -5,6 +5,7 @@ import { useApp } from "./AppData";
 import Avatar, { displayName } from "./Avatar";
 import { addDays, fmtNum } from "@/lib/dates";
 import { countOn } from "@/lib/stats";
+import { useCustomTargets } from "./useSharedWird";
 import { ALL_WIRD_BONUS, TARGET_BONUS, DHIKR_BLOCK_POINTS, DHIKR_PER_POINT, DHIKR_POINTS, POINTS, dayScore, winners } from "@/lib/score";
 import { KINDS, type Profile } from "@/lib/types";
 import { DEFAULTS, SHORT, TONES } from "@/lib/wird";
@@ -17,16 +18,17 @@ const GOLD = "#e0b13a";
 export default function Board({ day }: { day: string }) {
   const { me, members, index, wird, today } = useApp();
   const uids = members.map((m) => m.id);
-  const scores = members.map((m) => dayScore(index, wird, m.id, day));
-  const win = winners(index, wird, uids, day);
+  const custom = useCustomTargets();
+  const scores = members.map((m) => dayScore(index, wird, m.id, day, custom));
+  const win = winners(index, wird, uids, day, custom);
   const isToday = day === today;
 
   // تيجان آخر ٧ أيام
   const crowns = useMemo(() => {
     const c = new Map<string, number>();
-    for (let i = 0; i < 7; i++) for (const u of winners(index, wird, uids, addDays(today, -i))) c.set(u, (c.get(u) ?? 0) + 1);
+    for (let i = 0; i < 7; i++) for (const u of winners(index, wird, uids, addDays(today, -i), custom)) c.set(u, (c.get(u) ?? 0) + 1);
     return c;
-  }, [index, wird, today, uids.join()]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [index, wird, today, uids.join(), custom]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // صفوف الأذكار: كل ذكر قاله أحد في هذا اليوم
   const dhikrRows = useMemo(() => {

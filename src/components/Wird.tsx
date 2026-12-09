@@ -116,7 +116,7 @@ export default function Wird() {
         <p className="mt-2 text-mute">اختر الذكر واضغط الدائرة. العدد يتصفّر كل يوم، ويقدر يتعدّى الهدف.</p>
         {(() => {
           const left = DEFAULTS.filter((d) => countOf(d.id) < d.target).length;
-          return <p className="mt-2 rounded-xl bg-empty px-3 py-2 text-sm">{left ? `كل ذكر يكمّل هدفه +${fmtNum(TARGET_BONUS)}، وإذا خلّصت الورد كله +${fmtNum(ALL_WIRD_BONUS)} زيادة · باقي ${fmtNum(left)}` : `خلّصت الورد كله، تقبّل الله 🤍 +${fmtNum(ALL_WIRD_BONUS)} نقاط زيادة`}</p>;
+          return <p className="mt-2 rounded-xl bg-empty px-3 py-2 text-sm">{left ? `كل ذكر يكمّل هدفه (حتى اللي تضيفونها) +${fmtNum(TARGET_BONUS)}، وإذا خلّصت الورد كله +${fmtNum(ALL_WIRD_BONUS)} زيادة · باقي ${fmtNum(left)}` : `خلّصت الورد كله، تقبّل الله 🤍 +${fmtNum(ALL_WIRD_BONUS)} نقاط زيادة`}</p>;
         })()}
         <ul className="mt-4 grid gap-2">
           {list.map((d) => {

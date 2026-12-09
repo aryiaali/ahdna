@@ -15,7 +15,8 @@ export const ALL_WIRD_BONUS = 5;
 export const DHIKR_POINTS: Record<string, { per: number; pts: number }> = { salawat: { per: 1, pts: 10 }, fatima: { per: 50, pts: 50 } };
 export const dhikrPoints = (id: string, n: number) => { const r = DHIKR_POINTS[id]; return r ? Math.floor(n / r.per) * r.pts : 0; };
 
-export function dayScore(idx: ReadingIndex, wird: WirdDay[], uid: string, day: string) {
+/** custom: أهداف الأذكار اللي أضفناها، عشان نقطة إكمال الهدف */
+export function dayScore(idx: ReadingIndex, wird: WirdDay[], uid: string, day: string, custom: Record<string, number> = {}) {
   let pts = 0;
   for (const k of Object.keys(POINTS) as Kind[]) pts += countOn(idx, uid, k, day) * POINTS[k];
   const w = wird.find((x) => x.uid === uid && x.day === day);
@@ -23,13 +24,14 @@ export function dayScore(idx: ReadingIndex, wird: WirdDay[], uid: string, day: s
   let each = 0, dhikr = 0;
   for (const [k, n] of Object.entries(w?.counts ?? {})) { if (DHIKR_POINTS[k]) each += dhikrPoints(k, num(n)); else dhikr += num(n); }
   const reached = DEFAULTS.filter((d) => num(w?.counts[d.id]) >= d.target).length;
-  const bonus = reached * TARGET_BONUS + (reached === DEFAULTS.length ? ALL_WIRD_BONUS : 0);
+  const customReached = Object.entries(custom).filter(([id, t]) => t > 0 && num(w?.counts[id]) >= t).length;
+  const bonus = (reached + customReached) * TARGET_BONUS + (reached === DEFAULTS.length ? ALL_WIRD_BONUS : 0);
   return pts + each + Math.floor(dhikr / DHIKR_PER_POINT) * DHIKR_BLOCK_POINTS + bonus;
 }
 
 /** الفايزين باليوم: أعلى نقاط (أكثر من واحد لو تعادل). فاضي إذا محد سوّى شي */
-export function winners(idx: ReadingIndex, wird: WirdDay[], uids: string[], day: string) {
-  const s = uids.map((u) => ({ u, p: dayScore(idx, wird, u, day) }));
+export function winners(idx: ReadingIndex, wird: WirdDay[], uids: string[], day: string, custom: Record<string, number> = {}) {
+  const s = uids.map((u) => ({ u, p: dayScore(idx, wird, u, day, custom) }));
   const top = Math.max(0, ...s.map((x) => x.p));
   return top > 0 ? s.filter((x) => x.p === top).map((x) => x.u) : [];
 }
