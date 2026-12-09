@@ -84,6 +84,26 @@ export default function Dashboard() {
             </Link>
           )}
 
+          {mawlid && (
+            <section aria-label="تهنئة المولد" className="mawlid-banner mt-5 flex items-center gap-2 px-4 py-5 sm:px-6">
+              <span className="corner right-1.5 top-1.5" /><span className="corner left-1.5 top-1.5 -scale-x-100" />
+              <span className="corner bottom-1.5 right-1.5 -scale-y-100" /><span className="corner bottom-1.5 left-1.5 -scale-100" />
+              <img src="/mawlid/lantern.svg" alt="" className="lantern right-9" />
+              <img src="/mawlid/lantern.svg" alt="" className="lantern left-[44%]" style={{ animationDelay: "1.3s", width: 18 }} />
+              <div className="relative z-[1] min-w-0 flex-1 pe-1 ps-3 pt-8 text-center">
+                <p className="gold font-serif text-xl font-bold leading-tight sm:text-2xl">{mawlidEve ? "الليلة نبارك لكم" : "نبارك لكم"}</p>
+                <p className="gold font-serif text-[1.7rem] font-bold leading-tight sm:text-4xl">بالمولد الشريف</p>
+                <p className="mt-1.5 text-[0.8rem] leading-snug text-[#fff3d6] sm:text-sm">{mawlidEve ? `ليلة ${mawlid.title}` : mawlid.title}</p>
+                <p className="mt-0.5 text-[0.72rem] text-[#f1d79a]/90 sm:text-xs">أسعد الله أيامكم بالمولد المبارك</p>
+                <p className="mt-2 flex flex-wrap justify-center gap-1.5">
+                  <span className="chip bg-[#e9bd52] text-[#3a2a08]">مناسبة مباركة</span>
+                  <span className="chip border border-[#e9bd52]/60 text-[#f1d79a]">{mawlidEve ? "ليلة المولد" : "عيد اليوم"}</span>
+                </p>
+              </div>
+              <img src="/mawlid/shrine.svg" alt="" className="relative z-[1] w-[42%] max-w-[210px] shrink-0 self-end" />
+            </section>
+          )}
+
           <ul className="mt-6 flex flex-wrap gap-3">
             {members.map((m) => {
               const a = countOn(index, m.id, "ashura", today), h = countOn(index, m.id, "ahd", today), z = countOn(index, m.id, "zahra", today), l = countOn(index, m.id, "layl", today);
@@ -114,18 +134,6 @@ export default function Dashboard() {
       </header>
 
       {error && <p role="alert" className="mx-auto mt-4 max-w-5xl rounded-xl bg-ashura/10 px-4 py-3 text-ashura">{error}</p>}
-
-      {mawlid && (
-        <section className="mx-auto max-w-5xl px-4 pt-6" aria-label="تهنئة المولد">
-          <div className="mawlid-greet relative overflow-hidden rounded-3xl p-5 pb-12 text-center shadow-md">
-            <img src="/mawlid/rose.svg" alt="" className="mawlid-rose mawlid-sway left-1" />
-            <img src="/mawlid/rose.svg" alt="" className="mawlid-rose mawlid-sway right-1 -scale-x-100" style={{ animationDelay: "1.2s" }} />
-            <p className="relative text-sm font-semibold opacity-80">{mawlidEve ? "الليلة ليلة الفرح 🌸" : "عيدكم مبارك 🤍"}</p>
-            <p className="relative mt-1 font-serif text-2xl font-bold leading-snug text-[#b8436f] sm:text-3xl dark:text-[#ffa9c9]">{mawlidEve ? `ليلة ${mawlid.title}` : mawlid.title}</p>
-            <p className="relative mx-auto mt-2 max-w-xs text-sm opacity-80">كل عام وأنتم بخير، وجعلنا الله وإياكم من الفرحين لفرحهم 🌹</p>
-          </div>
-        </section>
-      )}
 
       <AmaalTile />
       <GalleryTile />

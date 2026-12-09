@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 110"><defs><linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1b0"/><stop offset=".45" stop-color="#e9bd52"/><stop offset="1" stop-color="#a8761c"/></linearGradient>
+<linearGradient id="gdv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c2"/><stop offset=".5" stop-color="#e3b44a"/><stop offset="1" stop-color="#9c6b16"/></linearGradient>
+<radialGradient id="dome" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#fff6cf"/><stop offset=".35" stop-color="#f2c95c"/><stop offset=".8" stop-color="#c48d22"/><stop offset="1" stop-color="#8a5c10"/></radialGradient>
+<linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf3df"/><stop offset="1" stop-color="#e2d3ae"/></linearGradient>
+<radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".9"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
+<radialGradient id="flame" cx="50%" cy="55%" r="55%"><stop offset="0" stop-color="#fffbe0"/><stop offset=".5" stop-color="#ffd36a"/><stop offset="1" stop-color="#e08a1c"/></radialGradient></defs>
+<line x1="20" y1="0" x2="20" y2="26" stroke="#d9a63a" stroke-width="1.2"/><circle cx="20" cy="26" r="2.5" fill="none" stroke="#d9a63a" stroke-width="1.2"/>
+<ellipse cx="20" cy="64" rx="22" ry="26" fill="url(#glow)"/>
+<path d="M12 36 L28 36 L24 28 L16 28Z" fill="url(#gdv)"/>
+<path d="M10 40 L30 40 L32 78 L8 78Z" fill="url(#flame)" opacity=".85"/>
+<path d="M10 40 L30 40 L32 78 L8 78Z M20 40 L20 78 M9 58 L31 58" fill="none" stroke="url(#gdv)" stroke-width="2"/>
+<rect x="8" y="36" width="24" height="5" rx="1" fill="url(#gdv)"/><rect x="6" y="77" width="28" height="5" rx="1" fill="url(#gdv)"/>
+<path d="M12 82 L28 82 L20 96Z" fill="url(#gdv)"/><circle cx="20" cy="99" r="2.4" fill="#f2c95c"/>
+</svg>

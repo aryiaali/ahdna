@@ -74,7 +74,7 @@ export function GalleryTile() {
   if (!ok) return null;
   return (
     <section className="mx-auto max-w-5xl px-4 pt-4" aria-label="معرضنا">
-      <Link href="/gallery/" className="flex items-center gap-4 rounded-3xl border border-line bg-card p-4">
+      <Link href="/gallery/" className="flex items-center gap-4 card p-4">
         <span className="relative shrink-0">
           <img src="/gallery-icon.png" alt="" className="h-16 w-16 rounded-2xl shadow-md" />
           {fresh > 0 && <span className="absolute -end-1 -top-1 h-4 w-4 rounded-full border-2 border-card bg-ashura" aria-hidden />}
