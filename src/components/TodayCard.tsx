@@ -7,6 +7,7 @@ import { fmtNum } from "@/lib/dates";
 import Link from "./Link";
 import { MAX_COUNT, type Kind } from "@/lib/types";
 import { READ_SLUGS } from "@/lib/texts";
+import { POINTS } from "@/lib/score";
 
 export default function TodayCard({ kind, title, hint, color }: { kind: Kind; title: string; hint: string; color: string }) {
   const { me, index, today, setCount } = useApp();
@@ -34,6 +35,7 @@ export default function TodayCard({ kind, title, hint, color }: { kind: Kind; ti
         <span>
           <b className="block font-serif text-2xl leading-tight">{title}</b>
           <small className="text-mute">{n ? "تمّت، تقبّل الله" : hint}</small>
+          {!n && <small className="mt-0.5 block font-semibold" style={{ color }}>+{fmtNum(POINTS[kind])} {POINTS[kind] > 10 ? "نقطة" : "نقاط"}{kind === "zahra" ? " لكل تسبيحة" : ""}</small>}
         </span>
       </button>
       {((READ_SLUGS as readonly string[]).includes(kind) || kind === "zahra") && (

@@ -3,11 +3,12 @@ import type { Kind } from "./types";
 import type { WirdDay } from "./wird";
 
 /** نقاط المنافسة اليومية */
-export const POINTS: Record<Kind, number> = { ashura: 10, layl: 10, ahd: 5, zahra: 3, riwaya: 5, amal: 5, tawassul: 50 };
+export const POINTS: Record<Kind, number> = { ashura: 10, layl: 30, ahd: 5, zahra: 3, riwaya: 5, amal: 15, tawassul: 50 };
 /** كل ٥٠ ذكر من الورد = نقطة */
 export const DHIKR_PER_POINT = 50;
-/** أذكار لها نقاط لكل مرة: الصلاة على محمد وآله ١٠، والصلاة على فاطمة ٢٠ */
-export const DHIKR_POINTS: Record<string, number> = { salawat: 10, fatima: 20 };
+/** أذكار لها نقاط خاصة: كل «per» مرة = pts. الصلاة على محمد وآله: كل مرة ١٠، الصلاة على فاطمة: كل ١٤ مرة ١٠ */
+export const DHIKR_POINTS: Record<string, { per: number; pts: number }> = { salawat: { per: 1, pts: 10 }, fatima: { per: 14, pts: 10 } };
+export const dhikrPoints = (id: string, n: number) => { const r = DHIKR_POINTS[id]; return r ? Math.floor(n / r.per) * r.pts : 0; };
 
 export function dayScore(idx: ReadingIndex, wird: WirdDay[], uid: string, day: string) {
   let pts = 0;
@@ -15,7 +16,7 @@ export function dayScore(idx: ReadingIndex, wird: WirdDay[], uid: string, day: s
   const w = wird.find((x) => x.uid === uid && x.day === day);
   const num = (n: unknown) => (typeof n === "number" ? n : 0);
   let each = 0, dhikr = 0;
-  for (const [k, n] of Object.entries(w?.counts ?? {})) { if (DHIKR_POINTS[k]) each += num(n) * DHIKR_POINTS[k]; else dhikr += num(n); }
+  for (const [k, n] of Object.entries(w?.counts ?? {})) { if (DHIKR_POINTS[k]) each += dhikrPoints(k, num(n)); else dhikr += num(n); }
   return pts + each + Math.floor(dhikr / DHIKR_PER_POINT);
 }
 

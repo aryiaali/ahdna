@@ -61,7 +61,7 @@ export function AmaalTile() {
         <span className="flex-1 leading-tight">
           <b className="block font-serif text-2xl">أعمال اليوم</b>
           <small className="text-mute">
-            {list.length ? `${fmtNum(list.length)} ${list.length === 1 ? "عمل" : list.length === 2 ? "عملين" : "أعمال"} · كل عمل ${fmtNum(POINTS.amal)} نقاط` : next ? `الجاي: ${next.title}` : ""}
+            {list.length ? `${fmtNum(list.length)} ${list.length === 1 ? "عمل" : list.length === 2 ? "عملين" : "أعمال"} · كل عمل ${fmtNum(POINTS.amal)} نقطة` : next ? `الجاي: ${next.title}` : ""}
           </small>
         </span>
         {count > 0 && <span className="rounded-full bg-ahd px-2.5 py-1 text-sm font-bold text-white">✓ {fmtNum(count)}</span>}
@@ -92,7 +92,7 @@ export default function AmaalToday() {
           <Link href="/occasions/" className="relative rounded-full border border-ahd/40 bg-card px-3 py-1.5 text-sm">📅 التقويم الهجري</Link>
         </div>
         <p className="relative mt-3 rounded-2xl bg-card/70 px-4 py-2 text-sm">
-          كل عمل تسوّينه عليه <b>{fmtNum(POINTS.amal)} نقاط</b> بالمنصة.
+          كل عمل تسوّينه عليه <b>{fmtNum(POINTS.amal)} نقطة</b> بالمنصة.
           {count > 0 && <> سوّيتي اليوم {fmtNum(count)} · <b>{fmtNum(count * POINTS.amal)} نقطة</b> 🤍</>}
         </p>
         {list.length > 0 ? <div className="relative mt-4 grid gap-3 md:grid-cols-2">
@@ -137,8 +137,8 @@ export function AmalCard({ a, done, onDone }: { a: Amal; done?: boolean; onDone?
       <div className="mt-auto grid gap-2 pt-3">
         <Link href={a.href} className="amal-btn block w-full rounded-2xl px-4 py-2.5 text-center font-semibold">اقرأ الأعمال كاملة ←</Link>
         {onDone && (done
-          ? <p className="rounded-2xl border border-current/30 px-4 py-2 text-center text-sm font-semibold opacity-90">تقبّل الله ✓ انحسبت لك {fmtNum(POINTS.amal)} نقاط</p>
-          : <button disabled={busy} onClick={async () => { setBusy(true); await onDone(); setBusy(false); }} className="rounded-2xl border border-current/30 px-4 py-2 text-sm font-semibold">سوّيته ✓ +{fmtNum(POINTS.amal)} نقاط</button>)}
+          ? <p className="rounded-2xl border border-current/30 px-4 py-2 text-center text-sm font-semibold opacity-90">تقبّل الله ✓ انحسبت لك {fmtNum(POINTS.amal)} نقطة</p>
+          : <button disabled={busy} onClick={async () => { setBusy(true); await onDone(); setBusy(false); }} className="rounded-2xl border border-current/30 px-4 py-2 text-sm font-semibold">سوّيته ✓ +{fmtNum(POINTS.amal)} نقطة</button>)}
       </div>
     </div>
   );
