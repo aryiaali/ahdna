@@ -144,7 +144,7 @@ export default function Board({ day }: { day: string }) {
         </table>
       </section>
       <p className="mt-2 px-1 text-xs leading-relaxed text-mute">
-        النقاط: زيارة عاشوراء {fmtNum(POINTS.ashura)}، صلاة الليل {fmtNum(POINTS.layl)}، دعاء العهد {fmtNum(POINTS.ahd)}، كل تسبيحة زهراء {fmtNum(POINTS.zahra)}، كل رواية من كامل الزيارات {fmtNum(POINTS.riwaya)}، كل عمل من أعمال اليوم {fmtNum(POINTS.amal)}، دعاء التوسل {fmtNum(POINTS.tawassul)} (مرة بالأسبوع، من الثلاثاء للثلاثاء)، كل «اللهم صل على محمد وآل محمد» {fmtNum(DHIKR_POINTS.salawat.pts)} نقاط، كل {fmtNum(DHIKR_POINTS.fatima.per)} «اللهم صل على فاطمة…» {fmtNum(DHIKR_POINTS.fatima.pts)} نقطة، وكل {fmtNum(DHIKR_PER_POINT)} ذكر ثاني من الورد {fmtNum(DHIKR_BLOCK_POINTS)} نقطة. وكل ذكر يوصل هدفه +{fmtNum(TARGET_BONUS)}، وإذا خلص الورد كله +{fmtNum(ALL_WIRD_BONUS)} زيادة.
+        النقاط: زيارة عاشوراء {fmtNum(POINTS.ashura)}، صلاة الليل {fmtNum(POINTS.layl)}، دعاء العهد {fmtNum(POINTS.ahd)}، كل تسبيحة زهراء {fmtNum(POINTS.zahra)}، كل رواية من كامل الزيارات {fmtNum(POINTS.riwaya)}، كل عمل من أعمال اليوم {fmtNum(POINTS.amal)}، دعاء التوسل {fmtNum(POINTS.tawassul)} (مرة بالأسبوع، من الثلاثاء للثلاثاء)، كل {fmtNum(DHIKR_POINTS.fatima.per)} «اللهم صل على فاطمة…» {fmtNum(DHIKR_POINTS.fatima.pts)} نقطة، وكل {fmtNum(DHIKR_PER_POINT)} ذكر ثاني من الورد (منها الصلاة على محمد وآله) {fmtNum(DHIKR_BLOCK_POINTS)} نقطة. وكل ذكر يوصل هدفه +{fmtNum(TARGET_BONUS)}، وإذا خلص الورد كله +{fmtNum(ALL_WIRD_BONUS)} زيادة.
       </p>
     </>
   );

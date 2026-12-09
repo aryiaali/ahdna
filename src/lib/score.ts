@@ -6,13 +6,13 @@ import { DEFAULTS, type WirdDay } from "./wird";
 export const POINTS: Record<Kind, number> = { ashura: 10, layl: 30, ahd: 20, zahra: 10, riwaya: 5, amal: 15, tawassul: 50 };
 /** كل ٥٠ ذكر من الورد = نقطة */
 export const DHIKR_PER_POINT = 50;
-/** …وكل ٥٠ ذكر من باقي الورد = ٥٠ نقطة */
-export const DHIKR_BLOCK_POINTS = 50;
+/** …وكل ٥٠ ذكر من باقي الورد (حتى الصلاة على محمد وآله) = ٢٥ نقطة */
+export const DHIKR_BLOCK_POINTS = 25;
 /** نقطة زيادة لكل ذكر وصل هدفه، و٥ إذا خلص كل الورد */
 export const TARGET_BONUS = 1;
 export const ALL_WIRD_BONUS = 5;
 /** أذكار لها نقاط خاصة: كل «per» مرة = pts. الصلاة على محمد وآله: كل مرة ١٠، الصلاة على فاطمة: كل ٥٠ مرة ٥٠ */
-export const DHIKR_POINTS: Record<string, { per: number; pts: number }> = { salawat: { per: 1, pts: 10 }, fatima: { per: 50, pts: 50 } };
+export const DHIKR_POINTS: Record<string, { per: number; pts: number }> = { fatima: { per: 50, pts: 50 } };
 export const dhikrPoints = (id: string, n: number) => { const r = DHIKR_POINTS[id]; return r ? Math.floor(n / r.per) * r.pts : 0; };
 
 /** custom: أهداف الأذكار اللي أضفناها، عشان نقطة إكمال الهدف */
