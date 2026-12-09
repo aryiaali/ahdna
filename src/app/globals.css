@@ -220,16 +220,28 @@ body { background: var(--bg); color: var(--ink); overflow-x: clip; }
 :root[data-mood="mawlid"] .bg-band h1, :root[data-mood="mawlid"] .bg-band .h1 { text-shadow: 0 2px 12px rgb(120 20 60 / 0.45); }
 :root[data-mood="mawlid"] .bg-band [class*="border-white"] { border-color: rgb(255 240 245 / 0.45); }
 :root[data-mood="mawlid"] .bg-band [class*="bg-white/"] { background-color: rgb(255 245 250 / 0.16); backdrop-filter: blur(2px); }
-:root[data-mood="mawlid"] body {
-  background-image:
-    radial-gradient(46rem 26rem at 100% 0%, rgb(255 228 160 / 0.35) 0%, transparent 60%),
-    radial-gradient(40rem 26rem at 0% 35%, rgb(255 200 222 / 0.45) 0%, transparent 55%),
-    url("/mawlid/petals-soft.svg");
-  background-size: auto, auto, 300px auto;
-  background-attachment: fixed;
+:root[data-mood="mawlid"] body { background: linear-gradient(180deg, #3d9ad9 0%, #7cc0ec 35%, #cfe8f6 62%, #e9f3e2 100%); }
+/* السماء والغيم ومرج الورد خلف الصفحة (ثابتة، تشتغل حتى على الآيفون) */
+:root[data-mood="mawlid"] body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    url("/mawlid/meadow.svg") bottom center / auto max(46vh, 300px) repeat-x,
+    url("/mawlid/clouds.svg") top 12% center / max(100%, 700px) auto no-repeat,
+    radial-gradient(30rem 22rem at 55% 30%, rgb(255 250 225 / 0.55), transparent 65%),
+    linear-gradient(180deg, #3d9ad9 0%, #7cc0ec 35%, #cfe8f6 62%, #e9f3e2 100%);
 }
 @media (prefers-color-scheme: dark) {
-  :root[data-mood="mawlid"] body { background-image: radial-gradient(46rem 26rem at 100% 0%, rgb(255 200 120 / 0.10) 0%, transparent 60%), radial-gradient(40rem 26rem at 0% 35%, rgb(230 90 150 / 0.12) 0%, transparent 55%), url("/mawlid/petals-soft.svg"); }
+  :root[data-mood="mawlid"] body { background: #101a33; }
+  :root[data-mood="mawlid"] body::before {
+    background:
+      url("/mawlid/meadow.svg") bottom center / auto max(46vh, 300px) repeat-x,
+      radial-gradient(1.5px 1.5px at 20% 12%, #fff9, transparent), radial-gradient(1.5px 1.5px at 70% 8%, #fffb, transparent),
+      radial-gradient(1px 1px at 45% 22%, #fff8, transparent), radial-gradient(1.5px 1.5px at 85% 28%, #fff9, transparent),
+      radial-gradient(1px 1px at 10% 35%, #fff7, transparent), radial-gradient(1px 1px at 60% 38%, #fff7, transparent),
+      radial-gradient(26rem 18rem at 70% 10%, rgb(255 230 170 / 0.16), transparent 65%),
+      linear-gradient(180deg, #0c1530 0%, #1a2b55 50%, #2a3d62 72%, #1d2d26 100%);
+    filter: brightness(0.7) saturate(0.95);
+  }
 }
 :root[data-mood="mawlid"] .card, :root[data-mood="mawlid"] .amaal-box { box-shadow: 0 12px 30px -20px rgb(201 79 134 / 0.55); }
 
