@@ -9,11 +9,12 @@ import { useCustomTargets } from "./useSharedWird";
 import { AmaalTile } from "./AmaalToday";
 import { GalleryTile } from "./Gallery";
 import ConfirmFromNotification from "./ConfirmFromNotification";
+import { useMinute } from "./OccasionMood";
 import { tawassulWeek, addDays, diffDays, fmtDay, fmtHijri, fmtNum } from "@/lib/dates";
 import { countOn, streak, totals } from "@/lib/stats";
 import { KINDS } from "@/lib/types";
 import { READ_SLUGS, TEXTS } from "@/lib/texts";
-import { upcoming } from "@/lib/occasions";
+import { mawlidNow, upcoming } from "@/lib/occasions";
 import { TYPE_COLOR, inDaysLabel } from "./Occasions";
 import Link from "./Link";
 import { useEffect, useMemo, useState } from "react";
@@ -40,7 +41,11 @@ export default function Dashboard() {
   const [previewMawlid, setPreviewMawlid] = useState(false);
   useEffect(() => { try { setPreviewMawlid(sessionStorage.getItem("ahdna:mood") === "mawlid"); } catch {} }, []);
   const isMawlid = (t: string) => /ولادة|المولد/.test(t);
-  const mawlid = todays.find((o) => o.type === "joy" && isMawlid(o.title)) ?? (previewMawlid ? soon.find((o) => o.type === "joy" && isMawlid(o.title)) : undefined);
+  useMinute();
+  const live = mawlidNow(today, settings.hijriOffset);
+  const preview = !live && previewMawlid ? soon.find((o) => o.type === "joy" && isMawlid(o.title)) : undefined;
+  const mawlid = live?.occ ?? preview;
+  const mawlidEve = live?.eve ?? false;
   const next = soon.find((o) => o.inDays > 0);
   const sum = (k: "ashura" | "ahd") => ids.reduce((s, id) => s + totals(index, id, k).times, 0);
 
@@ -112,13 +117,12 @@ export default function Dashboard() {
 
       {mawlid && (
         <section className="mx-auto max-w-5xl px-4 pt-6" aria-label="تهنئة المولد">
-          <div className="mawlid-greet relative overflow-hidden rounded-3xl p-5 pt-10 text-center shadow-md">
-            <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-around" aria-hidden>
-              {["🌟", "✨", "🌙", "✨", "🌟"].map((e, i) => <span key={i} className="mawlid-lantern text-2xl" style={{ animationDelay: `${i * 0.4}s` }}>{e}</span>)}
-            </div>
-            <p className="text-sm font-semibold opacity-80">عيدكم مبارك 🤍</p>
-            <p className="mt-1 font-serif text-2xl font-bold leading-snug sm:text-3xl">{mawlid.title}</p>
-            <p className="mt-2 text-sm opacity-80">كل عام وأنتم بخير، وجعلنا الله وإياكم من الفرحين لفرحهم 🌸</p>
+          <div className="mawlid-greet relative overflow-hidden rounded-3xl p-5 pb-12 text-center shadow-md">
+            <img src="/mawlid/rose.svg" alt="" className="mawlid-rose mawlid-sway left-1" />
+            <img src="/mawlid/rose.svg" alt="" className="mawlid-rose mawlid-sway right-1 -scale-x-100" style={{ animationDelay: "1.2s" }} />
+            <p className="relative text-sm font-semibold opacity-80">{mawlidEve ? "الليلة ليلة الفرح 🌸" : "عيدكم مبارك 🤍"}</p>
+            <p className="relative mt-1 font-serif text-2xl font-bold leading-snug text-[#b8436f] sm:text-3xl dark:text-[#ffa9c9]">{mawlidEve ? `ليلة ${mawlid.title}` : mawlid.title}</p>
+            <p className="relative mx-auto mt-2 max-w-xs text-sm opacity-80">كل عام وأنتم بخير، وجعلنا الله وإياكم من الفرحين لفرحهم 🌹</p>
           </div>
         </section>
       )}

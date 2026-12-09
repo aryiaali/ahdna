@@ -128,3 +128,14 @@ export function upcoming(from: string, offset = 0, span = 365): DatedOccasion[] 
 export const occasionsOn = (day: string, offset = 0) => upcoming(day, offset, 1);
 
 export { toKey };
+
+/** مولد اليوم، أو مولد بكرة إذا دخلت ليلته (من المغرب تقريبًا: الساعة ٥ العصر وبعد) */
+export function mawlidNow(today: string, offset: number, now: Date = new Date()): { occ: DatedOccasion; eve: boolean } | null {
+  const isMawlid = (o: DatedOccasion) => o.type === "joy" && /ولادة|المولد/.test(o.title);
+  const list = upcoming(today, offset, 2);
+  if (list.some((o) => o.inDays === 0 && o.type === "grief")) return null;
+  const d = list.find((o) => o.inDays === 0 && isMawlid(o));
+  if (d) return { occ: d, eve: false };
+  if (now.getHours() >= 17) { const e = list.find((o) => o.inDays === 1 && isMawlid(o)); if (e) return { occ: e, eve: true }; }
+  return null;
+}
