@@ -8,6 +8,7 @@ import { POINTS, dayScore, winners } from "@/lib/score";
 import { useCustomTargets } from "./useSharedWird";
 import { AmaalTile } from "./AmaalToday";
 import { GalleryTile } from "./Gallery";
+import { QiblaTile } from "./Qibla";
 import ConfirmFromNotification from "./ConfirmFromNotification";
 import { useMinute } from "./OccasionMood";
 import { tawassulWeek, addDays, diffDays, fmtDay, fmtHijri, fmtNum } from "@/lib/dates";
@@ -157,6 +158,7 @@ export default function Dashboard() {
 
       <AmaalTile />
       <GalleryTile />
+      <QiblaTile />
 
       <section className="mx-auto max-w-5xl px-4 pt-8">
         <h2 className="h2">اليوم</h2>
