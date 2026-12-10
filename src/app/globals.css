@@ -339,7 +339,8 @@ body { background: var(--bg); color: var(--ink); overflow-x: clip; }
 @keyframes karam-orbit { 0% { offset-distance: 0%; opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
 /* بطاقة سحابة كرم بالرئيسية: حركة بسيطة */
 .karam-tile { background: radial-gradient(16rem 8rem at 80% 50%, #1f5a47 0%, transparent 70%), linear-gradient(160deg, #11402f, #0b2b21); }
-.karam-tile-imam { -webkit-mask-image: linear-gradient(to left, #000 55%, transparent 100%); mask-image: linear-gradient(to left, #000 55%, transparent 100%); }
+.karam-tile-imam { -webkit-mask-image: linear-gradient(to left, #000 70%, transparent 100%); mask-image: linear-gradient(to left, #000 70%, transparent 100%); }
+.karam-arch { filter: drop-shadow(0 0 4px rgb(233 196 106 / .35)); }
 .karam-halo { left: 50%; top: 28%; width: 70px; height: 70px; margin: -35px 0 0 -35px; border-radius: 999px; background: radial-gradient(circle, rgb(255 240 190 / .9), rgb(255 220 130 / 0) 70%); mix-blend-mode: screen; z-index: 1; animation: karam-halo 3.6s ease-in-out infinite; }
 @keyframes karam-halo { 0%,100% { opacity: .35; transform: scale(.85); } 50% { opacity: .9; transform: scale(1.15); } }
 .karam-drift { animation: karam-drift 9s ease-in-out infinite; transform-origin: 50% 80%; }
