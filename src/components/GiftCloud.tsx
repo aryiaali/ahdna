@@ -48,7 +48,7 @@ export default function GiftCloud() {
       </span>
       <span className="flex-1 leading-tight">
         <b className="karam-gold block font-serif text-2xl">سحابة كرم</b>
-        <small className="text-[#d9ceb0]">{gifts.length ? `${fmtNum(gifts.length)} هدية لصاحب الزمان عليه السلام${mine ? ` · منك ${fmtNum(mine)}` : ""}${top ? " ☁️" : ""}` : "اللي نهديه لصاحب الزمان عليه السلام"}</small>
+        <small className="text-[#d9ceb0]">{gifts.length ? `${fmtNum(gifts.length)} هديةً لصاحب الزمان عليه السلام${mine ? ` · منك ${fmtNum(mine)}` : ""}${top ? " ☁️" : ""}` : "ما نُهديه لصاحب الزمان عليه السلام"}</small>
       </span>
       <span className="text-[#f1dc9e]" aria-hidden>←</span>
     </Link>

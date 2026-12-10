@@ -33,11 +33,11 @@ export function usePresence() {
 export const isOnline = (p?: Presence) => !!p && p.active && Date.now() - p.at < ONLINE_MS;
 
 export function lastSeenLabel(p?: Presence) {
-  if (isOnline(p)) return "متصل الحين";
+  if (isOnline(p)) return "متّصل الآن";
   if (!p?.at) return "";
   const min = Math.round((Date.now() - p.at) / 60_000);
-  if (min < 1) return "آخر ظهور قبل شوي";
-  if (min < 60) return `آخر ظهور قبل ${min.toLocaleString("ar-SA")} ${min === 1 ? "دقيقة" : min === 2 ? "دقيقتين" : min <= 10 ? "دقايق" : "دقيقة"}`;
+  if (min < 1) return "آخر ظهور قبل لحظات";
+  if (min < 60) return `آخر ظهور قبل ${min.toLocaleString("ar-SA")} ${min === 1 ? "دقيقة" : min === 2 ? "دقيقتين" : min <= 10 ? "دقائق" : "دقيقة"}`;
   const d = new Date(p.at);
   const today = new Date().toDateString() === d.toDateString();
   return `آخر ظهور ${today ? "اليوم" : d.toLocaleDateString("ar-SA-u-ca-gregory", { weekday: "long" })} ${d.toLocaleTimeString("ar-SA", { hour: "numeric", minute: "2-digit" })}`;

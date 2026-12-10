@@ -70,7 +70,7 @@ export default function AppData({ user, children }: { user: User; children: Reac
   // رابط دعوة لمجموعة ثانية وأنا أصلاً في مجموعة: نفتح شاشة الانضمام
   useEffect(() => { if (cid && new URLSearchParams(location.search).get("join")) setAdding(true); }, [cid]);
 
-  if (failed) return <Shell><p>ما قدرنا نوصل للبيانات. تأكد من الإنترنت وحدّث الصفحة.</p><SignOutButton /></Shell>;
+  if (failed) return <Shell><p>تعذّر الوصول إلى البيانات. تأكَّد من اتصالك بالإنترنت وحدِّث الصفحة.</p><SignOutButton /></Shell>;
   if (cid === undefined) return <Loading />;
   if (cid === null) return <CircleSetup user={user} prev={circles} onDone={setCid} />;
   if (adding) return <CircleSetup user={user} prev={circles} onDone={(c) => { setAdding(false); setCid(c); }}
@@ -94,8 +94,8 @@ function Loading() {
     <div className="grid min-h-dvh place-items-center p-6 text-center text-mute" aria-busy="true">
       {!slow ? <p>لحظة…</p> : (
         <div>
-          <p>طوّل التحميل. تأكد من الإنترنت وحاول مرة ثانية.</p>
-          <button className="btn-solid mt-4 px-6 py-3" onClick={() => location.reload()}>حاول مرة ثانية</button>
+          <p>استغرق التحميل وقتًا طويلًا. تأكَّد من اتصالك بالإنترنت وحاوِل مرةً أخرى.</p>
+          <button className="btn-solid mt-4 px-6 py-3" onClick={() => location.reload()}>حاوِل مرةً أخرى</button>
         </div>
       )}
     </div>
@@ -126,7 +126,7 @@ function CircleData({ user, cid, circles, addGroup, children }: { user: User; ci
   useEffect(() => {
     const onErr = (e: FirestoreError) => {
       if (e.code === "permission-denied") setDenied(true);
-      else setError("انقطع الاتصال، بنحاول مرة ثانية…");
+      else setError("انقطع الاتصال، نحاول مجدّدًا…");
     };
     const since = addDays(todayKey(), -HISTORY_DAYS);
     const c = doc(db, "circles", cid);
@@ -167,7 +167,7 @@ function CircleData({ user, cid, circles, addGroup, children }: { user: User; ci
       else if (exists) await updateDoc(ref, { count: n, lastAt: serverTimestamp() });
       else await setDoc(ref, { uid: user.uid, kind, day, count: n, firstAt: serverTimestamp(), lastAt: serverTimestamp() });
     } catch {
-      setError("ما انحفظت القراءة، حاول مرة ثانية");
+      setError("لم تُحفَظ القراءة، حاوِل مرةً أخرى");
       return;
     }
     // فوق الحد اليومي للنقاط: المرة الزيادة هدية، نسأله لمن يهدي ثوابها
@@ -190,7 +190,7 @@ function CircleData({ user, cid, circles, addGroup, children }: { user: User; ci
     try {
       await write(cid);
     } catch {
-      setError("ما انحفظ الورد، حاول مرة ثانية");
+      setError("لم يُحفَظ الورد، حاوِل مرةً أخرى");
       return;
     }
     await Promise.all(circles.filter((c) => c !== cid).map((c) => write(c).catch(() => {})));
@@ -218,7 +218,7 @@ function CircleData({ user, cid, circles, addGroup, children }: { user: User; ci
 
   // انحذف من المجموعة أو صار خطأ بالصلاحيات: يرجع يختار مجموعة
   if (leaving) return <Loading />;
-  if (denied) return <Shell><p>ما تقدر تفتح هذي المجموعة.</p><button className="btn mt-6 border-white/30" onClick={() => dropCircle(user.uid, cid, circles)}>اختر مجموعة ثانية</button><SignOutButton /></Shell>;
+  if (denied) return <Shell><p>لا يمكنك فتح هذه المجموعة.</p><button className="btn mt-6 border-white/30" onClick={() => dropCircle(user.uid, cid, circles)}>اختر مجموعةً أخرى</button><SignOutButton /></Shell>;
   const me = profiles?.find((p) => p.id === user.uid);
   if (!profiles || !circle || !me) return <Loading />;
   const members = [me, ...profiles.filter((p) => p.id !== me.id).sort((a, b) => (a.id < b.id ? -1 : 1))];

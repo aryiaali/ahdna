@@ -102,7 +102,7 @@ export default function Wird() {
   };
   // الحذف يشيله من القائمة عند الكل، والعدد اللي انعدّ اليوم يظل محسوب
   const remove = (id: string) => {
-    if (!confirm("تشيل هالذكر من الورد؟ بينشال عند الكل.")) return;
+    if (!confirm("هل تريد إزالة هذا الذكر من الورد؟ سيُزال عند الجميع.")) return;
     updateDoc(sharedRef, { [`items.${id}`]: deleteField(), at: serverTimestamp() }).catch(() => {});
     setSt((p) => ({ ...p, list: p.list.filter((d) => d.id !== id), sel: p.sel === id ? DEFAULTS[0].id : p.sel }));
   };
@@ -113,10 +113,10 @@ export default function Wird() {
     <div className="grid gap-8 md:grid-cols-2 md:items-start">
       <div>
         <h1 className="h2">الورد اليومي</h1>
-        <p className="mt-2 text-mute">اختر الذكر واضغط الدائرة. العدد يتصفّر كل يوم، ويقدر يتعدّى الهدف.</p>
+        <p className="mt-2 text-mute">اختر الذكر واضغط الدائرة. يُصفَّر العدد كلَّ يوم، ويمكن أن يتجاوز الهدف.</p>
         {(() => {
           const left = DEFAULTS.filter((d) => countOf(d.id) < d.target).length;
-          return <p className="mt-2 rounded-xl bg-empty px-3 py-2 text-sm">{left ? `كل ذكر يكمّل هدفه (حتى اللي تضيفونها) +${fmtNum(TARGET_BONUS)}، وإذا خلّصت الورد كله +${fmtNum(ALL_WIRD_BONUS)} زيادة · باقي ${fmtNum(left)}` : `خلّصت الورد كله، تقبّل الله 🤍 +${fmtNum(ALL_WIRD_BONUS)} نقاط زيادة`}</p>;
+          return <p className="mt-2 rounded-xl bg-empty px-3 py-2 text-sm">{left ? `كلُّ ذكرٍ يبلغ هدفه (حتى ما تضيفونه) +${fmtNum(TARGET_BONUS)}، وإذا أتممتَ الورد كلَّه +${fmtNum(ALL_WIRD_BONUS)} إضافية · بقي ${fmtNum(left)}` : `أتممتَ الورد كلَّه، تقبَّل الله 🤍 +${fmtNum(ALL_WIRD_BONUS)} نقاط إضافية`}</p>;
         })()}
         <ul className="mt-4 grid gap-2">
           {list.map((d) => {
@@ -141,13 +141,13 @@ export default function Wird() {
             <input value={nt} onChange={(e) => setNt(e.target.value)} placeholder="اكتب الذكر" aria-label="الذكر" className="rounded-xl border border-line bg-card px-3 py-2" autoFocus />
             <label className="flex items-center gap-2 text-sm">الهدف
               <input value={ng} onChange={(e) => setNg(e.target.value.replace(/\D/g, ""))} inputMode="numeric" aria-label="الهدف" className="w-24 rounded-xl border border-line bg-card px-3 py-2" />
-              <span className="text-mute">(٠ = بدون هدف)</span>
+              <span className="text-mute">(٠ = بلا هدف)</span>
             </label>
             <div className="flex gap-2"><button className="btn-solid flex-1">إضافة</button><button type="button" className="btn" onClick={() => setAdding(false)}>إلغاء</button></div>
           </form>
-        ) : <button className="btn mt-3 w-full" onClick={() => setAdding(true)}>+ أضف ذكر (يطلع عند الكل)</button>}
+        ) : <button className="btn mt-3 w-full" onClick={() => setAdding(true)}>+ أضِف ذكرًا (يظهر عند الجميع)</button>}
         <div className="mt-3 flex gap-2">
-          <button className="btn" onClick={() => setN(n - 1)} disabled={!n}>تراجع واحد</button>
+          <button className="btn" onClick={() => setN(n - 1)} disabled={!n}>تراجُع خطوة</button>
           <button className="btn" onClick={() => setN(0)} disabled={!n}>تصفير هذا الذكر</button>
         </div>
       </div>
@@ -164,7 +164,7 @@ export default function Wird() {
           <span className="mt-2 block text-7xl font-semibold tabular-nums">{fmtNum(n)}</span>
           {!DHIKR_POINTS[cur.id] && <span className="mb-1 block text-sm" style={{ color: tone.ring }}>كل {fmtNum(DHIKR_PER_POINT)} مرة = {fmtNum(DHIKR_BLOCK_POINTS)} نقطة</span>}
           {DHIKR_POINTS[cur.id] && <span className="mb-1 block text-sm" style={{ color: tone.ring }}>{DHIKR_POINTS[cur.id].per === 1 ? "كل مرة" : `كل ${fmtNum(DHIKR_POINTS[cur.id].per)} مرة`} = {fmtNum(DHIKR_POINTS[cur.id].pts)} {DHIKR_POINTS[cur.id].pts > 10 ? "نقطة" : "نقاط"}{n ? ` · ${fmtNum(dhikrPoints(cur.id, n))} نقطة` : ""}</span>}
-          <span style={{ color: tone.ring }}>{done ? `اكتمل الهدف، تقبّل الله 🤍 +${fmtNum(TARGET_BONUS)}` : cur.target ? `من ${fmtNum(cur.target)}` : "بدون هدف"}</span>
+          <span style={{ color: tone.ring }}>{done ? `اكتمل الهدف، تقبَّل الله 🤍 +${fmtNum(TARGET_BONUS)}` : cur.target ? `من ${fmtNum(cur.target)}` : "بلا هدف"}</span>
         </span>
       </button>
     </div>

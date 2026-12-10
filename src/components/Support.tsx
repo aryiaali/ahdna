@@ -19,7 +19,7 @@ import { isOnline, lastSeenLabel, markSeen, usePresence } from "./Presence";
 import { FIRST_CIRCLE } from "@/lib/circle";
 
 type Note = { id: string; uid: string; text: string; at: Timestamp | null; pending: boolean; edited: boolean };
-const CHIPS = ["أنا فخورة فيك 🤍", "الله يقوّيك", "أنا معك دايماً", "ادعيلي", "تعبان اليوم", "احتاج أسمع صوتك"];
+const CHIPS = ["أنا فخورةٌ بك 🤍", "قوّاك الله", "أنا معك دائمًا", "ادعُ لي", "أشعر بالتعب اليوم", "أحتاج أن أسمع صوتك"];
 
 export default function Support() {
   const { me, members, today, circle, index, setCount } = useApp();
@@ -63,7 +63,7 @@ export default function Support() {
   const [notes, setNotes] = useState<Note[]>([]);
   const [text, setText] = useState("");
   const [err, setErr] = useState("");
-  const sendLabel = members.length === 2 ? (me.name === "آريا" ? "أرسلها له 🤍" : me.name === "سيد محمد" ? "أرسلها لها 🤍" : "أرسلها 🤍") : "أرسلها للمجموعة 🤍";
+  const sendLabel = members.length === 2 ? (me.name === "آريا" ? "أرسِلها إليه 🤍" : me.name === "سيد محمد" ? "أرسِلها إليها 🤍" : "أرسِلها 🤍") : "أرسِلها إلى المجموعة 🤍";
   const end = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -97,7 +97,7 @@ export default function Support() {
     if (!v) return;
     setText(""); setErr("");
     try { await addDoc(collection(db, "circles", circle.id, "notes"), { uid: me.id, text: v, at: serverTimestamp() }); }
-    catch { setErr("ما انرسلت، حاول مرة ثانية."); setText(v); }
+    catch { setErr("لم تُرسَل، حاوِل مرةً أخرى."); setText(v); }
   };
   const [editing, setEditing] = useState<{ id: string; text: string } | null>(null);
   const saveEdit = async () => {
@@ -107,11 +107,11 @@ export default function Support() {
     const id = editing.id;
     setEditing(null);
     try { await updateDoc(doc(db, "circles", circle.id, "notes", id), { text: v, editedAt: serverTimestamp() }); }
-    catch { setErr("ما انعدلت، حاول مرة ثانية."); }
+    catch { setErr("لم تُعدَّل، حاوِل مرةً أخرى."); }
   };
   const remove = async (id: string) => {
-    if (!confirm("تحذف هالرسالة؟ بتنحذف عند الكل.")) return;
-    try { await deleteDoc(doc(db, "circles", circle.id, "notes", id)); } catch { setErr("ما انحذفت، حاول مرة ثانية."); }
+    if (!confirm("هل تريد حذف هذه الرسالة؟ ستُحذَف عند الجميع.")) return;
+    try { await deleteDoc(doc(db, "circles", circle.id, "notes", id)); } catch { setErr("لم تُحذَف، حاوِل مرةً أخرى."); }
   };
   const who = (uid: string) => displayName(members.find((m) => m.id === uid), me.id);
   const time = (t: Timestamp | null) => t ? t.toDate().toLocaleString("ar-SA", { weekday: "short", hour: "numeric", minute: "2-digit" }) : "…";
@@ -121,7 +121,7 @@ export default function Support() {
       <header className="bg-band px-4 pb-8 pt-[calc(24px+env(safe-area-inset-top))] text-band-ink">
         <div className="mx-auto max-w-3xl">
           <h1 className="font-serif text-4xl font-bold sm:text-5xl">أمان القائم</h1>
-          <p className="mt-2 text-sm text-band-mute">{members.length === 2 ? "مساحة خاصة لكم انتم الاثنين، كل واحد يكتب للثاني 🤍" : `مساحة خاصة لـ«${circle.name}»، محد يشوفها غيركم 🤍`}</p>
+          <p className="mt-2 text-sm text-band-mute">{members.length === 2 ? "مساحةٌ خاصّة بكما، يكتب فيها كلٌّ منكما للآخر 🤍" : `مساحةٌ خاصّة بـ«${circle.name}»، لا يراها أحدٌ غيركم 🤍`}</p>
 
           <figure className="mt-5 rounded-3xl border border-white/15 bg-white/5 p-5">
             <figcaption className="flex items-center justify-between gap-2 text-sm text-band-mute">
@@ -131,7 +131,7 @@ export default function Support() {
             <blockquote className="mt-3 font-serif text-2xl leading-[1.9] sm:text-3xl">«{h.ar.replace(/[.،]$/, "")}»</blockquote>
             <p className="mt-2 text-sm text-band-mute">— أمير المؤمنين علي عليه السلام</p>
             <div className="mt-4 flex flex-wrap gap-2">
-              <button onClick={() => setShift((v) => v + 1)} className="rounded-full border border-white/25 px-4 py-2 text-sm">حكمة ثانية ↻</button>
+              <button onClick={() => setShift((v) => v + 1)} className="rounded-full border border-white/25 px-4 py-2 text-sm">حكمة أخرى ↻</button>
               <button onClick={() => send(`«${h.ar.replace(/[.،]$/, "")}»\n— أمير المؤمنين ع، نهج البلاغة ${fmtNum(h.n)}`)} className="rounded-full border border-white/25 px-4 py-2 text-sm">{sendLabel}</button>
             </div>
           </figure>
@@ -144,14 +144,14 @@ export default function Support() {
             </figcaption>
             {quiz === "ask" ? (
               <div className="mt-3" role="group" aria-label="سؤال عن الرواية">
-                <p className="text-sm text-band-mute">قبل النقاط، سؤال صغير عن الرواية (جواب واحد بس):</p>
+                <p className="text-sm text-band-mute">قبل النقاط، سؤالٌ قصير عن الرواية (إجابة واحدة فقط):</p>
                 <p className="mt-2 font-serif text-xl leading-relaxed">{r.quiz.q}</p>
                 <div className="mt-3 grid gap-2">
                   {shuffled.map((o) => (
                     <button key={o} onClick={() => answer(o)} className="rounded-2xl border border-white/25 bg-white/5 px-4 py-3 text-start leading-relaxed hover:bg-white/10">{o}</button>
                   ))}
                 </div>
-                <button onClick={() => setQuiz("off")} className="mt-3 text-sm text-band-mute underline">رجوع للرواية</button>
+                <button onClick={() => setQuiz("off")} className="mt-3 text-sm text-band-mute underline">العودة إلى الرواية</button>
               </div>
             ) : (
               <>
@@ -160,14 +160,14 @@ export default function Support() {
                 <p className="text-xs text-band-mute/80">باب: {r.bab}</p>
               </>
             )}
-            {quiz === "right" && <p className="mt-3 rounded-2xl bg-white/10 px-4 py-2 text-sm">أحسنت! جوابك صح، +{fmtNum(POINTS.riwaya)} نقطة 🤍</p>}
-            {isFailed && !isRead && <p className="mt-3 rounded-2xl bg-white/10 px-4 py-2 text-sm">الجواب ما كان صح، فهالرواية ما تنحسب اليوم. اقرأها بتمعّن وجرّب رواية ثانية 🤍</p>}
-            {readToday > 0 && <p className="mt-2 text-sm">قريت اليوم {fmtNum(readToday)} {readToday === 1 ? "رواية" : readToday === 2 ? "روايتين" : "روايات"} · {fmtNum(readToday * POINTS.riwaya)} نقطة 🤍</p>}
+            {quiz === "right" && <p className="mt-3 rounded-2xl bg-white/10 px-4 py-2 text-sm">أحسنت! إجابتك صحيحة، +{fmtNum(POINTS.riwaya)} نقطة 🤍</p>}
+            {isFailed && !isRead && <p className="mt-3 rounded-2xl bg-white/10 px-4 py-2 text-sm">الإجابة غير صحيحة، فلا تُحسَب هذه الرواية اليوم. اقرأها بتمعُّن وجرِّب روايةً أخرى 🤍</p>}
+            {readToday > 0 && <p className="mt-2 text-sm">قرأتَ اليوم {fmtNum(readToday)} {readToday === 1 ? "رواية" : readToday === 2 ? "روايتين" : "روايات"} · {fmtNum(readToday * POINTS.riwaya)} نقطة 🤍</p>}
             {quiz !== "ask" && <div className="mt-4 flex flex-wrap gap-2">
-              {isRead ? <span className="rounded-full bg-white/15 px-4 py-2 text-sm font-semibold text-band-mute">✓ قريتها</span>
-                : isFailed ? <span className="rounded-full bg-white/15 px-4 py-2 text-sm text-band-mute">ما انحسبت اليوم</span>
-                : <button onClick={() => setQuiz("ask")} className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-band">قريتها ✓ +{fmtNum(POINTS.riwaya)} نقطة</button>}
-              <button onClick={() => setRshift((v) => v + 1)} className="rounded-full border border-white/25 px-4 py-2 text-sm">رواية ثانية ↻</button>
+              {isRead ? <span className="rounded-full bg-white/15 px-4 py-2 text-sm font-semibold text-band-mute">✓ قرأتُها</span>
+                : isFailed ? <span className="rounded-full bg-white/15 px-4 py-2 text-sm text-band-mute">لم تُحسَب اليوم</span>
+                : <button onClick={() => setQuiz("ask")} className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-band">قرأتُها ✓ +{fmtNum(POINTS.riwaya)} نقطة</button>}
+              <button onClick={() => setRshift((v) => v + 1)} className="rounded-full border border-white/25 px-4 py-2 text-sm">رواية أخرى ↻</button>
               <button onClick={() => send(`«${r.ar.replace(/[.،]$/, "")}»\n— ${r.by}، كامل الزيارات`)} className="rounded-full border border-white/25 px-4 py-2 text-sm">{sendLabel}</button>
             </div>}
           </figure>
@@ -182,11 +182,11 @@ export default function Support() {
             ))}
             <Link href="/read/tibb" className="col-span-2 flex items-center gap-3 rounded-2xl border border-white/15 bg-white/5 p-4">
               <span className="text-2xl" aria-hidden>🌿</span>
-              <span className="leading-tight"><b className="block font-serif text-xl">طب الأئمة</b><small className="text-band-mute">أدعية ونصائح للمريض بحنان آل محمد عليهم السلام</small></span>
+              <span className="leading-tight"><b className="block font-serif text-xl">طب الأئمة</b><small className="text-band-mute">أدعيةٌ ونصائح للمريض من آل محمد عليهم السلام</small></span>
             </Link>
             <Link href="/book/mafatih" className="flex items-center gap-3 rounded-2xl border border-white/15 bg-white/5 p-4">
               <span className="text-2xl" aria-hidden>🗝️</span>
-              <span className="leading-tight"><b className="block font-serif text-xl">مفاتيح الجنان</b><small className="text-band-mute">الكتاب كامل</small></span>
+              <span className="leading-tight"><b className="block font-serif text-xl">مفاتيح الجنان</b><small className="text-band-mute">الكتاب كاملًا</small></span>
             </Link>
             <Link href="/book/sahifa" className="flex items-center gap-3 rounded-2xl border border-white/15 bg-white/5 p-4">
               <span className="text-2xl" aria-hidden>📿</span>
@@ -212,7 +212,7 @@ export default function Support() {
           </div>
         )}
         <div className="grid gap-3">
-          {notes.length === 0 && <p className="text-center text-mute">لا توجد رسائل بعد. اكتب أول كلمة طيبة 🤍</p>}
+          {notes.length === 0 && <p className="text-center text-mute">لا توجد رسائل بعد. اكتب أوّل كلمةٍ طيّبة 🤍</p>}
           {notes.map((n) => {
             const mine = n.uid === me.id;
             return (
@@ -220,8 +220,8 @@ export default function Support() {
                 <small className="flex items-center justify-between gap-3 text-xs text-mute">
                   <span>
                     {mine ? "أنا" : who(n.uid)} · {time(n.at)}
-                    {mine && (n.pending ? <span className="ms-1.5" aria-label="تنرسل">🕓</span>
-                      : seenByAll(n) ? <b className="ms-1.5 tracking-[-0.25em] text-sky-500" aria-label="انقرت">✓✓</b>
+                    {mine && (n.pending ? <span className="ms-1.5" aria-label="جارٍ الإرسال">🕓</span>
+                      : seenByAll(n) ? <b className="ms-1.5 tracking-[-0.25em] text-sky-500" aria-label="قُرِئت">✓✓</b>
                       : <b className="ms-1.5 text-mute" aria-label="وصلت">✓</b>)}
                   </span>
                   {mine && editing?.id !== n.id && (

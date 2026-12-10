@@ -28,7 +28,7 @@ export function amaalOf(day: string, offset = 0): { night: Amal[]; day: Amal[] }
   // أول خميس من رجب: صيامه من أعمال ليلة الرغائب (ليلتها تبدأ مغرب نفس اليوم)، فنذكّر فيه من الصبح
   if (h.m === 7 && fromKey(day).getDay() === 4 && h.d <= 7) {
     const r = AMAAL_DAYS.find((a) => a.d === "raghaib")!;
-    dayA.unshift({ key: "raghaib-fast", title: "صيام أول خميس من رجب", brief: [r.b[0], "والليلة (من المغرب) ليلة الرغائب، وأعمالها تطلع لك بالليل"], href: `/book/amaal/#${r.c}.${r.s}`, when: "day" });
+    dayA.unshift({ key: "raghaib-fast", title: "صيام أول خميس من رجب", brief: [r.b[0], "والليلة (من المغرب) ليلة الرغائب، وتظهر أعمالها لك في الليل"], href: `/book/amaal/#${r.c}.${r.s}`, when: "day" });
   }
   if (friday) {
     night.push({ key: "jumua-n", title: "أعمال ليلة الجمعة", brief: [], href: "/book/mafatih/#5.1", when: "night" });

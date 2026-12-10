@@ -67,11 +67,11 @@ export default function Dashboard() {
               <p className="mt-2 text-sm text-band-mute">
                 {fmtHijri(today, settings.hijriOffset)} · {fmtDay(today, { day: "numeric", month: "long" })}
               </p>
-              {circles.length > 1 && <Link href="/profile/#groups" className="mt-1 inline-block rounded-full border border-white/20 px-2.5 py-0.5 text-xs">👥 {circle.name} · بدّل المجموعة</Link>}
+              {circles.length > 1 && <Link href="/profile/#groups" className="mt-1 inline-block rounded-full border border-white/20 px-2.5 py-0.5 text-xs">👥 {circle.name} · تبديل المجموعة</Link>}
             </div>
-            <span className="flex items-center gap-2 text-xs text-band-mute" title={synced ? "متزامن" : "يعرض آخر نسخة محفوظة"}>
+            <span className="flex items-center gap-2 text-xs text-band-mute" title={synced ? "متزامن" : "تُعرَض آخر نسخة محفوظة"}>
               <span className={`h-2 w-2 rounded-full ${synced ? "bg-emerald-400" : "bg-[var(--band-mute)]/50"}`} />
-              {synced ? "مباشر" : "بدون اتصال"}
+              {synced ? "مباشر" : "غير متصل"}
             </span>
           </div>
 
@@ -113,7 +113,7 @@ export default function Dashboard() {
               <img src="/mawlid/lantern.svg" alt="" className="lantern right-4" style={{ top: 18 }} />
               <img src="/mawlid/lantern.svg" alt="" className="lantern left-4" style={{ animationDelay: "1.3s", top: 18 }} />
               <div className="relative z-[1] min-w-0 flex-1 pt-2 text-center">
-                <p className="gold font-serif text-xl font-bold leading-tight sm:text-2xl">{mawlidEve ? "الليلة نبارك لكم" : "نبارك لكم"}</p>
+                <p className="gold font-serif text-xl font-bold leading-tight sm:text-2xl">{mawlidEve ? "الليلة نُبارك لكم" : "نُبارك لكم"}</p>
                 <p className="gold font-serif text-[1.7rem] font-bold leading-tight sm:text-4xl">بالمولد الشريف</p>
                 <p className="mt-1.5 text-[0.8rem] leading-snug text-[#fff3d6] sm:text-sm">{mawlidEve ? `ليلة ${mawlid.title}` : mawlid.title}</p>
                 <p className="mt-0.5 text-[0.72rem] text-[#f1d79a]/90 sm:text-xs">أسعد الله أيامكم بالمولد المبارك</p>
@@ -130,7 +130,7 @@ export default function Dashboard() {
             {members.map((m) => {
               const a = countOn(index, m.id, "ashura", today), h = countOn(index, m.id, "ahd", today), z = countOn(index, m.id, "zahra", today), l = countOn(index, m.id, "layl", today);
               return (
-                <li key={m.id} aria-label={leaders.includes(m.id) ? "المتصدر اليوم" : undefined}
+                <li key={m.id} aria-label={leaders.includes(m.id) ? "متصدِّر اليوم" : undefined}
                   className={`flex items-center gap-3 rounded-full py-1.5 ps-1.5 pe-5 transition ${leaders.includes(m.id)
                     ? "border-2 border-[#f3c74f] bg-gradient-to-l from-[#f3c74f]/30 to-[#f3c74f]/10 shadow-[0_0_18px_rgba(243,199,79,.55)]"
                     : `border bg-white/5 ${m.id === me.id ? "border-ahd" : "border-white/15"}`}`}>
@@ -140,7 +140,7 @@ export default function Dashboard() {
                   <div className="leading-tight">
                     <b className="block">{displayName(m, me.id)}{members.length > 1 && <span className="ms-2 text-xs font-normal text-band-mute">{fmtNum(dayScore(index, wird, m.id, today, custom))} نقطة</span>}</b>
                     <small className="text-band-mute">
-                      {a || h || z || l ? [a && "الزيارة ✓", h && "العهد ✓", z && `التسبيحة ×${fmtNum(z)}`, l && "صلاة الليل ✓"].filter(Boolean).join(" · ") : "لم يُسجَّل اليوم"}
+                      {a || h || z || l ? [a && "الزيارة ✓", h && "العهد ✓", z && `التسبيحة ×${fmtNum(z)}`, l && "صلاة الليل ✓"].filter(Boolean).join(" · ") : "لم يُسجِّل شيئًا اليوم"}
                     </small>
                   </div>
                 </li>
@@ -148,7 +148,7 @@ export default function Dashboard() {
             })}
             {members.length < 2 && (
               <li className="flex min-h-[60px] items-center rounded-full border border-dashed border-white/30 px-5 text-sm text-band-mute">
-                <Link href="/profile" className="underline">ادعُ أهلك من «حسابي» بكود المجموعة</Link>
+                <Link href="/profile" className="underline">ادعُ أهلك من «حسابي» برمز المجموعة</Link>
               </li>
             )}
           </ul>
@@ -170,7 +170,7 @@ export default function Dashboard() {
             <img src="/icons/tawassul.png" alt="" className="h-16 w-16 shrink-0 rounded-2xl shadow-md" />
             <span className="flex-1">
               <b className="block font-serif text-2xl">الليلة ليلة الأربعاء</b>
-              <small className="text-mute">{tawassulDone ? `✓ قرأت دعاء التوسل هالأسبوع، ولك ${fmtNum(POINTS.tawassul)} نقطة` : `يُستحب فيها دعاء التوسل، اقرأه ولك ${fmtNum(POINTS.tawassul)} نقطة`}</small>
+              <small className="text-mute">{tawassulDone ? `✓ قرأتَ دعاء التوسل هذا الأسبوع، ولك ${fmtNum(POINTS.tawassul)} نقطة` : `يُستحَبّ فيها دعاء التوسل، اقرأه ولك ${fmtNum(POINTS.tawassul)} نقطة`}</small>
             </span>
             <span className="text-ahd" aria-hidden>←</span>
           </Link>
@@ -190,11 +190,11 @@ export default function Dashboard() {
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="h2">أربعينُنا</h2>
           <p className="text-sm text-mute">
-            {cycleOver ? "اكتملت الأربعين، ابدأوا وحدة جديدة من صفحة الحساب" : `اليوم ${fmtNum(dayN)} من ٤٠ · بدأت ${fmtDay(settings.cycleStart, { day: "numeric", month: "long" })}`}
+            {cycleOver ? "اكتملت الأربعون، ابدؤوا أربعينَ جديدةً من صفحة الحساب" : `اليوم ${fmtNum(dayN)} من ٤٠ · بدأت ${fmtDay(settings.cycleStart, { day: "numeric", month: "long" })}`}
           </p>
         </div>
         <p className="mt-2 font-serif text-2xl">
-          قرأنا مع بعض <b style={{ color: COLOR.ashura }}>{fmtNum(sum("ashura"))}</b> زيارة عاشوراء و
+          قرأنا معًا <b style={{ color: COLOR.ashura }}>{fmtNum(sum("ashura"))}</b> زيارة عاشوراء و
           <b style={{ color: COLOR.ahd }}>{fmtNum(sum("ahd"))}</b> دعاء عهد.
         </p>
         <div className="mt-4 grid gap-4 md:grid-cols-2">

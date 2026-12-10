@@ -19,13 +19,13 @@ export default function PushPrompt() {
   return (
     <div className="mb-4 rounded-2xl border border-ahd/40 bg-card p-4 text-sm">
       {state === "ios-install" ? (
-        <p>🔔 عشان توصلك الإشعارات بالآيفون والآيباد: افتح الموقع من سفاري ← زر المشاركة ← «إضافة إلى الشاشة الرئيسية»، وافتح التطبيق من الأيقونة.</p>
+        <p>🔔 لتصلك الإشعارات على الآيفون والآيباد: افتح الموقع من سفاري ← زرّ المشاركة ← «إضافة إلى الشاشة الرئيسية»، ثم افتح التطبيق من الأيقونة.</p>
       ) : state === "denied" ? (
-        <p>🔕 الإشعارات مقفلة لهالتطبيق. شغّلها من إعدادات الجهاز ← الإشعارات ← عهدنا.</p>
+        <p>🔕 الإشعارات مُغلَقة لهذا التطبيق. فعِّلها من إعدادات الجهاز ← الإشعارات ← عهدنا.</p>
       ) : (
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="flex-1">🔔 شغّل الإشعارات عشان توصلك الرسائل والصور الجديدة حتى والتطبيق مسكّر.</p>
-          <button onClick={turnOn} disabled={state === "busy"} className="rounded-full bg-band px-4 py-2 font-bold text-band-ink">{state === "busy" ? "لحظة…" : state === "err" ? "جرّب مرة ثانية" : "شغّل الإشعارات"}</button>
+          <p className="flex-1">🔔 فعِّل الإشعارات لتصلك الرسائل والصور الجديدة حتى والتطبيق مُغلَق.</p>
+          <button onClick={turnOn} disabled={state === "busy"} className="rounded-full bg-band px-4 py-2 font-bold text-band-ink">{state === "busy" ? "لحظة…" : state === "err" ? "حاوِل مرةً أخرى" : "فعِّل الإشعارات"}</button>
         </div>
       )}
     </div>

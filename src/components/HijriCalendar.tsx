@@ -18,7 +18,7 @@ const CELL: Record<OccasionType, string> = {
 /** أول يوم في الشهر الهجري اللي فيه `day` */
 const monthStart = (day: string, off: number) => addDays(day, 1 - hijriOf(day, off).d);
 
-/** تقويم شهر هجري: المناسبات ملوّنة، والنجمة يعني فيه أعمال مستحبة، واضغط اليوم تشوف تفاصيله */
+/** تقويم شهر هجري: المناسبات ملوّنة، والنجمة يعني فيه أعمال مستحَبّة، واضغط اليوم تشوف تفاصيله */
 export default function HijriCalendar({ today, offset }: { today: string; offset: number }) {
   const [start, setStart] = useState(() => monthStart(today, offset));
   const [sel, setSel] = useState(today);
@@ -53,12 +53,12 @@ export default function HijriCalendar({ today, offset }: { today: string; offset
   return (
     <section className="card mt-6 p-4 sm:p-5" aria-label="التقويم الهجري">
       <div className="flex items-center justify-between gap-2">
-        <button className="btn w-11 px-0" onClick={() => go(-1)} aria-label="الشهر اللي قبل">→</button>
+        <button className="btn w-11 px-0" onClick={() => go(-1)} aria-label="الشهر السابق">→</button>
         <div className="text-center leading-tight">
           <b className="block font-serif text-2xl">{HIJRI_MONTHS[h.m - 1]} {h.y.toLocaleString("ar-SA", { useGrouping: false })}</b>
           <small className="text-mute">{fmtDay(start, { month: "long", year: "numeric" })}{days.length > 0 && fmtDay(days[days.length - 1], { month: "long" }) !== fmtDay(start, { month: "long" }) ? ` - ${fmtDay(days[days.length - 1], { month: "long" })}` : ""}</small>
         </div>
-        <button className="btn w-11 px-0" onClick={() => go(1)} aria-label="الشهر اللي بعد">←</button>
+        <button className="btn w-11 px-0" onClick={() => go(1)} aria-label="الشهر التالي">←</button>
       </div>
 
       <div className="mt-4 grid grid-cols-7 gap-1 text-center">
@@ -82,10 +82,10 @@ export default function HijriCalendar({ today, offset }: { today: string; offset
         <span><span className={`me-1 inline-block h-3 w-3 rounded align-middle ${CELL.joy}`} />مولد وفرح</span>
         <span><span className={`me-1 inline-block h-3 w-3 rounded align-middle ${CELL.grief}`} />وفاة وحزن</span>
         <span><span className={`me-1 inline-block h-3 w-3 rounded align-middle ${CELL.night}`} />ليلة ويوم</span>
-        <span><span className="me-1 inline-block h-2 w-2 rounded-full bg-[radial-gradient(circle_at_35%_30%,#d9a77f,#8a5434)] align-middle" />فيه أعمال مستحبة</span>
+        <span><span className="me-1 inline-block h-2 w-2 rounded-full bg-[radial-gradient(circle_at_35%_30%,#d9a77f,#8a5434)] align-middle" />فيه أعمال مستحَبّة</span>
       </p>
 
-      <Link href="/book/amaal/" className="btn mt-4 w-full">📖 كتاب أعمال الشهور كامل (مفاتيح الجنان)</Link>
+      <Link href="/book/amaal/" className="btn mt-4 w-full">📖 كتاب أعمال الشهور كاملًا (مفاتيح الجنان)</Link>
 
       {s && (
         <div className="mt-5 border-t border-line pt-4">
@@ -100,8 +100,8 @@ export default function HijriCalendar({ today, offset }: { today: string; offset
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               {[...s.a.night, ...s.a.day].map((a) => <AmalCard key={a.key + a.when} a={a} />)}
             </div>
-          ) : !s.os.length && <p className="mt-2 text-sm text-mute">ما فيه مناسبة ولا أعمال خاصة بهاليوم.</p>}
-          {s.a.night.length > 0 && <p className="mt-2 text-xs text-mute">الليلة تبدأ من مغرب اليوم اللي قبله.</p>}
+          ) : !s.os.length && <p className="mt-2 text-sm text-mute">لا مناسبة ولا أعمال خاصة بهذا اليوم.</p>}
+          {s.a.night.length > 0 && <p className="mt-2 text-xs text-mute">تبدأ الليلة من مغرب اليوم الذي قبله.</p>}
         </div>
       )}
     </section>

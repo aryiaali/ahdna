@@ -34,7 +34,7 @@ export default function TodayCard({ kind, title, hint, color }: { kind: Kind; ti
         </span>
         <span>
           <b className="block font-serif text-2xl leading-tight">{title}</b>
-          <small className="text-mute">{n ? "تمّت، تقبّل الله" : hint}</small>
+          <small className="text-mute">{n ? "تمّت، تقبَّل الله" : hint}</small>
           {!n && <small className="mt-0.5 block font-semibold" style={{ color }}>+{fmtNum(POINTS[kind])} {POINTS[kind] > 10 ? "نقطة" : "نقاط"}{kind === "zahra" ? " لكل تسبيحة" : ""}</small>}
         </span>
       </button>

@@ -10,7 +10,7 @@ const NAMES: Record<Kind, string> = {
   ashura: "زيارة عاشوراء", ahd: "دعاء العهد", zahra: "تسبيحة الزهراء عليها السلام", layl: "صلاة الليل",
   riwaya: "الرواية", amal: "العمل", tawassul: "دعاء التوسل",
 };
-const MAHDI = "أهدي ثوابها لصاحب الزمان عليه السلام";
+const MAHDI = "أُهدي ثوابها لصاحب الزمان عليه السلام";
 
 /** لما يسوّي عمل فوق الحد اليومي للنقاط: المرة الزيادة هدية، ونسأله لمن يهدي ثوابها */
 export default function GiftPrompt() {
@@ -44,23 +44,23 @@ export default function GiftPrompt() {
         <div className="fixed inset-0 z-50 grid place-items-end bg-black/50 p-3 sm:place-items-center" role="dialog" aria-modal="true" aria-label="إهداء العمل" onClick={() => setG(null)}>
           <div className="card w-full max-w-md p-5" onClick={(e) => e.stopPropagation()}>
             <p className="text-center text-4xl" aria-hidden>🎁</p>
-            <h2 className="mt-1 text-center font-serif text-2xl font-bold">هالمرة هدية</h2>
-            <p className="mt-1 text-center text-sm text-mute">خلصت نقاط {NAMES[g.kind]} لليوم، فهالمرة ما لها نقاط. تحب تهدي ثوابها؟</p>
+            <h2 className="mt-1 text-center font-serif text-2xl font-bold">هذه المرّة هدية</h2>
+            <p className="mt-1 text-center text-sm text-mute">اكتملت نقاط {NAMES[g.kind]} لهذا اليوم، فلا نقاط لهذه المرّة. أتحبّ أن تُهدي ثوابها؟</p>
             <label className="mt-4 flex cursor-pointer items-center gap-3 rounded-2xl border-2 border-ahd/60 bg-ahd/10 px-4 py-3">
               <input type="checkbox" checked={mahdi} onChange={(e) => setMahdi(e.target.checked)} className="h-5 w-5 accent-[var(--ahd)]" />
               <span className="font-serif text-lg font-semibold leading-snug">{MAHDI}</span>
             </label>
             <textarea value={text} onChange={(e) => setText(e.target.value)} maxLength={300} rows={3}
-              placeholder="وتقدر تكتب لمن تهديها بعد… (مثلًا: لروح الوالدين، للمؤمنين والمؤمنات)"
+              placeholder="ويمكنك أن تكتب لمَن تُهديها أيضًا… (مثلًا: لروح الوالدين، للمؤمنين والمؤمنات)"
               className="mt-3 w-full rounded-2xl border border-line bg-card px-4 py-3 text-base leading-relaxed" />
             <div className="mt-3 grid grid-cols-2 gap-2">
-              <button className="btn-solid py-3" onClick={give} disabled={busy || (!mahdi && !text.trim())}>أهديها 🤍</button>
-              <button className="btn py-3" onClick={() => setG(null)}>لا، بس سجّلها</button>
+              <button className="btn-solid py-3" onClick={give} disabled={busy || (!mahdi && !text.trim())}>أُهديها 🤍</button>
+              <button className="btn py-3" onClick={() => setG(null)}>لا، سجِّلها فقط</button>
             </div>
           </div>
         </div>
       )}
-      {thanks && <div className="fixed inset-x-0 top-[calc(16px+env(safe-area-inset-top))] z-50 mx-auto w-fit rounded-full bg-band px-5 py-2.5 text-band-ink shadow-lg" role="status">تقبّل الله 🤍 انحفظت الهدية</div>}
+      {thanks && <div className="fixed inset-x-0 top-[calc(16px+env(safe-area-inset-top))] z-50 mx-auto w-fit rounded-full bg-band px-5 py-2.5 text-band-ink shadow-lg" role="status">تقبَّل الله 🤍 حُفِظت الهدية</div>}
     </>
   );
 }

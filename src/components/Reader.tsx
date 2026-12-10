@@ -131,7 +131,7 @@ export default function Reader({ slug }: { slug: ReadSlug }) {
                           className="mt-2 flex w-full touch-manipulation items-center justify-between rounded-2xl border-2 px-4 py-3 transition active:scale-[.98]"
                           style={{ borderColor: done ? "var(--ahd)" : "var(--line)", background: done ? "color-mix(in srgb, var(--ahd) 12%, transparent)" : undefined }}
                           aria-label={`عدّاد: ${c} من ${p.repeat}`}>
-                          <span className="text-sm text-mute">{done ? "اكتمل ✓" : `تُقال ${fmtNum(p.repeat)} مرة، اضغط للعدّ`}</span>
+                          <span className="text-sm text-mute">{done ? "اكتمل ✓" : `تُقال ${fmtNum(p.repeat)} مرة، اضغط للعَدّ`}</span>
                           <b className="text-2xl tabular-nums">{fmtNum(c)} <small className="text-sm font-normal text-mute">/ {fmtNum(p.repeat)}</small></b>
                         </button>
                       )}
@@ -156,15 +156,15 @@ export default function Reader({ slug }: { slug: ReadSlug }) {
         {!t.chapters && <div className="card mt-10 p-5 text-center">
           {slug === "tawassul" ? (
             weekDone
-              ? <p className="mb-3 font-serif text-xl">تقبّل الله 🤍 قرأته هالأسبوع، و{fmtNum(POINTS.tawassul)} نقطة محسوبة لك<small className="mt-1 block font-sans text-sm text-mute">يرجع يتسجّل يوم {fmtDay(week.next, { weekday: "long", day: "numeric", month: "long" })}</small></p>
-              : <p className="mb-3 text-sm text-mute">دعاء التوسل مرة بالأسبوع = {fmtNum(POINTS.tawassul)} نقطة، من الثلاثاء للثلاثاء</p>
-          ) : n > 0 && <p className="mb-3 font-serif text-xl">تقبّل الله 🤍 {slug === "layl" && n === 1 ? "انسجّلت صلاة الليل اليوم" : `مسجّلة اليوم ${n > 1 ? `×${fmtNum(n)}` : ""}`}{kind && n >= POINT_CAP[kind] && <small className="mt-1 block font-sans text-sm text-mute">{POINT_CAP[kind] === 1 ? "نقاطها مرة وحدة باليوم" : `نقاطها لين ${fmtNum(POINT_CAP[kind])} مرات باليوم`}، وأي مرة زيادة تصير هدية 🎁</small>}</p>}
+              ? <p className="mb-3 font-serif text-xl">تقبَّل الله 🤍 قرأتَه هذا الأسبوع، وحُسِبت لك {fmtNum(POINTS.tawassul)} نقطة<small className="mt-1 block font-sans text-sm text-mute">يمكن تسجيله مجدّدًا يوم {fmtDay(week.next, { weekday: "long", day: "numeric", month: "long" })}</small></p>
+              : <p className="mb-3 text-sm text-mute">دعاء التوسل مرةً في الأسبوع = {fmtNum(POINTS.tawassul)} نقطة، من الثلاثاء إلى الثلاثاء</p>
+          ) : n > 0 && <p className="mb-3 font-serif text-xl">تقبَّل الله 🤍 {slug === "layl" && n === 1 ? "سُجِّلت صلاة الليل اليوم" : `مسجَّلة اليوم ${n > 1 ? `×${fmtNum(n)}` : ""}`}{kind && n >= POINT_CAP[kind] && <small className="mt-1 block font-sans text-sm text-mute">{POINT_CAP[kind] === 1 ? "تُحسَب نقاطها مرةً واحدة في اليوم" : `تُحسَب نقاطها حتى ${fmtNum(POINT_CAP[kind])} مرات في اليوم`}، وكلُّ مرةٍ زائدة تصير هدية 🎁</small>}</p>}
           {kind && n < MAX_COUNT[kind] && (
             <button className="btn-solid w-full py-3 text-lg" onClick={record} disabled={busy}>
-              {slug === "tawassul" ? `خلصت ${t.title}، سجّله ✓ +${fmtNum(POINTS.tawassul)} نقطة` : n >= POINT_CAP[kind] ? "سوّيتها مرة زيادة، سجّلها هدية 🎁" : n ? "قرأتها مرة ثانية، سجّلها" : `خلصت ${t.title}، سجّلها ✓`}
+              {slug === "tawassul" ? `أتممتُ ${t.title}، سجِّله ✓ +${fmtNum(POINTS.tawassul)} نقطة` : n >= POINT_CAP[kind] ? "أدّيتُها مرةً زائدة، سجِّلها هدية 🎁" : n ? "قرأتُها مرةً أخرى، سجِّلها" : `أتممتُ ${t.title}، سجِّلها ✓`}
             </button>
           )}
-          <Link href={t.back ?? "/"} className="btn mt-3 w-full">{t.back ? "رجوع" : "الرجوع للرئيسية"}</Link>
+          <Link href={t.back ?? "/"} className="btn mt-3 w-full">{t.back ? "رجوع" : "العودة إلى الرئيسية"}</Link>
         </div>}
       </article>
     </main>

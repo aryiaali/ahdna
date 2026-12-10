@@ -134,7 +134,7 @@ export default function Karam() {
         <h2 className="mt-7 font-serif text-2xl font-bold text-[#f3ead2]">قائمة الهدايا المهداة</h2>
         {gifts === null ? null : list.length === 0 ? (
           <p className="mt-3 rounded-2xl border border-[#e9c46a]/25 bg-[#123d30]/70 px-4 py-4 text-center text-sm leading-relaxed text-[#d9ceb0]">
-            للحين ما فيها شي. لما تسوّون عمل فوق الحد اليومي وتهدون ثوابه لصاحب الزمان، يطلع هنا 🤍
+            لا شيء فيها بعد. حين تؤدّون عملًا فوق الحدّ اليومي وتُهدون ثوابه لصاحب الزمان، يظهر هنا 🤍
           </p>
         ) : (
           <ul className="-mx-4 mt-3 flex snap-x gap-2 overflow-x-auto px-4 pb-2">

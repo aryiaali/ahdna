@@ -34,7 +34,7 @@ export default function Book({ slug }: { slug: BookSlug }) {
   const LAST_KEY = `ahdna:book:${slug}`;
 
   useEffect(() => {
-    fetch(`/books/${slug}/index.json`).then((r) => r.json()).then(setIdx).catch(() => setErr("ما قدرنا نفتح الكتاب، تأكد من الإنترنت"));
+    fetch(`/books/${slug}/index.json`).then((r) => r.json()).then(setIdx).catch(() => setErr("تعذّر فتح الكتاب، تأكَّد من اتصالك بالإنترنت"));
     try { const v = Number(localStorage.getItem(SIZE_KEY)); if (v >= 0 && v < SIZES.length) setSize(v); } catch {}
     try { setLast(parse(localStorage.getItem(LAST_KEY) || "")); } catch {}
     const read = () => setPos(parse(location.hash));
@@ -46,7 +46,7 @@ export default function Book({ slug }: { slug: BookSlug }) {
   const c = pos[0];
   useEffect(() => {
     if (c === undefined || chapters[c]) return;
-    fetch(`/books/${slug}/${c}.json`).then((r) => r.json()).then((d: Chapter) => setChapters((p) => ({ ...p, [c]: d }))).catch(() => setErr("ما قدرنا نفتح الفصل، تأكد من الإنترنت"));
+    fetch(`/books/${slug}/${c}.json`).then((r) => r.json()).then((d: Chapter) => setChapters((p) => ({ ...p, [c]: d }))).catch(() => setErr("تعذّر فتح الفصل، تأكَّد من اتصالك بالإنترنت"));
   }, [c, slug, chapters]);
 
   const ch = c !== undefined ? chapters[c] : undefined;
@@ -102,7 +102,7 @@ export default function Book({ slug }: { slug: BookSlug }) {
 
       <article className="mx-auto max-w-2xl px-4 pt-5">
         {err && <p role="alert" className="card p-4 text-center">{err}</p>}
-        {!idx && !err && <p className="text-center text-mute">يتحمّل…</p>}
+        {!idx && !err && <p className="text-center text-mute">جارٍ التحميل…</p>}
 
         {/* الفهرس */}
         {idx && pos.length === 0 && (
@@ -110,14 +110,14 @@ export default function Book({ slug }: { slug: BookSlug }) {
             <p className="text-center text-xs text-mute">المصدر: {idx.source}</p>
             {lastTitle && (
               <button onClick={() => go(last)} className="btn-solid mt-4 w-full py-3 text-start">
-                <small className="block opacity-80">كمّل من حيث وقفت</small><span className="font-serif text-xl">{lastTitle}</span>
+                <small className="block opacity-80">أكمِل من حيث توقّفت</small><span className="font-serif text-xl">{lastTitle}</span>
               </button>
             )}
-            <input value={q} onChange={(e) => setQ(e.target.value)} type="search" placeholder={slug === "mafatih" ? "دوّر: كميل، الجوشن، عاشوراء…" : slug === "amaal" ? "دوّر: الرغائب، المبعث، عرفة…" : "دوّر: المرض، الصباح، التوبة…"}
+            <input value={q} onChange={(e) => setQ(e.target.value)} type="search" placeholder={slug === "mafatih" ? "ابحث: كميل، الجوشن، عاشوراء…" : slug === "amaal" ? "ابحث: الرغائب، المبعث، عرفة…" : "ابحث: المرض، الصباح، التوبة…"}
               className="mt-4 w-full rounded-2xl border border-line bg-card px-4 py-3 outline-none focus:border-ahd" aria-label="بحث في العناوين" />
             {q.trim().length >= 2 ? (
               <ul className="mt-3 grid gap-2">
-                {hits.length === 0 && <li className="text-center text-mute">ما لقينا عنوان فيه «{q.trim()}»</li>}
+                {hits.length === 0 && <li className="text-center text-mute">لم نجد عنوانًا فيه «{q.trim()}»</li>}
                 {hits.map((h) => (
                   <li key={`${h.c}.${h.s}`}>
                     <button onClick={() => go(idx.chapters[h.c].s.length > 1 ? [h.c, h.s] : [h.c])} className="card w-full p-3 text-start">
@@ -143,7 +143,7 @@ export default function Book({ slug }: { slug: BookSlug }) {
         )}
 
         {/* فصل: قائمة الأدعية */}
-        {pos.length >= 1 && !ch && !err && <p className="text-center text-mute">يتحمّل…</p>}
+        {pos.length >= 1 && !ch && !err && <p className="text-center text-mute">جارٍ التحميل…</p>}
         {ch && effective.length === 1 && (
           <nav aria-label="محتويات الفصل" className="grid gap-2">
             {ch.sections.map((x, si) => (

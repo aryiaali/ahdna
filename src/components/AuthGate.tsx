@@ -37,7 +37,7 @@ function SignIn() {
         return;
       }
       if (code !== "auth/popup-closed-by-user" && code !== "auth/cancelled-popup-request") {
-        setErr("ما قدرنا نسجّل الدخول، حاول مرة ثانية");
+        setErr("تعذّر تسجيل الدخول، حاوِل مرةً أخرى");
       }
     }
     setBusy(false);
@@ -48,7 +48,7 @@ function SignIn() {
       <div className="w-full max-w-sm text-center">
         <img src="/icon-512.png" alt="" className="mx-auto mb-5 h-28 w-28 rounded-[28px] shadow-lg" />
         <h1 className="font-serif text-5xl font-bold">عهدنا</h1>
-        <p className="mt-2 text-band-mute">زيارة عاشوراء ودعاء العهد والورد، نحسبها مع أهلنا وأحبابنا</p>
+        <p className="mt-2 text-band-mute">زيارة عاشوراء ودعاء العهد والورد، نُحصيها مع أهلنا وأحبّتنا</p>
         {ios && (
           <button onClick={() => go("apple")} disabled={busy}
             className="mt-10 inline-flex min-h-13 w-full items-center justify-center gap-3 rounded-2xl bg-black px-5 text-lg font-medium text-white shadow-lg transition active:scale-[.98] disabled:opacity-60">
@@ -81,7 +81,7 @@ function SignIn() {
           </div>
         )}
         {err && <p role="alert" className="mt-4 text-sm text-[#ffb3bd]">{err}</p>}
-        <p className="mt-6 text-xs text-band-mute">كل مجموعة بياناتها خاصة فيها، ما يشوفها إلا أعضاؤها.</p>
+        <p className="mt-6 text-xs text-band-mute">بيانات كلِّ مجموعة خاصّةٌ بها، لا يراها إلا أعضاؤها.</p>
       </div>
     </main>
   );

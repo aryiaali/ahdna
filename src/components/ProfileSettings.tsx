@@ -41,7 +41,7 @@ export default function ProfileSettings() {
 
   async function run(label: string, fn: () => Promise<void>) {
     setBusy(true);
-    try { await fn(); setMsg(label); } catch { setMsg("ما انحفظ، حاول مرة ثانية"); }
+    try { await fn(); setMsg(label); } catch { setMsg("لم يُحفَظ، حاوِل مرةً أخرى"); }
     setBusy(false);
   }
 
@@ -64,7 +64,7 @@ export default function ProfileSettings() {
           </div>
         </div>
         <form className="grid gap-2" onSubmit={(e) => { e.preventDefault(); run("تم حفظ الاسم", () => updateProfile({ name: name.trim() })); }}>
-          <label htmlFor="nm" className="text-sm">الاسم اللي تشوفه مجموعتك</label>
+          <label htmlFor="nm" className="text-sm">الاسم الذي تراه مجموعتك</label>
           <div className="flex gap-2">
             <input id="nm" className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={30} />
             <button className="btn-solid shrink-0" disabled={busy || !name.trim() || name.trim() === me.name}>حفظ</button>
@@ -92,18 +92,18 @@ export default function ProfileSettings() {
         </ul>
         {members.length < MAX_MEMBERS ? (
           <div className="grid gap-2 rounded-2xl bg-empty/50 p-4">
-            <p className="text-sm">ادعُ أهلك (لين {fmtNum(MAX_MEMBERS)} أشخاص): يفتحون التطبيق، يدخلون بحساب Google، ويكتبون الكود:</p>
+            <p className="text-sm">ادعُ أهلك (حتى {fmtNum(MAX_MEMBERS)} أشخاص): يفتحون التطبيق، ويدخلون بحساب Google، ثم يكتبون الرمز:</p>
             <p dir="ltr" className="select-all text-center font-mono text-3xl font-bold tracking-[.3em]">{circle.code}</p>
             <Invite code={circle.code} name={circle.name} />
           </div>
         ) : <p className="text-sm text-mute">المجموعة مكتملة ({fmtNum(MAX_MEMBERS)} أشخاص).</p>}
         {!confirmLeave
-          ? <button className="btn text-mute" onClick={() => setConfirmLeave(true)}>اطلع من المجموعة</button>
+          ? <button className="btn text-mute" onClick={() => setConfirmLeave(true)}>مغادرة المجموعة</button>
           : (
             <div className="grid gap-2 rounded-2xl border border-ashura/40 p-3">
-              <p className="text-sm">متأكد؟ قراءاتك تبقى في المجموعة، وتقدر ترجع لها بنفس الكود.</p>
+              <p className="text-sm">هل أنت متأكِّد؟ تبقى قراءاتك في المجموعة، ويمكنك العودة إليها بالرمز نفسه.</p>
               <div className="flex gap-2">
-                <button className="btn-solid flex-1" disabled={busy} onClick={() => run("طلعت من المجموعة", leave)}>نعم، اطلع</button>
+                <button className="btn-solid flex-1" disabled={busy} onClick={() => run("غادرتَ المجموعة", leave)}>نعم، غادِر</button>
                 <button className="btn flex-1" onClick={() => setConfirmLeave(false)}>إلغاء</button>
               </div>
             </div>
@@ -115,14 +115,14 @@ export default function ProfileSettings() {
       {!native && <GetApp />}
 
       <section className="card grid gap-3 p-5">
-        <h2 className="font-serif text-2xl font-bold">الأربعين</h2>
-        <p className="text-sm text-mute">الأربعين الحالية بدأت {fmtDay(settings.cycleStart, { weekday: "long", day: "numeric", month: "long" })}. القراءات القديمة تبقى محفوظة.</p>
+        <h2 className="font-serif text-2xl font-bold">الأربعون</h2>
+        <p className="text-sm text-mute">بدأت الأربعون الحالية {fmtDay(settings.cycleStart, { weekday: "long", day: "numeric", month: "long" })}. وتبقى القراءات السابقة محفوظة.</p>
         {!confirmRestart
-          ? <button className="btn" onClick={() => setConfirmRestart(true)}>ابدأ أربعين جديدة من اليوم</button>
+          ? <button className="btn" onClick={() => setConfirmRestart(true)}>ابدأ أربعينَ جديدةً من اليوم</button>
           : (
             <div className="flex gap-2">
               <button className="btn-solid flex-1" disabled={busy}
-                onClick={() => run("بدأت أربعين جديدة من اليوم", async () => { await updateSettings({ cycleStart: todayKey() }); setConfirmRestart(false); })}>
+                onClick={() => run("بدأت أربعونَ جديدةٌ من اليوم", async () => { await updateSettings({ cycleStart: todayKey() }); setConfirmRestart(false); })}>
                 نعم، ابدأ من اليوم
               </button>
               <button className="btn flex-1" onClick={() => setConfirmRestart(false)}>إلغاء</button>
@@ -141,17 +141,17 @@ export default function ProfileSettings() {
 function Invite({ code, name }: { code: string; name: string }) {
   const [done, setDone] = useState("");
   const link = inviteLink(code);
-  const text = `تعال معنا في «${name}» على تطبيق عهدنا 🤍\nكود المجموعة: ${code}\n${link}`;
+  const text = `انضمّ إلينا في «${name}» على تطبيق عهدنا 🤍\nرمز المجموعة: ${code}\n${link}`;
   async function share() {
     try {
       if (navigator.share) { await navigator.share({ title: "عهدنا", text }); return; }
-      await navigator.clipboard.writeText(text); setDone("انتسخ ✓");
+      await navigator.clipboard.writeText(text); setDone("نُسِخ ✓");
     } catch { /* سكّر نافذة المشاركة */ }
   }
   return (
     <div className="flex gap-2">
-      <button className="btn-solid flex-1" onClick={share}>أرسل الدعوة</button>
-      <button className="btn flex-1" onClick={async () => { try { await navigator.clipboard.writeText(link); setDone("انتسخ ✓"); } catch {} }}>{done || "انسخ الرابط"}</button>
+      <button className="btn-solid flex-1" onClick={share}>أرسِل الدعوة</button>
+      <button className="btn flex-1" onClick={async () => { try { await navigator.clipboard.writeText(link); setDone("نُسِخ ✓"); } catch {} }}>{done || "انسخ الرابط"}</button>
     </div>
   );
 }
@@ -160,7 +160,7 @@ function Invite({ code, name }: { code: string; name: string }) {
 function GetApp() {
   return (
     <section className="card grid gap-3 p-5">
-      <h2 className="font-serif text-2xl font-bold">ثبّت عهدنا على جوالك</h2>
+      <h2 className="font-serif text-2xl font-bold">ثبِّت «عهدنا» على هاتفك</h2>
       <div className="grid gap-1 rounded-2xl bg-empty/50 p-4">
         <b>آيفون</b>
         <p className="text-sm">افتح الموقع في <b>Safari</b> ← زر المشاركة (المربع والسهم) ← <b>«إضافة إلى الشاشة الرئيسية»</b>.</p>
@@ -169,7 +169,7 @@ function GetApp() {
         <b>أندرويد</b>
         <p className="text-sm">افتح الموقع في <b>Chrome</b> ← القائمة (⋮) ← <b>«تثبيت التطبيق»</b> أو «إضافة إلى الشاشة الرئيسية».</p>
       </div>
-      <p className="text-sm text-mute">تطلع لك أيقونة عهدنا، ويفتح بشاشة كاملة مثل أي تطبيق.</p>
+      <p className="text-sm text-mute">تظهر لك أيقونة «عهدنا»، ويُفتَح بشاشةٍ كاملة كأيِّ تطبيق.</p>
     </section>
   );
 }
@@ -184,7 +184,7 @@ function MyGroups({ current, circles, switchTo, addGroup }: { current: string; c
   return (
     <section id="groups" className="card grid gap-3 p-5">
       <h2 className="font-serif text-2xl font-bold">مجموعاتي</h2>
-      <p className="text-sm text-mute">تقدر تكون في أكثر من مجموعة. أي عبادة تسجّلها تنحسب في مجموعاتك كلها.</p>
+      <p className="text-sm text-mute">يمكنك أن تكون في أكثر من مجموعة، وأيُّ عبادةٍ تسجِّلها تُحسَب في مجموعاتك كلِّها.</p>
       {circles.length > 1 && (
         <ul className="grid gap-2">
           {circles.map((c) => (
@@ -192,13 +192,13 @@ function MyGroups({ current, circles, switchTo, addGroup }: { current: string; c
               <button disabled={c === current || !!busy} onClick={async () => { setBusy(c); try { await switchTo(c); } finally { setBusy(""); } }}
                 className={`flex w-full items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-start ${c === current ? "border-ahd bg-ahd/10" : "border-line"}`}>
                 <b>{names[c] ?? "…"}</b>
-                <small className="text-mute">{c === current ? "مفتوحة الحين ✓" : busy === c ? "لحظة…" : "افتحها ←"}</small>
+                <small className="text-mute">{c === current ? "مفتوحة الآن ✓" : busy === c ? "لحظة…" : "افتحها ←"}</small>
               </button>
             </li>
           ))}
         </ul>
       )}
-      <button className="btn-solid w-full" onClick={addGroup}>＋ مجموعة جديدة أو انضم بكود</button>
+      <button className="btn-solid w-full" onClick={addGroup}>＋ مجموعة جديدة أو انضمّ برمز</button>
     </section>
   );
 }

@@ -43,12 +43,12 @@ export default function DayLog() {
       <h1 className="h2">الجدول</h1>
 
       <div className="mt-4 flex items-center justify-between gap-2">
-        <button className="btn w-11 px-0" onClick={() => setDay(addDays(day, -1))} aria-label="اليوم اللي قبل">→</button>
+        <button className="btn w-11 px-0" onClick={() => setDay(addDays(day, -1))} aria-label="اليوم السابق">→</button>
         <div className="text-center leading-tight">
           <b className="block text-lg">{isToday ? "اليوم" : fmtDay(day, { weekday: "long", day: "numeric", month: "long" })}</b>
           <small className="text-mute">{fmtHijri(day, settings.hijriOffset)}</small>
         </div>
-        <button className="btn w-11 px-0" onClick={() => setDay(addDays(day, 1))} disabled={isToday} aria-label="اليوم اللي بعد">←</button>
+        <button className="btn w-11 px-0" onClick={() => setDay(addDays(day, 1))} disabled={isToday} aria-label="اليوم التالي">←</button>
       </div>
 
       <Board day={day} />
@@ -79,7 +79,7 @@ export default function DayLog() {
                 {TICKS.slice(1).map((h) => (
                   <span key={h} className="absolute inset-y-2 w-px bg-line" style={{ insetInlineStart: `${(h / 24) * 100}%` }} />
                 ))}
-                {nowH !== null && <span className="absolute inset-y-0 w-0.5 bg-ink/60" style={{ insetInlineStart: `${(nowH / 24) * 100}%` }} title="الحين" />}
+                {nowH !== null && <span className="absolute inset-y-0 w-0.5 bg-ink/60" style={{ insetInlineStart: `${(nowH / 24) * 100}%` }} title="الآن" />}
                 {KINDS.map(({ kind }, i) => {
                   const r = get(day, m.id, kind);
                   if (!r?.firstAt) return null;
@@ -154,7 +154,7 @@ export default function DayLog() {
           </tbody>
         </table>
       </div>
-      <p className="mt-2 pb-6 text-xs text-mute">اضغط على أي يوم عشان تشوف جدوله فوق. الوقت المكتوب هو وقت أول قراءة باليوم.</p>
+      <p className="mt-2 pb-6 text-xs text-mute">اضغط على أيِّ يوم لترى جدوله في الأعلى. الوقت المكتوب هو وقت أول قراءة في اليوم.</p>
     </main>
   );
 }

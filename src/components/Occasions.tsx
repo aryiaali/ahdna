@@ -22,7 +22,7 @@ const FILTERS: { key: "all" | OccasionType; label: string }[] = [
 ];
 
 export const inDaysLabel = (n: number) =>
-  n === 0 ? "اليوم" : n === 1 ? "بكرة" : n === 2 ? "بعد يومين" : n <= 10 ? `بعد ${fmtNum(n)} أيام` : `بعد ${fmtNum(n)} يوم`;
+  n === 0 ? "اليوم" : n === 1 ? "غدًا" : n === 2 ? "بعد يومين" : n <= 10 ? `بعد ${fmtNum(n)} أيام` : `بعد ${fmtNum(n)} يوم`;
 
 export default function Occasions() {
   const { settings, updateSettings, today } = useApp();
@@ -77,7 +77,7 @@ export default function Occasions() {
                 </span>
               </div>
               <div>
-                <small className="text-band-mute">المناسبة الجاية</small>
+                <small className="text-band-mute">المناسبة القادمة</small>
                 <p className="font-serif text-2xl leading-snug">{next.title}</p>
                 <small className="text-band-mute">{hijriLabel(next.hijri)} · {fmtDay(next.day, { weekday: "long", day: "numeric", month: "long" })}</small>
               </div>
@@ -123,17 +123,17 @@ export default function Occasions() {
             </ul>
           </section>
         ))}
-        {!groups.length && <p className="mt-8 text-center text-mute">ما فيه مناسبات من هالنوع خلال السنة الجاية.</p>}
+        {!groups.length && <p className="mt-8 text-center text-mute">لا توجد مناسبات من هذا النوع خلال السنة القادمة.</p>}
 
         <section className="card mt-8 grid gap-3 p-5">
           <h2 className="font-serif text-2xl font-bold">ضبط التاريخ الهجري</h2>
           <p className="text-sm text-mute">
-            التواريخ محسوبة على تقويم أم القرى. إذا رؤية الهلال عندكم مختلفة، عدّلها هنا وتتغيّر لكل المجموعة.
+            التواريخ محسوبة على تقويم أم القرى. وإذا اختلفت رؤية الهلال عندكم، فعدِّلها هنا لتتغيّر للمجموعة كلِّها.
           </p>
           <div className="flex items-center gap-3">
             <button className="btn w-11 px-0" onClick={() => setOffset(offset - 1)} disabled={saving || offset <= -2} aria-label="يوم أقل">−</button>
             <span className="min-w-40 text-center tabular-nums">
-              {offset === 0 ? "مثل أم القرى" : offset < 0 ? `متأخر ${fmtNum(-offset)} يوم` : `متقدم ${fmtNum(offset)} يوم`}
+              {offset === 0 ? "مثل أم القرى" : offset < 0 ? `متأخِّر ${fmtNum(-offset)} يوم` : `متقدِّم ${fmtNum(offset)} يوم`}
             </span>
             <button className="btn w-11 px-0" onClick={() => setOffset(offset + 1)} disabled={saving || offset >= 2} aria-label="يوم أكثر">+</button>
           </div>
@@ -141,7 +141,7 @@ export default function Occasions() {
         </section>
 
         <p className="mt-6 pb-8 text-xs leading-relaxed text-mute">
-          التواريخ على المشهور عند الشيعة الإمامية، وبعضها فيه أكثر من رواية ومذكورة جنبها.
+          التواريخ على المشهور عند الشيعة الإمامية، وفي بعضها أكثر من رواية، وهي مذكورة بجانبها.
         </p>
       </div>
     </main>

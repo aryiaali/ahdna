@@ -29,7 +29,7 @@ export default function BeadRing({
   });
 
   return (
-    <svg viewBox="0 0 320 320" className="mx-auto block aspect-square w-full max-w-[320px]" role="img" aria-label={`${label}: ${together} من ٤٠ يوماً مع بعض`}>
+    <svg viewBox="0 0 320 320" className="mx-auto block aspect-square w-full max-w-[320px]" role="img" aria-label={`${label}: ${together} من ٤٠ يومًا معًا`}>
       <circle cx={CX} cy={CY} r={R} fill="none" stroke="var(--line)" strokeWidth={1} />
       {beads.map((bd) => {
         const top = `${bd.x.toFixed(1)} ${(bd.y - r).toFixed(1)}`;
@@ -45,7 +45,7 @@ export default function BeadRing({
         );
       })}
       <text x={CX} y={CY + 4} textAnchor="middle" fontSize={64} fontWeight={600} fill="var(--ink)">{fmtNum(together)}</text>
-      <text x={CX} y={CY + 40} textAnchor="middle" fontSize={15} fill="var(--mute)">{b ? "من ٤٠ يوماً مع بعض" : "من ٤٠ يوماً"}</text>
+      <text x={CX} y={CY + 40} textAnchor="middle" fontSize={15} fill="var(--mute)">{b ? "من ٤٠ يومًا معًا" : "من ٤٠ يومًا"}</text>
     </svg>
   );
 }

@@ -8,10 +8,10 @@ import {
 } from "@/lib/reminders";
 
 const SUPPORT_MSG: Partial<Record<PushSupport, string>> = {
-  "not-configured": "الإشعارات مو مفعّلة في إعدادات التطبيق للحين (مفتاح VAPID). تقدر تستخدم التقويم تحت.",
-  "ios-install": "في الآيفون، الإشعارات تشتغل بس لما تضيف التطبيق للشاشة الرئيسية: زر المشاركة ← إضافة إلى الشاشة الرئيسية، وبعدها افتحه من الأيقونة.",
-  unsupported: "هذا المتصفح ما يدعم الإشعارات. استخدم التقويم تحت.",
-  denied: "الإشعارات مرفوضة لهذا الموقع. فعّلها من إعدادات المتصفح أو الجوال، أو استخدم التقويم تحت.",
+  "not-configured": "الإشعارات غير مفعَّلة في إعدادات التطبيق بعد (مفتاح VAPID). يمكنك استخدام التقويم أدناه.",
+  "ios-install": "في الآيفون، لا تعمل الإشعارات إلا بعد إضافة التطبيق إلى الشاشة الرئيسية: زرّ المشاركة ← إضافة إلى الشاشة الرئيسية، ثم افتحه من الأيقونة.",
+  unsupported: "هذا المتصفح لا يدعم الإشعارات. استخدم التقويم أدناه.",
+  denied: "الإشعارات مرفوضة لهذا الموقع. فعِّلها من إعدادات المتصفح أو الهاتف، أو استخدم التقويم أدناه.",
 };
 
 const HOURS = Array.from({ length: 24 }, (_, h) => h);
@@ -44,7 +44,7 @@ export default function ReminderSettings() {
       setRem(await loadReminder(me.id));
       setMsg(done);
     } catch (e) {
-      setMsg((e as Error).message === "permission" ? "ما انعطى إذن الإشعارات" : "ما قدرنا نحفظ، حاول مرة ثانية");
+      setMsg((e as Error).message === "permission" ? "لم يُمنَح إذن الإشعارات" : "تعذّر الحفظ، حاوِل مرةً أخرى");
       setSupport(await pushSupport());
     }
     setBusy(false);
@@ -68,7 +68,7 @@ export default function ReminderSettings() {
       <div>
         <h2 className="font-serif text-2xl font-bold">تذكير دعاء العهد</h2>
         <p className="mt-1 text-sm text-mute">
-          إشعار كل ساعة لين تسجّل إنك قرأت. أول ما تسجّل يوقف، ويوصل لمجموعتك إشعار إنك قرأت.
+          إشعارٌ كلَّ ساعة حتى تسجِّل أنك قرأت. وبمجرّد التسجيل يتوقّف، ويصل إلى مجموعتك إشعارٌ بأنك قرأت.
         </p>
       </div>
 
@@ -87,20 +87,20 @@ export default function ReminderSettings() {
         </label>
       </div>
       <p className="-mt-2 text-xs text-mute">
-        حد أقصى {times.toLocaleString("ar-SA")} {times > 2 && times < 11 ? "تذكيرات" : "تذكير"} باليوم. كل تذكير يوصل خلال نص ساعة من وقته.
+        بحدٍّ أقصى {times.toLocaleString("ar-SA")} {times > 2 && times < 11 ? "تذكيرات" : "تذكير"} في اليوم. يصل كلُّ تذكير خلال نصف ساعة من موعده.
       </p>
 
       {support === null || rem === undefined ? (
         <p className="text-sm text-mute">لحظة…</p>
       ) : onHere ? (
         <div className="grid gap-2">
-          <p className="rounded-xl bg-empty px-4 py-3 text-sm">مفعّل على هذا الجهاز ✓{otherDevices > 0 ? ` وعلى ${otherDevices.toLocaleString("ar-SA")} جهاز ثاني` : ""}</p>
+          <p className="rounded-xl bg-empty px-4 py-3 text-sm">مفعّل على هذا الجهاز ✓{otherDevices > 0 ? ` وعلى ${otherDevices.toLocaleString("ar-SA")} جهاز آخر` : ""}</p>
           <button className="btn" disabled={busy} onClick={() => act(() => disableOnThisDevice(me.id), "تم إيقاف التذكير على هذا الجهاز")}>
             إيقاف على هذا الجهاز
           </button>
         </div>
       ) : support === "ok" ? (
-        <button className="btn-solid" disabled={busy} onClick={() => act(() => enableOnThisDevice(me.id, start, end), "تم، بيوصلك التذكير كل يوم")}>
+        <button className="btn-solid" disabled={busy} onClick={() => act(() => enableOnThisDevice(me.id, start, end), "تمّ، سيصلك التذكير كلَّ يوم")}>
           {busy ? "لحظة…" : "فعّل التذكير على هذا الجهاز"}
         </button>
       ) : (
@@ -110,8 +110,8 @@ export default function ReminderSettings() {
       {msg && <p role="status" className="text-sm text-mute">{msg}</p>}
 
       <div className="border-t border-line pt-4">
-        <p className="text-sm text-mute">أو أضف تذكير يومي لتقويم جوالك عند {hourLabel(start)}. يشتغل على أي جوال، بس مرة وحدة باليوم، ويذكّرك حتى لو قرأت.</p>
-        <button className="btn mt-2 w-full" onClick={downloadIcs}>إضافة للتقويم</button>
+        <p className="text-sm text-mute">أو أضِف تذكيرًا يوميًّا إلى تقويم هاتفك عند {hourLabel(start)}. يعمل على أيِّ هاتف، لكن مرةً واحدة في اليوم، ويذكِّرك حتى لو قرأت.</p>
+        <button className="btn mt-2 w-full" onClick={downloadIcs}>إضافة إلى التقويم</button>
       </div>
     </section>
   );

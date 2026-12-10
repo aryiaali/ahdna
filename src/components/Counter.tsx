@@ -44,7 +44,7 @@ export default function Counter() {
     <main className="mx-auto grid max-w-3xl gap-8 px-4 pt-[calc(24px+env(safe-area-inset-top))] md:grid-cols-2 md:items-center">
       <div>
         <h1 className="h2">عدّاد اللعن والسلام</h1>
-        <p className="mt-2 text-mute">في زيارة عاشوراء يتكرّر اللعن مئة مرة والسلام مئة مرة. اضغط الدائرة (أو المسافة) مع كل مرة، والتقدّم يتزامن بين كل أجهزتك.</p>
+        <p className="mt-2 text-mute">في زيارة عاشوراء يتكرّر اللعن مئة مرة والسلام مئة مرة. اضغط الدائرة (أو زرَّ المسافة) مع كلِّ مرة، ويُزامَن التقدّم بين أجهزتك كلِّها.</p>
 
         <div className="mt-5 grid grid-cols-2 gap-1 rounded-xl bg-empty p-1">
           {(["lan", "salam"] as const).map((ph) => (
@@ -65,16 +65,16 @@ export default function Counter() {
         ))}
 
         <div className="mt-5 flex flex-wrap gap-2">
-          <button className="btn" onClick={undo} disabled={!s.hist.length}>تراجع واحد</button>
+          <button className="btn" onClick={undo} disabled={!s.hist.length}>تراجُع خطوة</button>
           <button className="btn" onClick={() => { setS(fresh()); setSaved(false); }}>تصفير</button>
         </div>
 
         {done && (
           <div className="card mt-5 p-4">
-            <p className="font-serif text-xl">اكتمل اللعن والسلام، تقبّل الله.</p>
+            <p className="font-serif text-xl">اكتمل اللعن والسلام، تقبَّل الله.</p>
             {recorded || saved
               ? <p className="mt-1 text-sm text-mute">الزيارة مسجّلة لليوم ✓</p>
-              : <button className="btn-solid mt-3 w-full" onClick={record}>سجّل زيارة اليوم</button>}
+              : <button className="btn-solid mt-3 w-full" onClick={record}>سجِّل زيارة اليوم</button>}
           </div>
         )}
       </div>

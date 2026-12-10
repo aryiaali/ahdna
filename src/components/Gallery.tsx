@@ -81,7 +81,7 @@ export function GalleryTile() {
         </span>
         <span className="flex-1 leading-tight">
           <b className="block font-serif text-2xl">معرضنا</b>
-          <small className={fresh ? "font-semibold text-ashura" : "text-mute"}>{fresh ? `${fresh === 1 ? "صورة جديدة" : fresh === 2 ? "صورتين جديدة" : `${fmtNum(fresh)} صور جديدة`} 📷` : "صوركم انتم الاثنين بمكان واحد 🤍"}</small>
+          <small className={fresh ? "font-semibold text-ashura" : "text-mute"}>{fresh ? `${fresh === 1 ? "صورة جديدة" : fresh === 2 ? "صورتان جديدتان" : `${fmtNum(fresh)} صور جديدة`} 📷` : "صوركما معًا في مكان واحد 🤍"}</small>
         </span>
         <span className="text-mute" aria-hidden>←</span>
       </Link>
@@ -135,17 +135,17 @@ export default function Gallery() {
       } catch { failed++; }
     }
     setBusy(null);
-    if (failed) setErr(failed === list.length ? "ما انرفعت الصور، جرّب مرة ثانية." : `ما انرفعت ${fmtNum(failed)} من الصور.`);
+    if (failed) setErr(failed === list.length ? "لم تُرفَع الصور، حاوِل مرةً أخرى." : `لم يُرفَع ${fmtNum(failed)} من الصور.`);
   };
 
   const remove = async (p: Pic) => {
-    if (!confirm("تحذف هالصورة؟ بتنحذف عندكم انتم الاثنين.")) return;
+    if (!confirm("هل تريد حذف هذه الصورة؟ ستُحذَف لديكما معًا.")) return;
     try {
       const b = writeBatch(db);
       b.delete(doc(db, "circles", circle.id, "gallery", p.id));
       b.delete(doc(db, "circles", circle.id, "photos", p.id));
       await b.commit();
-    } catch { setErr("ما انحذفت، حاول مرة ثانية."); }
+    } catch { setErr("لم تُحذَف، حاوِل مرةً أخرى."); }
   };
 
   const who = (uid: string) => uid === me.id ? "أنا" : displayName(members.find((m) => m.id === uid), me.id);
@@ -157,23 +157,23 @@ export default function Gallery() {
         <div className="mx-auto max-w-3xl">
           <Link href="/" className="text-sm text-band-mute">→ الرئيسية</Link>
           <h1 className="mt-2 flex items-center gap-3 font-serif text-4xl font-bold"><img src="/gallery-icon.png" alt="" className="h-14 w-14 rounded-2xl shadow-md" />معرضنا</h1>
-          <p className="mt-1 text-sm text-band-mute">صوركم انتم الاثنين، محد يشوفها غيركم 🤍</p>
+          <p className="mt-1 text-sm text-band-mute">صوركما معًا، لا يراها أحدٌ غيركما 🤍</p>
         </div>
       </header>
 
       <section className="mx-auto max-w-3xl px-4 py-5">
         {!ok ? (
-          <p className="text-center text-mute">{checked ? "هالمعرض خاص." : "لحظة…"}</p>
+          <p className="text-center text-mute">{checked ? "هذا المعرض خاص." : "لحظة…"}</p>
         ) : (
           <>
             <PushPrompt />
             <label className={`flex cursor-pointer items-center justify-center gap-2 rounded-2xl bg-ahd px-5 py-4 text-lg font-bold text-white ${busy ? "pointer-events-none opacity-70" : ""}`}>
-              {busy ? `جاري الرفع ${fmtNum(busy.i)} من ${fmtNum(busy.n)}…` : "＋ أضف صور"}
+              {busy ? `جارٍ الرفع ${fmtNum(busy.i)} من ${fmtNum(busy.n)}…` : "＋ أضِف صورًا"}
               <input type="file" accept="image/*" multiple className="sr-only" disabled={!!busy}
                 onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
             </label>
             {err && <p className="mt-3 text-sm text-ashura" role="alert">{err}</p>}
-            {pics.length === 0 && !busy && <p className="mt-8 text-center text-mute">ما فيه صور للحين. أضف أول صورة 🤍</p>}
+            {pics.length === 0 && !busy && <p className="mt-8 text-center text-mute">لا توجد صور بعد. أضِف أول صورة 🤍</p>}
             <ul className="mt-4 grid grid-cols-3 gap-1.5 sm:grid-cols-4">
               {pics.map((p, i) => (
                 <li key={p.id}>

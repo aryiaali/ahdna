@@ -50,7 +50,7 @@ export default function Zahra() {
     <div className="grid gap-8 md:grid-cols-2 md:items-center">
       <div>
         <h1 className="h2">تسبيحة الزهراء عليها السلام</h1>
-        <p className="mt-2 text-mute">اضغط الدائرة مع كل تسبيحة. لما تكمّل المئة تنحسب لك مرة لليوم تلقائياً وتبدأ من جديد، والعدد مفتوح.</p>
+        <p className="mt-2 text-mute">اضغط الدائرة مع كلِّ تسبيحة. حين تُتمّ المئة تُحسَب لك مرةٌ لهذا اليوم تلقائيًّا، وتبدأ من جديد، والعدد مفتوح.</p>
 
         <div className="mt-5 grid gap-2">
           {STEPS.map((x, i) => {
@@ -65,14 +65,14 @@ export default function Zahra() {
         </div>
 
         <div className="card mt-5 p-4">
-          <p className="font-serif text-xl">اليوم سبّحت <b className="text-zahra">{fmtNum(doneToday)}</b> {doneToday === 1 ? "مرة" : "مرات"}</p>
+          <p className="font-serif text-xl">سبّحتَ اليوم <b className="text-zahra">{fmtNum(doneToday)}</b> {doneToday === 1 ? "مرة" : "مرات"}</p>
           {members.filter((m) => m.id !== me.id).map((m) => (
             <p key={m.id} className="mt-1 text-sm text-mute">{m.name}: {fmtNum(countOn(index, m.id, "zahra", today))}</p>
           ))}
         </div>
 
         <div className="mt-4 flex flex-wrap gap-2">
-          <button className="btn" onClick={undo} disabled={s.i === 0 && s.c === 0}>تراجع واحد</button>
+          <button className="btn" onClick={undo} disabled={s.i === 0 && s.c === 0}>تراجُع خطوة</button>
           <button className="btn" onClick={() => setS({ i: 0, c: 0, day: today })}>من البداية</button>
         </div>
       </div>
@@ -89,7 +89,7 @@ export default function Zahra() {
           <span className="absolute inset-0"><Misbaha progress={progress} theme={theme} /></span>
           <span className="absolute inset-x-0 top-[41.5%] -translate-y-1/2 px-16 text-center" style={{ color: ts.text }}>
             {flash
-              ? <span className="inline-block rounded-2xl bg-white/75 px-4 py-2 font-serif text-2xl">تقبّل الله 🤍</span>
+              ? <span className="inline-block rounded-2xl bg-white/75 px-4 py-2 font-serif text-2xl">تقبَّل الله 🤍</span>
               : <span>
                   <span className={`inline-block font-serif text-2xl leading-tight ${ts.pill ? "rounded-2xl bg-white/80 px-3 py-0.5" : ""}`} style={{ color: SEG_COLORS[theme][s.i].dark }}>{step.text}</span>
                   <span className="block text-6xl font-semibold leading-tight tabular-nums [text-shadow:0_1px_8px_rgba(255,255,255,.9)]">{fmtNum(s.c)}</span>

@@ -27,10 +27,10 @@ export default function Qibla() {
   const buzzed = useRef(false);
 
   function locate() {
-    if (!navigator.geolocation) { setErr("جهازك ما يدعم تحديد الموقع."); return; }
+    if (!navigator.geolocation) { setErr("جهازك لا يدعم تحديد الموقع."); return; }
     navigator.geolocation.getCurrentPosition(
       (p) => setPos(qiblaFrom(p.coords.latitude, p.coords.longitude)),
-      () => setErr("ما قدرنا نحدد موقعك. اسمح للتطبيق باستخدام الموقع من إعدادات الجوال، وبعدين جرّب مرة ثانية."),
+      () => setErr("تعذّر تحديد موقعك. اسمح للتطبيق باستخدام الموقع من إعدادات الهاتف، ثم حاوِل مرةً أخرى."),
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 600000 },
     );
   }
@@ -39,7 +39,7 @@ export default function Qibla() {
     setErr(""); setStarted(true); locate();
     const D = DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> };
     if (typeof D?.requestPermission === "function") {
-      try { if ((await D.requestPermission()) !== "granted") { setErr("لازم تسمح باستخدام حساسات الحركة عشان تشتغل البوصلة."); } } catch { setErr("ما قدرنا نشغّل البوصلة. جرّب مرة ثانية."); }
+      try { if ((await D.requestPermission()) !== "granted") { setErr("يجب السماح باستخدام حسّاسات الحركة لتعمل البوصلة."); } } catch { setErr("تعذّر تشغيل البوصلة. حاوِل مرةً أخرى."); }
     }
   }
 
@@ -76,7 +76,7 @@ export default function Qibla() {
         <div className="mx-auto max-w-5xl">
           <Link href="/" className="text-sm text-band-mute">→ الرئيسية</Link>
           <h1 className="mt-1 font-serif text-4xl font-bold">القبلة</h1>
-          <p className="mt-1 text-sm text-band-mute">وجّه الجوال لين تصير الكعبة فوق عند السهم</p>
+          <p className="mt-1 text-sm text-band-mute">وجِّه الهاتف حتى تصير الكعبة في الأعلى عند السهم</p>
         </div>
       </header>
 
@@ -117,23 +117,23 @@ export default function Qibla() {
             {!started ? (
               <>
                 <button onClick={start} className="btn w-full justify-center bg-band text-band-ink">🧭 تشغيل البوصلة</button>
-                <p className="mt-2 text-xs text-mute">نستخدم موقعك بس عشان نحسب اتجاه القبلة، وما ينحفظ ولا يطلع من جهازك.</p>
+                <p className="mt-2 text-xs text-mute">نستخدم موقعك فقط لحساب اتجاه القبلة، ولا يُحفَظ ولا يخرج من جهازك.</p>
               </>
             ) : !pos ? (
-              !err && <p className="text-mute">نحدد موقعك…</p>
+              !err && <p className="text-mute">نحدِّد موقعك…</p>
             ) : (
               <>
                 <p className={`font-serif text-2xl font-bold ${aligned ? "text-ahd" : ""}`}>
-                  {heading == null ? "حرّك الجوال شوي…" : aligned ? "الجوال باتجاه القبلة ✓" : diff! > 0 ? `القبلة على يمينك ${fmtNum(Math.round(diff!))}°` : `القبلة على يسارك ${fmtNum(Math.round(-diff!))}°`}
+                  {heading == null ? "حرِّك الهاتف قليلًا…" : aligned ? "الهاتف باتجاه القبلة ✓" : diff! > 0 ? `القبلة على يمينك ${fmtNum(Math.round(diff!))}°` : `القبلة على يسارك ${fmtNum(Math.round(-diff!))}°`}
                 </p>
-                <p className="mt-1 text-sm text-mute">القبلة على {fmtNum(Math.round(pos.bearing))}° من الشمال · مكة تبعد {fmtNum(Math.round(pos.km))} كم</p>
-                {heading == null && <p className="mt-2 text-xs text-mute">إذا ما تحرّك القرص، جهازك ما فيه بوصلة. اتّجه {fmtNum(Math.round(pos.bearing))}° من الشمال.</p>}
+                <p className="mt-1 text-sm text-mute">القبلة على {fmtNum(Math.round(pos.bearing))}° من الشمال · تبعد مكة {fmtNum(Math.round(pos.km))} كم</p>
+                {heading == null && <p className="mt-2 text-xs text-mute">إذا لم يتحرّك القرص، فجهازك لا يحتوي على بوصلة. اتّجه {fmtNum(Math.round(pos.bearing))}° من الشمال.</p>}
               </>
             )}
             {started && err && <p className="mt-2 text-sm text-ashura">{err}</p>}
           </div>
         </div>
-        <p className="mt-4 px-2 text-center text-xs text-mute">للدقة: امسك الجوال مسطّح، وبعّده عن الحديد والمغناطيس. وإذا كانت القراءة غلط، حرّك الجوال على شكل رقم ٨ عشان تتعاير البوصلة.</p>
+        <p className="mt-4 px-2 text-center text-xs text-mute">للدقّة: أمسِك الهاتف مستويًا، وأبعِده عن الحديد والمغناطيس. وإذا كانت القراءة خاطئة، فحرِّك الهاتف على شكل الرقم ٨ لتُعايَر البوصلة.</p>
       </section>
     </main>
   );
@@ -147,7 +147,7 @@ export function QiblaTile() {
         <img src="/icons/qibla.png" alt="" className="h-16 w-16 shrink-0 rounded-2xl shadow-md" />
         <span className="flex-1 leading-tight">
           <b className="block font-serif text-2xl">القبلة</b>
-          <small className="text-mute">بوصلة تدلّك على اتجاه الكعبة 🕋</small>
+          <small className="text-mute">بوصلة تدلُّك على اتجاه الكعبة 🕋</small>
         </span>
         <span className="text-mute" aria-hidden>←</span>
       </Link>

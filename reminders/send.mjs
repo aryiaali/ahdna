@@ -96,9 +96,9 @@ for (const r of remSnap.docs) {
     const last = minutes + 60 > end * 60 + GRACE_MIN;
     const partnerRead = partnerDoc("ahd");
     const body = partnerRead
-      ? `تمّت قراءة ${names[partnerRead.get("uid")] || "شريكك"} لدعاء العهد، وباقي دورك`
+      ? `تمّت قراءة ${names[partnerRead.get("uid")] || "شريكك"} لدعاء العهد، وبقي دورك`
       : last ? "آخر تذكير لهذا اليوم بدعاء العهد"
-      : n === 1 ? "صباح الخير، هذا تذكير بدعاء العهد"
+      : n === 1 ? "صباح الخير، هذا تذكيرٌ بدعاء العهد"
       : `تذكير رقم ${n.toLocaleString("ar-SA")} بدعاء العهد`;
     if (await send(r.ref, tokens, { type: "remind", kind: "ahd", title: "دعاء العهد", body }, `تذكير ${n}`)) {
       st.sentCount = n; st.lastSentAt = now.toISOString(); sent++;

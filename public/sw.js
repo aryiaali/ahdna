@@ -18,7 +18,7 @@ self.addEventListener("push", (event) => {
   const isNote = d.type === "note" || d.type === "photo";
   event.waitUntil(
     self.registration.showNotification(d.title || "دعاء العهد", {
-      body: d.body || "صباح الخير، هذا تذكير بدعاء العهد",
+      body: d.body || "صباح الخير، هذا تذكيرٌ بدعاء العهد",
       icon: "/icon-512.png",
       badge: "/icon-512.png",
       dir: "rtl",
@@ -27,7 +27,7 @@ self.addEventListener("push", (event) => {
       tag: isRemind ? "ahd-reminder" : isNote ? d.type : `partner-${d.kind || "ahd"}`,
       renotify: true,
       // الأزرار ما تطلع في الآيفون، هناك الضغط على الإشعار يفتح التطبيق مع زر التأكيد
-      actions: isRemind ? [{ action: "done", title: "قرأته ✓" }] : [],
+      actions: isRemind ? [{ action: "done", title: "قرأتُه ✓" }] : [],
       data: { url: isRemind ? "/?remind=ahd" : d.url || (isNote ? "/support/" : "/log/") },
     }),
   );

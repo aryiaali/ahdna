@@ -45,6 +45,6 @@ export const onPhoto = onDocumentCreated("circles/{cid}/gallery/{id}", async (e)
   const p = e.data?.data();
   if (!p?.uid) return;
   await notifyOthers(e.params.cid, p.uid, (name) => ({
-    type: "photo", title: "📷 معرضنا", body: `${name} حط صورة جديدة`, url: "/gallery/",
+    type: "photo", title: "📷 معرضنا", body: `${name} أضاف صورة جديدة`, url: "/gallery/",
   }));
 });

@@ -68,9 +68,9 @@ export default function Board({ day }: { day: string }) {
         <div className="px-4 pt-4 text-center sm:px-5">
           <h2 className="font-serif text-2xl font-bold">منصة التتويج 👑</h2>
           <p className="mt-1 text-sm text-mute">
-            {!win.length ? (isToday ? "لسه محد بدأ اليوم، يلا مين يسبق؟" : "ما فيه عبادات مسجّلة هاليوم")
-              : tie ? (win.length === 2 ? "تعادل! الاثنين فايزين 🤍" : `تعادل! ${fmtNum(win.length)} فايزين 🤍`)
-              : `${isToday ? "متصدّر اليوم" : "فايز هاليوم"}: ${displayName(members.find((m) => m.id === win[0]), me.id)}`}
+            {!win.length ? (isToday ? "لم يبدأ أحدٌ بعد اليوم، فمَن يسبق؟" : "لا توجد عبادات مسجّلة في هذا اليوم")
+              : tie ? (win.length === 2 ? "تعادل! كلاهما فائز 🤍" : `تعادل! ${fmtNum(win.length)} فائزين 🤍`)
+              : `${isToday ? "متصدِّر اليوم" : "الفائز في هذا اليوم"}: ${displayName(members.find((m) => m.id === win[0]), me.id)}`}
           </p>
         </div>
 
@@ -84,7 +84,7 @@ export default function Board({ day }: { day: string }) {
                 <span className="mt-1 rounded-full p-[3px]" style={{ background: won ? GOLD : "transparent" }}>
                   <Avatar p={m} size={won ? 64 : 52} />
                 </span>
-                <b className="mt-1.5 max-w-full truncate text-base">{displayName(m, me.id)}{clouds.has(m.id) && <span className="ms-1" title="أكثر واحد أهدى لصاحب الزمان عليه السلام" aria-label="الأكثر إهداءً لصاحب الزمان">☁️</span>}</b>
+                <b className="mt-1.5 max-w-full truncate text-base">{displayName(m, me.id)}{clouds.has(m.id) && <span className="ms-1" title="الأكثر إهداءً لصاحب الزمان عليه السلام" aria-label="الأكثر إهداءً لصاحب الزمان">☁️</span>}</b>
                 <div className="mt-2 grid w-full place-items-center rounded-t-2xl text-white shadow-inner transition-all"
                   style={{ height: h, background: won ? `linear-gradient(180deg,${GOLD},#b07d12)` : "linear-gradient(180deg,#b9b2a6,#8f877a)" }}>
                   <span className="text-center leading-tight">
@@ -133,7 +133,7 @@ export default function Board({ day }: { day: string }) {
             {kindRows.map((r) => <Row key={r.id} {...r} members={members} />)}
             <Group title="الأذكار" cols={members.length} />
             {dhikrRows.length ? dhikrRows.map((r) => <Row key={r.id} {...r} members={members} />)
-              : <tr><td colSpan={members.length + 1} className="px-4 py-3 text-center text-sm text-mute">ما فيه أذكار مسجّلة هاليوم</td></tr>}
+              : <tr><td colSpan={members.length + 1} className="px-4 py-3 text-center text-sm text-mute">لا توجد أذكار مسجّلة في هذا اليوم</td></tr>}
             <tr className="border-t-2 border-line bg-empty/40">
               <td className="px-4 py-3 font-bold">النقاط</td>
               {scores.map((p, i) => (
@@ -146,7 +146,7 @@ export default function Board({ day }: { day: string }) {
         </table>
       </section>
       <p className="mt-2 px-1 text-xs leading-relaxed text-mute">
-        النقاط: زيارة عاشوراء {fmtNum(POINTS.ashura)}، صلاة الليل {fmtNum(POINTS.layl)}، دعاء العهد {fmtNum(POINTS.ahd)}، كل تسبيحة زهراء {fmtNum(POINTS.zahra)}، كل رواية من كامل الزيارات {fmtNum(POINTS.riwaya)}، كل عمل من أعمال اليوم {fmtNum(POINTS.amal)}، دعاء التوسل {fmtNum(POINTS.tawassul)} (مرة بالأسبوع، من الثلاثاء للثلاثاء)، كل {fmtNum(DHIKR_POINTS.fatima.per)} «اللهم صل على فاطمة…» {fmtNum(DHIKR_POINTS.fatima.pts)} نقطة، وكل {fmtNum(DHIKR_PER_POINT)} ذكر ثاني من الورد (منها الصلاة على محمد وآله) {fmtNum(DHIKR_BLOCK_POINTS)} نقطة. وكل ذكر يوصل هدفه +{fmtNum(TARGET_BONUS)}، وإذا خلص الورد كله +{fmtNum(ALL_WIRD_BONUS)} زيادة. والحد اليومي: دعاء العهد وصلاة الليل مرة وحدة، وتسبيحة الزهراء لين ١٠ مرات، والزيارة والروايات والأعمال لين ٥ مرات، وأي مرة زيادة تنسجّل هدية بدون نقاط 🎁.
+        النقاط: زيارة عاشوراء {fmtNum(POINTS.ashura)}، صلاة الليل {fmtNum(POINTS.layl)}، دعاء العهد {fmtNum(POINTS.ahd)}، كلُّ تسبيحة زهراء {fmtNum(POINTS.zahra)}، وكلُّ رواية من كامل الزيارات {fmtNum(POINTS.riwaya)}، وكلُّ عمل من أعمال اليوم {fmtNum(POINTS.amal)}، ودعاء التوسل {fmtNum(POINTS.tawassul)} (مرةً في الأسبوع، من الثلاثاء إلى الثلاثاء)، وكلُّ {fmtNum(DHIKR_POINTS.fatima.per)} «اللهم صل على فاطمة…» {fmtNum(DHIKR_POINTS.fatima.pts)} نقطة، وكلُّ {fmtNum(DHIKR_PER_POINT)} من أذكار الورد الأخرى (منها الصلاة على محمد وآله) {fmtNum(DHIKR_BLOCK_POINTS)} نقطة. وكلُّ ذكرٍ يبلغ هدفه +{fmtNum(TARGET_BONUS)}، وإذا اكتمل الورد كلُّه +{fmtNum(ALL_WIRD_BONUS)} إضافية. والحدّ اليومي: دعاء العهد وصلاة الليل مرةً واحدة، وتسبيحة الزهراء حتى ١٠ مرات، والزيارة والروايات والأعمال حتى ٥ مرات، وكلُّ مرةٍ زائدة تُسجَّل هديةً بلا نقاط 🎁.
       </p>
     </>
   );

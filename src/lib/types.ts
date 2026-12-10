@@ -3,8 +3,8 @@ export type Kind = "ashura" | "ahd" | "zahra" | "layl" | "riwaya" | "amal" | "ta
 
 export const KINDS: { kind: Exclude<Kind, "riwaya" | "amal" | "tawassul">; title: string; hint: string }[] = [
   { kind: "ashura", title: "زيارة عاشوراء", hint: "مع اللعن والسلام مئة مرة" },
-  { kind: "ahd", title: "دعاء العهد", hint: "يُستحب بعد صلاة الصبح" },
-  { kind: "zahra", title: "تسبيحة الزهراء عليها السلام", hint: "عدد مفتوح، كل تسبيحة تنحسب" },
+  { kind: "ahd", title: "دعاء العهد", hint: "يُستحَبّ بعد صلاة الصبح" },
+  { kind: "zahra", title: "تسبيحة الزهراء عليها السلام", hint: "عددٌ مفتوح، وكلُّ تسبيحةٍ تُحسَب" },
   { kind: "layl", title: "صلاة الليل", hint: "أفضل وقتها السَّحَر قبل الفجر" },
 ];
 

@@ -113,7 +113,7 @@ export function buildIcs(startHour: number, now = new Date()) {
     `DTEND:${ymd}T${p2(Math.floor(end / 60) % 24)}${p2(end % 60)}00`,
     "RRULE:FREQ=DAILY",
     "SUMMARY:دعاء العهد",
-    "DESCRIPTION:صباح الخير، هذا تذكير بدعاء العهد",
+    "DESCRIPTION:صباح الخير، هذا تذكيرٌ بدعاء العهد",
     "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:دعاء العهد", "TRIGGER:PT0M", "END:VALARM",
     "END:VEVENT", "END:VCALENDAR", "",
   ].join("\r\n");
