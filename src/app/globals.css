@@ -323,3 +323,10 @@ body { background: var(--bg); color: var(--ink); overflow-x: clip; }
 :root[data-mood="grief"] .zahra-frame [class*="text-shadow"] { text-shadow: 0 1px 8px rgb(0 0 0 / 0.8) !important; color: #f3ead2 !important; }
 :root[data-mood="grief"] .zahra-frame circle[fill^="url(#t-"] { fill: url(#pt); }
 :root[data-mood="grief"] .zahra-frame circle[fill^="url(#d-"], :root[data-mood="grief"] .zahra-frame ellipse { fill: url(#pd); }
+
+/* سحابة كرم */
+.karam-gold { background: linear-gradient(180deg, #fff3c4 0%, #f0c860 50%, #b8862a 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.karam-gold > span { color: initial; -webkit-text-fill-color: initial; }
+.karam-twinkle { animation: karam-tw 2.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes karam-tw { 0%,100% { opacity: .35; transform: scale(.7); } 50% { opacity: 1; transform: scale(1.15); } }
+@media (prefers-reduced-motion: reduce) { .karam-twinkle { animation: none; } }
