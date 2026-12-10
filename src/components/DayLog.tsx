@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useApp } from "./AppData";
 import Avatar, { displayName } from "./Avatar";
 import Board from "./Board";
+import GiftCloud from "./GiftCloud";
 import { addDays, fmtDay, fmtHijri } from "@/lib/dates";
 import { DEFAULT_END, DEFAULT_START, hourLabel, loadReminder } from "@/lib/reminders";
 import { KINDS, type Kind, type Reading } from "@/lib/types";
@@ -51,6 +52,8 @@ export default function DayLog() {
       </div>
 
       <Board day={day} />
+
+      <GiftCloud />
 
       <h2 className="mt-8 font-serif text-2xl font-bold">أوقات القراءة</h2>
       <section className="card mt-3 p-4 sm:p-5">
