@@ -183,6 +183,10 @@ await ok("B removes it", updateDoc(doc(B, "circles/g1/shared/wird"), { "items.c1
 await no("X outside circle reads", getDoc(doc(X, "circles/c1/shared/wird")));
 await no("other shared doc name", setDoc(doc(A, "circles/g1/shared/other"), { items: {}, at: now() }));
 await no("too many items", setDoc(doc(A, "circles/g1/shared/wird"), { items: Object.fromEntries(Array.from({ length: 41 }, (_, i) => ["c" + i, { text: "x", target: 1, o: i }])), at: now() }));
+await ok("A saves audio link", setDoc(doc(A, "circles/g1/shared/audio"), { links: { ashura: "abcdefghijk" }, at: now() }));
+await ok("B reads audio", getDoc(doc(B, "circles/g1/shared/audio")));
+await no("audio with extra field", setDoc(doc(A, "circles/g1/shared/audio"), { links: {}, at: now(), x: 1 }));
+await no("X outside reads audio", getDoc(doc(X, "circles/c1/shared/audio")));
 
 // --- الحضور ---
 await ok("A sets own presence", setDoc(doc(A, "circles/g1/presence/a"), { at: now(), active: true }, { merge: true }));

@@ -7,7 +7,8 @@ import { countOn } from "@/lib/stats";
 import { addDays, diffDays, fmtDay, fmtNum, tawassulWeek } from "@/lib/dates";
 import { POINTS } from "@/lib/score";
 import { MAX_COUNT, type Kind } from "@/lib/types";
-import { TEXTS, type ReadSlug } from "@/lib/texts";
+import { READ_SLUGS, TEXTS, type ReadSlug } from "@/lib/texts";
+import Listen from "./Listen";
 
 const SIZES = [20, 23, 26, 30, 34, 38];
 const SIZE_KEY = "ahdna:readSize";
@@ -94,6 +95,7 @@ export default function Reader({ slug }: { slug: ReadSlug }) {
 
       <article className="mx-auto max-w-2xl px-4 pt-5">
         <p className="text-center text-xs text-mute">المصدر: {t.source}</p>
+        {(READ_SLUGS as readonly string[]).includes(slug) && <Listen slug={slug} title={t.title} />}
         {t.chapters && open === null && (
           <>
             {t.sections.filter((s) => !s.title && s.intro).map((s, i) => <p key={i} className="mt-5 rounded-2xl bg-empty/60 px-4 py-3 text-center text-sm leading-relaxed text-mute">{s.intro}</p>)}

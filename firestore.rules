@@ -157,10 +157,15 @@ service cloud.firestore {
       // أشياء مشتركة يعدّلها الكل: shared/wird = الأذكار الخاصة اللي تطلع في ورد الكل
       match /shared/{name} {
         allow read: if isMember(cid);
-        allow create, update: if isMember(cid) && name == 'wird'
+        allow create, update: if isMember(cid) && ((name == 'wird'
           && data().keys().hasOnly(['items', 'at'])
           && data().items is map && data().items.size() <= 40
-          && data().at == request.time;
+          && data().at == request.time)
+          // shared/audio = روابط تسجيلات يوتيوب للاستماع (رقم الفيديو لكل نص)
+          || (name == 'audio'
+          && data().keys().hasOnly(['links', 'at'])
+          && data().links is map && data().links.size() <= 30
+          && data().at == request.time));
         allow delete: if false;
       }
 
