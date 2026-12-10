@@ -4,6 +4,9 @@ import { DEFAULTS, type WirdDay } from "./wird";
 
 /** نقاط المنافسة اليومية */
 export const POINTS: Record<Kind, number> = { ashura: 10, layl: 30, ahd: 20, zahra: 10, riwaya: 5, amal: 15, tawassul: 50 };
+/** الحد اليومي للنقاط: كل عمل ينحسب له نقاط لين هالعدد باليوم، وأي مرة زيادة تصير هدية (ثوابها يُهدى، بدون نقاط) */
+export const POINT_CAP: Record<Kind, number> = { ashura: 5, zahra: 5, riwaya: 5, amal: 5, ahd: 1, layl: 1, tawassul: 1 };
+export const pointed = (k: Kind, n: number) => Math.min(n, POINT_CAP[k]);
 /** كل ٥٠ ذكر من الورد = نقطة */
 export const DHIKR_PER_POINT = 50;
 /** …وكل ٥٠ ذكر من باقي الورد (حتى الصلاة على محمد وآله) = ٢٥ نقطة */
@@ -18,7 +21,7 @@ export const dhikrPoints = (id: string, n: number) => { const r = DHIKR_POINTS[i
 /** custom: أهداف الأذكار اللي أضفناها، عشان نقطة إكمال الهدف */
 export function dayScore(idx: ReadingIndex, wird: WirdDay[], uid: string, day: string, custom: Record<string, number> = {}) {
   let pts = 0;
-  for (const k of Object.keys(POINTS) as Kind[]) pts += countOn(idx, uid, k, day) * POINTS[k];
+  for (const k of Object.keys(POINTS) as Kind[]) pts += pointed(k, countOn(idx, uid, k, day)) * POINTS[k];
   const w = wird.find((x) => x.uid === uid && x.day === day);
   const num = (n: unknown) => (typeof n === "number" ? n : 0);
   let each = 0, dhikr = 0;

@@ -139,6 +139,20 @@ service cloud.firestore {
         allow delete: if isMember(cid) && resource.data.uid == me();
       }
 
+      // هدايا الأعمال الزيادة (فوق الحد اليومي للنقاط): لمن أهدى ثوابها
+      match /gifts/{id} {
+        allow read: if isMember(cid);
+        allow create: if isMember(cid)
+          && data().keys().hasOnly(['uid', 'kind', 'day', 'mahdi', 'text', 'at'])
+          && data().uid == me()
+          && data().kind is string && data().day is string
+          && data().mahdi is bool
+          && data().text is string && data().text.size() <= 300
+          && data().at == request.time;
+        allow update: if false;
+        allow delete: if isMember(cid) && resource.data.uid == me();
+      }
+
       match /notes/{id} {
         allow read: if isMember(cid);
         allow create: if isMember(cid)

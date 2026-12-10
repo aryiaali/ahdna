@@ -6,6 +6,7 @@ import Surprise from "@/components/Surprise";
 import MessageAlert from "@/components/MessageAlert";
 import PresenceBeat from "@/components/Presence";
 import OccasionMood from "@/components/OccasionMood";
+import GiftPrompt from "@/components/GiftPrompt";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -16,6 +17,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <OccasionMood />
       <MessageAlert />
       <PresenceBeat />
+      <GiftPrompt />
     </AuthGate>
   );
 }

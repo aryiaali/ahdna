@@ -112,6 +112,11 @@ await no("A saves wird as B", setDoc(doc(A, "circles/c1/wird/b_2026-12-07"), { u
 await ok("B writes note", setDoc(doc(B, "circles/c1/notes/n1"), { uid: "b", text: "🤍", at: now() }));
 await no("A edits B's note", updateDoc(doc(A, "circles/c1/notes/n1"), { text: "x" }));
 await no("X reads notes", getDocs(collection(X, "circles/c1/notes")));
+await ok("A gifts extra act", setDoc(doc(A, "circles/c1/gifts/g1"), { uid: "a", kind: "ashura", day: "2026-12-10", mahdi: true, text: "لروح الوالدين", at: now() }));
+await no("A gifts as B", setDoc(doc(A, "circles/c1/gifts/g2"), { uid: "b", kind: "ashura", day: "2026-12-10", mahdi: true, text: "", at: now() }));
+await no("gift text too long", setDoc(doc(A, "circles/c1/gifts/g3"), { uid: "a", kind: "ashura", day: "2026-12-10", mahdi: false, text: "x".repeat(301), at: now() }));
+await no("X reads gifts", getDocs(collection(X, "circles/c1/gifts")));
+await ok("B reads gifts", getDocs(collection(B, "circles/c1/gifts")));
 await no("A writes private", setDoc(doc(A, "circles/c1/private/surprise"), { photo: jpeg }));
 await env.withSecurityRulesDisabled((c) => setDoc(doc(c.firestore(), "circles/c1/private/surprise"), { photo: jpeg }));
 await ok("B reads private", getDoc(doc(B, "circles/c1/private/surprise")));

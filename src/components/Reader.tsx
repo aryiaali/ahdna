@@ -5,7 +5,7 @@ import Link from "./Link";
 import { useApp } from "./AppData";
 import { countOn } from "@/lib/stats";
 import { addDays, diffDays, fmtDay, fmtNum, tawassulWeek } from "@/lib/dates";
-import { POINTS } from "@/lib/score";
+import { POINTS, POINT_CAP } from "@/lib/score";
 import { MAX_COUNT, type Kind } from "@/lib/types";
 import { READ_SLUGS, TEXTS, type ReadSlug } from "@/lib/texts";
 import Listen from "./Listen";
@@ -158,10 +158,10 @@ export default function Reader({ slug }: { slug: ReadSlug }) {
             weekDone
               ? <p className="mb-3 font-serif text-xl">تقبّل الله 🤍 قرأته هالأسبوع، و{fmtNum(POINTS.tawassul)} نقطة محسوبة لك<small className="mt-1 block font-sans text-sm text-mute">يرجع يتسجّل يوم {fmtDay(week.next, { weekday: "long", day: "numeric", month: "long" })}</small></p>
               : <p className="mb-3 text-sm text-mute">دعاء التوسل مرة بالأسبوع = {fmtNum(POINTS.tawassul)} نقطة، من الثلاثاء للثلاثاء</p>
-          ) : n > 0 && <p className="mb-3 font-serif text-xl">تقبّل الله 🤍 {slug === "layl" ? "انسجّلت صلاة الليل اليوم" : `مسجّلة اليوم ${n > 1 ? `×${fmtNum(n)}` : ""}`}</p>}
+          ) : n > 0 && <p className="mb-3 font-serif text-xl">تقبّل الله 🤍 {slug === "layl" && n === 1 ? "انسجّلت صلاة الليل اليوم" : `مسجّلة اليوم ${n > 1 ? `×${fmtNum(n)}` : ""}`}{kind && n >= POINT_CAP[kind] && <small className="mt-1 block font-sans text-sm text-mute">{POINT_CAP[kind] === 1 ? "نقاطها مرة وحدة باليوم" : `نقاطها لين ${fmtNum(POINT_CAP[kind])} مرات باليوم`}، وأي مرة زيادة تصير هدية 🎁</small>}</p>}
           {kind && n < MAX_COUNT[kind] && (
             <button className="btn-solid w-full py-3 text-lg" onClick={record} disabled={busy}>
-              {slug === "tawassul" ? `خلصت ${t.title}، سجّله ✓ +${fmtNum(POINTS.tawassul)} نقطة` : n ? "قرأتها مرة ثانية، سجّلها" : `خلصت ${t.title}، سجّلها ✓`}
+              {slug === "tawassul" ? `خلصت ${t.title}، سجّله ✓ +${fmtNum(POINTS.tawassul)} نقطة` : n >= POINT_CAP[kind] ? "سوّيتها مرة زيادة، سجّلها هدية 🎁" : n ? "قرأتها مرة ثانية، سجّلها" : `خلصت ${t.title}، سجّلها ✓`}
             </button>
           )}
           <Link href={t.back ?? "/"} className="btn mt-3 w-full">{t.back ? "رجوع" : "الرجوع للرئيسية"}</Link>

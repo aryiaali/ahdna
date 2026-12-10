@@ -9,6 +9,7 @@ import { indexReadings, type ReadingIndex } from "@/lib/stats";
 import CircleSetup from "./CircleSetup";
 import { dropCircle, leaveCircle, switchCircle, type Circle } from "@/lib/circle";
 import { wirdId, type WirdDay } from "@/lib/wird";
+import { POINT_CAP } from "@/lib/score";
 import { MAX_COUNT, readingId, type Kind, type Profile, type Reading, type Settings } from "@/lib/types";
 
 type Ctx = {
@@ -157,7 +158,8 @@ function CircleData({ user, cid, circles, addGroup, children }: { user: User; ci
   // Firestore يحدّث الشاشة فوراً (latency compensation)، فما نحتاج تحديث متفائل يدوي
   const setCount = useCallback(async (kind: Kind, day: string, count: number) => {
     const ref = doc(db, "circles", cid, "readings", readingId(user.uid, kind, day));
-    const exists = readings.some((r) => r.uid === user.uid && r.kind === kind && r.day === day);
+    const prev = readings.find((r) => r.uid === user.uid && r.kind === kind && r.day === day);
+    const exists = !!prev;
     const n = Math.min(MAX_COUNT[kind], Math.round(count));
     try {
       if (n <= 0) await deleteDoc(ref);
@@ -168,6 +170,8 @@ function CircleData({ user, cid, circles, addGroup, children }: { user: User; ci
       setError("ما انحفظت القراءة، حاول مرة ثانية");
       return;
     }
+    // فوق الحد اليومي للنقاط: المرة الزيادة هدية، نسأله لمن يهدي ثوابها
+    if (n > (prev?.count ?? 0) && n > POINT_CAP[kind]) window.dispatchEvent(new CustomEvent("ahdna:gift", { detail: { kind, day } }));
     // نفس العبادة تنحسب في باقي مجموعاتي
     await Promise.all(circles.filter((c) => c !== cid).map(async (c) => {
       const r = doc(db, "circles", c, "readings", readingId(user.uid, kind, day));

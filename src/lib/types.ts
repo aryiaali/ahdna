@@ -33,6 +33,6 @@ export type Reading = {
 };
 
 /** الحد الأعلى لعدد المرات باليوم */
-export const MAX_COUNT: Record<Kind, number> = { ashura: 100, ahd: 100, zahra: 1000, layl: 1, riwaya: 100, amal: 30, tawassul: 1 };
+export const MAX_COUNT: Record<Kind, number> = { ashura: 100, ahd: 100, zahra: 1000, layl: 10, riwaya: 100, amal: 30, tawassul: 1 };
 
 export const readingId = (uid: string, kind: Kind, day: string) => `${uid}_${kind}_${day}`;
