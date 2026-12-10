@@ -15,11 +15,27 @@ const PETALS = Array.from({ length: 12 }, (_, i) => ({
   left: (i * 37 + 7) % 100, delay: -((i * 2.3) % 14), dur: 11 + ((i * 5) % 8), size: 14 + ((i * 7) % 12), white: i % 5 === 4, drift: i % 2 ? 1 : -1,
 }));
 
+/** الورد يتساقط أول دقيقة بس من فتح التطبيق، وبعدها يختفي بهدوء */
+let petalsUntil = 0;
+function usePetals() {
+  const [phase, setPhase] = useState<"on" | "fade" | "off">("on");
+  useEffect(() => {
+    if (!petalsUntil) petalsUntil = Date.now() + 60_000;
+    const left = petalsUntil - Date.now();
+    if (left <= -3000) { setPhase("off"); return; }
+    const a = setTimeout(() => setPhase("fade"), Math.max(0, left));
+    const b = setTimeout(() => setPhase("off"), Math.max(0, left) + 3000);
+    return () => { clearTimeout(a); clearTimeout(b); };
+  }, []);
+  return phase;
+}
+
 /** يغيّر ألوان التطبيق حسب المناسبة: ثيم المولد والوفاة من ليلة المناسبة ليومها، ذهبي للأعياد، والأخضر باقي الأيام */
 export default function OccasionMood() {
   const { today, settings } = useApp();
   const tick = useMinute();
   const [mood, setMood] = useState("");
+  const petals = usePetals();
   useEffect(() => {
     const cur = occasionNow(today, settings.hijriOffset);
     let m: string = cur ? cur.kind : "";
@@ -32,9 +48,9 @@ export default function OccasionMood() {
     if (meta) meta.setAttribute("content", m === "grief" ? "#123528" : m === "mawlid" ? (dark ? "#082e22" : "#0d4a35") : m === "joy" ? (dark ? "#a8730c" : "#f6b928") : "#0f3a2c");
     setMood(m);
   }, [today, settings.hijriOffset, tick]);
-  if (mood !== "mawlid") return null;
+  if (mood !== "mawlid" || petals === "off") return null;
   return (
-    <div className="mawlid-petals" aria-hidden>
+    <div className={`mawlid-petals${petals === "fade" ? " fading" : ""}`} aria-hidden>
       {PETALS.map((p, i) => (
         <span key={i} style={{ left: `${p.left}%`, width: p.size, height: p.size, animationDelay: `${p.delay}s`, animationDuration: `${p.dur}s`, ["--dx" as string]: `${p.drift * 60}px`, backgroundImage: `url(/mawlid/${p.white ? "petal-white" : "petal"}.svg)` }} />
       ))}

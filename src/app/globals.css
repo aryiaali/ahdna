@@ -217,6 +217,21 @@ body { background: var(--bg); color: var(--ink); overflow-x: clip; }
 @media (prefers-color-scheme: dark) {
   :root[data-mood="mawlid"] .card, :root[data-mood="mawlid"] .amaal-box { background: rgb(18 26 40 / 0.62); border-color: rgb(241 211 138 / 0.3); box-shadow: 0 14px 34px -22px #000, inset 0 1px 0 rgb(255 255 255 / 0.06); }
 }
+/* صفحة القراءة: لوح زجاجي فاتح ورا النص، الخلفية تبقى نفسها بس الكتابة واضحة */
+:root[data-mood="mawlid"] .reader-sheet {
+  margin-top: 0.75rem; padding-bottom: 1.25rem; border-radius: 1.75rem;
+  background: rgb(255 252 244 / 0.86);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2);
+  border: 1.5px solid rgb(233 200 120 / 0.7);
+  box-shadow: 0 18px 40px -26px rgb(20 60 40 / 0.6);
+}
+:root[data-mood="mawlid"] .reader-sheet .card { background: rgb(255 255 255 / 0.7); }
+@media (min-width: 42rem) { :root[data-mood="mawlid"] .reader-sheet { margin-top: 1.25rem; } }
+@media (max-width: 41.99rem) { :root[data-mood="mawlid"] .reader-sheet { margin-inline: 0.6rem; } }
+@media (prefers-color-scheme: dark) {
+  :root[data-mood="mawlid"] .reader-sheet { background: rgb(12 20 34 / 0.84); border-color: rgb(241 211 138 / 0.3); }
+  :root[data-mood="mawlid"] .reader-sheet .card { background: rgb(18 26 40 / 0.7); }
+}
 /* شريط التنقل زجاجي أخضر */
 :root[data-mood="mawlid"] nav[aria-label="التنقل"] {
   background: rgb(13 60 44 / 0.42); border-color: rgb(241 215 154 / 0.35);
@@ -244,7 +259,8 @@ body { background: var(--bg); color: var(--ink); overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) { .mawlid-banner .lantern { animation: none; } }
 
 /* البتلات المتساقطة */
-.mawlid-petals { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; }
+.mawlid-petals { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; transition: opacity 3s ease; }
+.mawlid-petals.fading { opacity: 0; }
 .mawlid-petals span { position: absolute; top: -40px; background-size: contain; background-repeat: no-repeat; opacity: 0.85; animation: mawlid-fall linear infinite; }
 @keyframes mawlid-fall {
   0% { transform: translate3d(0, -40px, 0) rotate(0deg); }

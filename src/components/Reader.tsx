@@ -93,7 +93,7 @@ export default function Reader({ slug }: { slug: ReadSlug }) {
         </div>
       </header>
 
-      <article className="mx-auto max-w-2xl px-4 pt-5">
+      <article className="reader-sheet mx-auto max-w-2xl px-4 pt-5">
         <p className="text-center text-xs text-mute">المصدر: {t.source}</p>
         {(READ_SLUGS as readonly string[]).includes(slug) && <Listen slug={slug} title={t.title} />}
         {t.chapters && open === null && (
