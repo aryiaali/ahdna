@@ -9,7 +9,9 @@ import { useApp } from "./AppData";
 /** تسجيلات جاهزة مختارة، تشتغل مباشرة بدون ما أحد يلصق رابط (وتقدرون تغيّرونها من «تغيير») */
 const DEFAULTS: Record<string, string> = { ashura: "cNeOEBsLu4w" };
 /** ملفات صوت مرفوعة مع التطبيق نفسه (ما تنحفظ بالمستودع) */
-const FILES: Record<string, string> = { ahd: "/audio/ahd-67ac5d088fe2ff03.m4a" };
+const FILES: Record<string, { src: string; by: string }[]> = {
+  ahd: [{ src: "/audio/ahd-67ac5d088fe2ff03.m4a", by: "علي بوحمد" }, { src: "/audio/ahd2-faab048aa7335303.m4a", by: "عبد الحي قمبر" }],
+};
 
 /** يطلع رقم الفيديو من أي رابط يوتيوب (youtu.be، watch?v=، shorts، live، embed) */
 export function youtubeId(url: string): string | null {
@@ -37,8 +39,10 @@ export default function Listen({ slug, title }: { slug: string; title: string })
   const [url, setUrl] = useState("");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
+  const [pick, setPick] = useState(0);
   if (links === null) return null;
-  const file = links[slug] ? "" : FILES[slug] ?? "";
+  const files = links[slug] ? [] : FILES[slug] ?? [];
+  const file = files[Math.min(pick, files.length - 1)]?.src ?? "";
   const id = file ? "" : links[slug] ?? DEFAULTS[slug] ?? "";
   const has = !!(id || file);
   const search = `https://www.youtube.com/results?search_query=${encodeURIComponent(title)}`;
@@ -80,7 +84,19 @@ export default function Listen({ slug, title }: { slug: string; title: string })
       </div>
       {edit && form}
       {file && open && !edit && (
-        <audio className="mt-3 w-full" src={file} controls autoPlay preload="none" aria-label={title} />
+        <>
+          {files.length > 1 && (
+            <div className="mt-3 flex gap-2" role="radiogroup" aria-label="اختر الصوت">
+              {files.map((f, i) => (
+                <button key={i} role="radio" aria-checked={i === pick} onClick={() => setPick(i)}
+                  className={`flex-1 rounded-xl border px-3 py-2 text-sm font-semibold transition ${i === pick ? "border-ahd bg-ahd text-white" : "border-line text-mute"}`}>
+                  {f.by}
+                </button>
+              ))}
+            </div>
+          )}
+          <audio key={file} className="mt-3 w-full" src={file} controls autoPlay preload="none" aria-label={`${title} بصوت ${files[Math.min(pick, files.length - 1)]?.by}`} />
+        </>
       )}
       {id && open && !edit && (
         <>
