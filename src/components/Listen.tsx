@@ -7,10 +7,16 @@ import { useApp } from "./AppData";
 
 
 /** تسجيلات جاهزة مختارة، تشتغل مباشرة بدون ما أحد يلصق رابط (وتقدرون تغيّرونها من «تغيير») */
-const DEFAULTS: Record<string, string> = { ashura: "cNeOEBsLu4w" };
+const DEFAULTS: Record<string, string> = {};
 /** ملفات صوت مرفوعة مع التطبيق نفسه (ما تنحفظ بالمستودع) */
 const FILES: Record<string, { src: string; by: string }[]> = {
   ahd: [{ src: "/audio/ahd-67ac5d088fe2ff03.m4a", by: "علي بوحمد" }, { src: "/audio/ahd2-faab048aa7335303.m4a", by: "عبد الحي قمبر" }],
+  ashura: [
+    { src: "/audio/ash-qambar-af8aa54f35a8.m4a", by: "عبد الحي قمبر" },
+    { src: "/audio/ash-quraish-9e0f830cb74a.m4a", by: "مرتضى قريش" },
+    { src: "/audio/ash-fatlawi-9c17213b8bc5.m4a", by: "أحمد الفتلاوي" },
+    { src: "/audio/ash-fani-3ea047cba187.m4a", by: "علي فاني" },
+  ],
 };
 
 /** يطلع رقم الفيديو من أي رابط يوتيوب (youtu.be، watch?v=، shorts، live، embed) */
@@ -41,7 +47,7 @@ export default function Listen({ slug, title }: { slug: string; title: string })
   const [busy, setBusy] = useState(false);
   const [pick, setPick] = useState(0);
   if (links === null) return null;
-  const files = links[slug] ? [] : FILES[slug] ?? [];
+  const files = FILES[slug] ?? [];
   const file = files[Math.min(pick, files.length - 1)]?.src ?? "";
   const id = file ? "" : links[slug] ?? DEFAULTS[slug] ?? "";
   const has = !!(id || file);
@@ -86,10 +92,10 @@ export default function Listen({ slug, title }: { slug: string; title: string })
       {file && open && !edit && (
         <>
           {files.length > 1 && (
-            <div className="mt-3 flex gap-2" role="radiogroup" aria-label="اختر الصوت">
+            <div className="mt-3 grid grid-cols-2 gap-2" role="radiogroup" aria-label="اختر الصوت">
               {files.map((f, i) => (
                 <button key={i} role="radio" aria-checked={i === pick} onClick={() => setPick(i)}
-                  className={`flex-1 rounded-xl border px-3 py-2 text-sm font-semibold transition ${i === pick ? "border-ahd bg-ahd text-white" : "border-line text-mute"}`}>
+                  className={`rounded-xl border px-3 py-2 text-sm font-semibold transition ${i === pick ? "border-ahd bg-ahd text-white" : "border-line text-mute"}`}>
                   {f.by}
                 </button>
               ))}
