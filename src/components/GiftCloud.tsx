@@ -15,20 +15,35 @@ const NAMES: Record<Kind, string> = {
   riwaya: "الروايات", amal: "الأعمال", tawassul: "دعاء التوسل",
 };
 
-/** سحابة كرم: الأعمال الزيادة اللي أهدينا ثوابها لصاحب الزمان عليه السلام */
-export default function GiftCloud() {
-  const { me, members, circle } = useApp();
+/** الهدايا المهداة لصاحب الزمان عليه السلام بالمجموعة (الأحدث أول) */
+export function useMahdiGifts() {
+  const { circle } = useApp();
   const [gifts, setGifts] = useState<Gift[] | null>(null);
-  const [all, setAll] = useState(false);
-
   useEffect(() => onSnapshot(query(collection(db, "circles", circle.id, "gifts"), orderBy("at", "desc"), limit(500)),
     (s) => setGifts(s.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<Gift, "id">) })).filter((g) => g.mahdi)),
     () => setGifts([])), [circle.id]);
+  return gifts;
+}
+
+/** أصحاب الغيمة: أكثر من أهدى (ولو تعادلوا ياخذونها كلهم) */
+export function cloudOwners(gifts: Gift[] | null): Set<string> {
+  const c = new Map<string, number>();
+  for (const g of gifts ?? []) c.set(g.uid, (c.get(g.uid) ?? 0) + 1);
+  const top = Math.max(0, ...c.values());
+  return new Set(top > 0 ? [...c].filter(([, n]) => n === top).map(([u]) => u) : []);
+}
+
+/** سحابة كرم: الأعمال الزيادة اللي أهدينا ثوابها لصاحب الزمان عليه السلام */
+export default function GiftCloud() {
+  const { me, members } = useApp();
+  const gifts = useMahdiGifts();
+  const [all, setAll] = useState(false);
 
   if (gifts === null) return null;
   const byKind = new Map<Kind, number>();
   const byUid = new Map<string, number>();
   for (const g of gifts) { byKind.set(g.kind, (byKind.get(g.kind) ?? 0) + 1); byUid.set(g.uid, (byUid.get(g.uid) ?? 0) + 1); }
+  const owners = cloudOwners(gifts);
   const shown = all ? gifts : gifts.slice(0, 5);
 
   return (
@@ -57,6 +72,9 @@ export default function GiftCloud() {
                   <div key={m.id} className="flex items-center gap-2 rounded-2xl bg-empty/60 px-3 py-2">
                     <Avatar p={m} size={28} />
                     <span className="flex-1 truncate text-sm">{displayName(m, me.id)}</span>
+                    {owners.has(m.id) && (
+                      <span className="rounded-full bg-ahd/15 px-2 py-0.5 text-xs font-semibold text-ahd" title="أكثر واحد أهدى لصاحب الزمان">☁️ الأكثر إهداءً</span>
+                    )}
                     <b className="tabular-nums">{fmtNum(byUid.get(m.id) ?? 0)}</b>
                   </div>
                 ))}

@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { useApp } from "./AppData";
 import Avatar, { displayName } from "./Avatar";
+import { cloudOwners, useMahdiGifts } from "./GiftCloud";
 import { addDays, fmtNum } from "@/lib/dates";
 import { countOn } from "@/lib/stats";
 import { useCustomTargets } from "./useSharedWird";
@@ -19,6 +20,7 @@ export default function Board({ day }: { day: string }) {
   const { me, members, index, wird, today } = useApp();
   const uids = members.map((m) => m.id);
   const custom = useCustomTargets();
+  const clouds = cloudOwners(useMahdiGifts());
   const scores = members.map((m) => dayScore(index, wird, m.id, day, custom));
   const win = winners(index, wird, uids, day, custom);
   const isToday = day === today;
@@ -82,7 +84,7 @@ export default function Board({ day }: { day: string }) {
                 <span className="mt-1 rounded-full p-[3px]" style={{ background: won ? GOLD : "transparent" }}>
                   <Avatar p={m} size={won ? 64 : 52} />
                 </span>
-                <b className="mt-1.5 max-w-full truncate text-base">{displayName(m, me.id)}</b>
+                <b className="mt-1.5 max-w-full truncate text-base">{displayName(m, me.id)}{clouds.has(m.id) && <span className="ms-1" title="أكثر واحد أهدى لصاحب الزمان عليه السلام" aria-label="الأكثر إهداءً لصاحب الزمان">☁️</span>}</b>
                 <div className="mt-2 grid w-full place-items-center rounded-t-2xl text-white shadow-inner transition-all"
                   style={{ height: h, background: won ? `linear-gradient(180deg,${GOLD},#b07d12)` : "linear-gradient(180deg,#b9b2a6,#8f877a)" }}>
                   <span className="text-center leading-tight">
