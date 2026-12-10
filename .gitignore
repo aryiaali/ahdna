@@ -16,3 +16,4 @@ reminders/node_modules
 service-account*.json
 .demo
 functions/node_modules
+public/audio/

@@ -8,6 +8,8 @@ import { useApp } from "./AppData";
 
 /** تسجيلات جاهزة مختارة، تشتغل مباشرة بدون ما أحد يلصق رابط (وتقدرون تغيّرونها من «تغيير») */
 const DEFAULTS: Record<string, string> = { ashura: "cNeOEBsLu4w" };
+/** ملفات صوت مرفوعة مع التطبيق نفسه (ما تنحفظ بالمستودع) */
+const FILES: Record<string, string> = { ahd: "/audio/ahd-67ac5d088fe2ff03.m4a" };
 
 /** يطلع رقم الفيديو من أي رابط يوتيوب (youtu.be، watch?v=، shorts، live، embed) */
 export function youtubeId(url: string): string | null {
@@ -36,7 +38,9 @@ export default function Listen({ slug, title }: { slug: string; title: string })
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   if (links === null) return null;
-  const id = links[slug] ?? DEFAULTS[slug] ?? "";
+  const file = links[slug] ? "" : FILES[slug] ?? "";
+  const id = file ? "" : links[slug] ?? DEFAULTS[slug] ?? "";
+  const has = !!(id || file);
   const search = `https://www.youtube.com/results?search_query=${encodeURIComponent(title)}`;
 
   async function submit() {
@@ -59,7 +63,7 @@ export default function Listen({ slug, title }: { slug: string; title: string })
         <button onClick={submit} disabled={busy || !url.trim()} className="btn-solid shrink-0">حفظ</button>
       </div>
       {err && <p className="text-sm text-ashura">{err}</p>}
-      {id && <button onClick={() => { setEdit(false); setErr(""); }} className="justify-self-start text-sm text-mute underline">إلغاء</button>}
+      {has && <button onClick={() => { setEdit(false); setErr(""); }} className="justify-self-start text-sm text-mute underline">إلغاء</button>}
     </div>
   );
 
@@ -69,12 +73,15 @@ export default function Listen({ slug, title }: { slug: string; title: string })
         <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-ahd/15 text-xl" aria-hidden>🎧</span>
         <div className="flex-1 leading-tight">
           <b className="block">استماع لـ{title}</b>
-          <small className="text-mute">{id ? "شغّله واقرأ معه" : "اختياري: أضف تسجيل مرة وحدة ويبقى لكم"}</small>
+          <small className="text-mute">{has ? "شغّله واقرأ معه" : "اختياري: أضف تسجيل مرة وحدة ويبقى لكم"}</small>
         </div>
-        {id && !edit && <button onClick={() => setOpen((o) => !o)} className="btn-solid shrink-0">{open ? "إخفاء" : "▶ تشغيل"}</button>}
-        {!id && !edit && <button onClick={() => setEdit(true)} className="btn shrink-0">إضافة</button>}
+        {has && !edit && <button onClick={() => setOpen((o) => !o)} className="btn-solid shrink-0">{open ? "إخفاء" : "▶ تشغيل"}</button>}
+        {!has && !edit && <button onClick={() => setEdit(true)} className="btn shrink-0">إضافة</button>}
       </div>
       {edit && form}
+      {file && open && !edit && (
+        <audio className="mt-3 w-full" src={file} controls autoPlay preload="none" aria-label={title} />
+      )}
       {id && open && !edit && (
         <>
           <div className="mt-3 aspect-video overflow-hidden rounded-2xl bg-black">
