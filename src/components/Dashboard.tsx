@@ -9,6 +9,7 @@ import { useCustomTargets } from "./useSharedWird";
 import { AmaalTile } from "./AmaalToday";
 import { GalleryTile } from "./Gallery";
 import { QiblaTile } from "./Qibla";
+import { KaramTile } from "./GiftCloud";
 import ConfirmFromNotification from "./ConfirmFromNotification";
 import { useMinute } from "./OccasionMood";
 import { tawassulWeek, addDays, diffDays, fmtDay, fmtHijri, fmtNum } from "@/lib/dates";
@@ -156,6 +157,7 @@ export default function Dashboard() {
 
       {error && <p role="alert" className="mx-auto mt-4 max-w-5xl rounded-xl bg-ashura/10 px-4 py-3 text-ashura">{error}</p>}
 
+      <KaramTile />
       <AmaalTile />
       <GalleryTile />
       <QiblaTile />

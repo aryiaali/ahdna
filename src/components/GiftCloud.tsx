@@ -54,3 +54,37 @@ export default function GiftCloud() {
     </Link>
   );
 }
+
+/** بطاقة سحابة كرم بالرئيسية: الغيمة تطفو وتمطر ذهب، وصورة صاحب الزمان يلمع نورها */
+export function KaramTile() {
+  const gifts = useMahdiGifts();
+  const n = gifts?.length ?? 0;
+  return (
+    <section className="mx-auto max-w-5xl px-4 pt-4" aria-label="سحابة كرم">
+      <Link href="/karam/" className="karam-tile relative flex h-[104px] items-stretch overflow-hidden rounded-3xl border border-[#e9c46a]/60 text-[#f3ead2] shadow-lg">
+        <span className="karam-tile-imam relative w-[38%] shrink-0 overflow-hidden" aria-hidden>
+          <span className="karam-halo absolute" />
+          <img src="/cloud/tile-imam.webp" alt="" className="karam-drift h-full w-full object-cover object-top" />
+        </span>
+        <span className="relative z-[1] flex flex-1 flex-col justify-center gap-0.5 ps-1 leading-tight">
+          <b className="karam-gold font-serif text-[26px]">سحابة كرم</b>
+          <small className="text-[13px] text-[#d9ceb0]">هدايا صاحب الزمان (عج){n ? ` · ${fmtNum(n)} ${n === 1 ? "هدية مُهداة" : "هدايا مُهداة"}` : ""}</small>
+        </span>
+        <span className="relative w-[26%] shrink-0" aria-hidden>
+          <span className="karam-bob absolute inset-x-0 top-2.5 mx-auto block w-[76px]">
+            <img src="/cloud/cloud-only.webp" alt="" className="karam-cloud-tile block w-full" />
+            <span className="absolute inset-x-0 top-[78%] flex justify-center gap-2.5">
+              {[0, 1, 2].map((i) => <i key={i} className="karam-drop" style={{ animationDelay: `${i * 0.45}s` }} />)}
+            </span>
+          </span>
+          <svg viewBox="0 0 90 40" className="absolute bottom-1 left-1 w-[80%]">
+            {Array.from({ length: 13 }, (_, i) => { const t = i / 12; const x = 6 + t * 74; const y = 8 + Math.sin(t * Math.PI) * 18; return <circle key={i} cx={x} cy={y} r="3.4" fill="url(#tileBead)" />; })}
+            <defs><radialGradient id="tileBead" cx="35%" cy="30%" r="70%"><stop offset="0%" stopColor="#fff6d0" /><stop offset="60%" stopColor="#e3bd5e" /><stop offset="100%" stopColor="#9c7020" /></radialGradient></defs>
+          </svg>
+          {[[18, 30], [70, 62], [40, 82]].map(([l, t], i) => <i key={i} className="karam-spark" style={{ left: `${l}%`, top: `${t}%`, animationDelay: `${i * 0.9}s` }} />)}
+        </span>
+        <span className="karam-shine pointer-events-none absolute inset-0" aria-hidden />
+      </Link>
+    </section>
+  );
+}
