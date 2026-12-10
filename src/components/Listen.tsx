@@ -5,7 +5,6 @@ import { doc, onSnapshot, serverTimestamp, setDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { useApp } from "./AppData";
 
-const READER = "أباذر الحلواجي";
 
 /** تسجيلات جاهزة مختارة، تشتغل مباشرة بدون ما أحد يلصق رابط (وتقدرون تغيّرونها من «تغيير») */
 const DEFAULTS: Record<string, string> = { ashura: "cNeOEBsLu4w" };
@@ -28,7 +27,7 @@ function useAudioLinks() {
   return { links, save };
 }
 
-/** خيار الاستماع بصوت أباذر الحلواجي فوق النص: مشغّل يوتيوب يشتغل وإنت تقرأ */
+/** خيار الاستماع فوق النص: مشغّل يوتيوب يشتغل وإنت تقرأ */
 export default function Listen({ slug, title }: { slug: string; title: string }) {
   const { links, save } = useAudioLinks();
   const [open, setOpen] = useState(false);
@@ -38,7 +37,7 @@ export default function Listen({ slug, title }: { slug: string; title: string })
   const [busy, setBusy] = useState(false);
   if (links === null) return null;
   const id = links[slug] ?? DEFAULTS[slug] ?? "";
-  const search = `https://www.youtube.com/results?search_query=${encodeURIComponent(`${title} ${READER}`)}`;
+  const search = `https://www.youtube.com/results?search_query=${encodeURIComponent(title)}`;
 
   async function submit() {
     const v = youtubeId(url);
@@ -51,7 +50,7 @@ export default function Listen({ slug, title }: { slug: string; title: string })
   const form = (
     <div className="mt-3 grid gap-2">
       <ol className="list-[arabic-indic] ps-5 text-sm leading-relaxed text-mute">
-        <li><a href={search} target="_blank" rel="noopener noreferrer" className="font-semibold text-ahd underline">دوّر في يوتيوب عن «{title}» بصوت {READER}</a></li>
+        <li><a href={search} target="_blank" rel="noopener noreferrer" className="font-semibold text-ahd underline">دوّر في يوتيوب عن «{title}»</a></li>
         <li>افتح التسجيل اللي يعجبك، واضغط «مشاركة» ثم «نسخ الرابط».</li>
         <li>ارجع هنا وألصق الرابط. ينحفظ لكم انتم الاثنين.</li>
       </ol>
@@ -69,7 +68,7 @@ export default function Listen({ slug, title }: { slug: string; title: string })
       <div className="flex items-center gap-3">
         <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-ahd/15 text-xl" aria-hidden>🎧</span>
         <div className="flex-1 leading-tight">
-          <b className="block">استماع بصوت {READER}</b>
+          <b className="block">استماع لـ{title}</b>
           <small className="text-mute">{id ? "شغّله واقرأ معه" : "اختياري: أضف تسجيل مرة وحدة ويبقى لكم"}</small>
         </div>
         {id && !edit && <button onClick={() => setOpen((o) => !o)} className="btn-solid shrink-0">{open ? "إخفاء" : "▶ تشغيل"}</button>}
@@ -79,7 +78,7 @@ export default function Listen({ slug, title }: { slug: string; title: string })
       {id && open && !edit && (
         <>
           <div className="mt-3 aspect-video overflow-hidden rounded-2xl bg-black">
-            <iframe className="h-full w-full" src={`https://www.youtube-nocookie.com/embed/${id}?playsinline=1&rel=0&autoplay=1`} title={`${title} بصوت ${READER}`}
+            <iframe className="h-full w-full" src={`https://www.youtube-nocookie.com/embed/${id}?playsinline=1&rel=0&autoplay=1`} title={title}
               allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen />
           </div>
           <button onClick={() => setEdit(true)} className="mt-2 text-xs text-mute underline">تغيير التسجيل</button>
