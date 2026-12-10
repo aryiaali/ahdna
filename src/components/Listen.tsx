@@ -7,6 +7,9 @@ import { useApp } from "./AppData";
 
 const READER = "أباذر الحلواجي";
 
+/** تسجيلات جاهزة مختارة، تشتغل مباشرة بدون ما أحد يلصق رابط (وتقدرون تغيّرونها من «تغيير») */
+const DEFAULTS: Record<string, string> = { ashura: "cNeOEBsLu4w" };
+
 /** يطلع رقم الفيديو من أي رابط يوتيوب (youtu.be، watch?v=، shorts، live، embed) */
 export function youtubeId(url: string): string | null {
   const s = url.trim();
@@ -34,7 +37,7 @@ export default function Listen({ slug, title }: { slug: string; title: string })
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   if (links === null) return null;
-  const id = links[slug] || "";
+  const id = links[slug] ?? DEFAULTS[slug] ?? "";
   const search = `https://www.youtube.com/results?search_query=${encodeURIComponent(`${title} ${READER}`)}`;
 
   async function submit() {
