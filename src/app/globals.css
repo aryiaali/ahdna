@@ -330,3 +330,10 @@ body { background: var(--bg); color: var(--ink); overflow-x: clip; }
 .karam-twinkle { animation: karam-tw 2.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes karam-tw { 0%,100% { opacity: .35; transform: scale(.7); } 50% { opacity: 1; transform: scale(1.15); } }
 @media (prefers-reduced-motion: reduce) { .karam-twinkle { animation: none; } }
+.karam-num { background: linear-gradient(180deg, #fff0b8 0%, #e8b94a 45%, #a7701a 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 1px rgb(90 60 10 / .35)); }
+.karam-rain { -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent 100%); mask-image: radial-gradient(closest-side, #000 62%, transparent 100%); }
+.karam-corner { opacity: .8; -webkit-mask-image: radial-gradient(circle at 0% 0%, #000 45%, transparent 70%); mask-image: radial-gradient(circle at 0% 0%, #000 45%, transparent 70%); }
+.karam-ribbon { position: relative; border-radius: 999px; padding: .55rem 1.4rem; text-align: center; background: linear-gradient(180deg, #17503d, #0f3c2e); border: 1.5px solid #d9b45a; box-shadow: 0 0 0 3px #0f3c2e, 0 0 0 4.5px rgb(217 180 90 / .55), 0 10px 24px -14px #000; }
+.karam-stats { position: relative; border-radius: 1.25rem; background: linear-gradient(180deg, #fbf5e6, #efe4c7); border: 2px solid #d4ae55; box-shadow: 0 0 0 4px rgb(15 60 46 / .9), 0 0 0 5.5px rgb(212 174 85 / .6), 0 18px 34px -20px #000; }
+.karam-pill { position: absolute; inset-inline: 50%; top: 0; transform: translate(50%, -55%); white-space: nowrap; width: max-content; border-radius: .9rem; padding: .3rem 1.3rem; font-family: var(--font-amiri), serif; font-size: 1.35rem; font-weight: 700; color: #2b2110; background: linear-gradient(180deg, #f7dc8c, #d9a93f); border: 1.5px solid #fff1c2; box-shadow: 0 4px 10px -4px rgb(0 0 0 / .4); }
+@keyframes karam-orbit { 0% { offset-distance: 0%; opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
