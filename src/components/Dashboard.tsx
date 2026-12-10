@@ -57,7 +57,7 @@ export default function Dashboard() {
   const sum = (k: "ashura" | "ahd") => ids.reduce((s, id) => s + totals(index, id, k).times, 0);
 
   return (
-    <main>
+    <main className="home-lux">
       <ConfirmFromNotification />
       <header className="bg-band px-4 pb-8 pt-[calc(24px+env(safe-area-inset-top))] text-band-ink">
         <div className="mx-auto max-w-5xl">
@@ -76,7 +76,9 @@ export default function Dashboard() {
           </div>
 
           {(todays.length > 0 || next) && (
-            <Link href="/occasions" className="mt-5 block rounded-2xl border border-white/15 bg-white/5 px-4 py-3 hover:bg-white/10">
+            <Link href="/occasions" className="lux-occ mt-5 flex items-center gap-3 rounded-2xl border border-white/15 bg-white/5 px-4 py-3 hover:bg-white/10">
+              <img src="/lux/lantern.svg" alt="" aria-hidden className="lux-lantern h-9 w-5 shrink-0" />
+              <span className="min-w-0 flex-1">
               {todays.map((o) => (
                 <p key={o.title} className="font-serif text-xl leading-snug">
                   <span className="me-2 inline-block h-2.5 w-2.5 rounded-full align-middle" style={{ background: TYPE_COLOR[o.type] }} />
@@ -88,6 +90,7 @@ export default function Dashboard() {
                   {inDaysLabel(next.inDays)}: <span className="text-band-ink">{next.title}</span>
                 </p>
               )}
+              </span>
             </Link>
           )}
 
@@ -126,21 +129,21 @@ export default function Dashboard() {
             </section>
           )}
 
-          <ul className="mt-6 flex flex-wrap gap-3">
+          <ul className={`mt-6 gap-2.5 ${members.length === 2 ? "grid grid-cols-2" : "flex flex-wrap"}`}>
             {members.map((m) => {
               const a = countOn(index, m.id, "ashura", today), h = countOn(index, m.id, "ahd", today), z = countOn(index, m.id, "zahra", today), l = countOn(index, m.id, "layl", today);
               return (
                 <li key={m.id} aria-label={leaders.includes(m.id) ? "متصدِّر اليوم" : undefined}
-                  className={`flex items-center gap-3 rounded-full py-1.5 ps-1.5 pe-5 transition ${leaders.includes(m.id)
+                  className={`lux-member flex min-w-0 items-center gap-2 rounded-full py-1.5 ps-1.5 pe-3 transition ${leaders.includes(m.id)
                     ? "border-2 border-[#f3c74f] bg-gradient-to-l from-[#f3c74f]/30 to-[#f3c74f]/10 shadow-[0_0_18px_rgba(243,199,79,.55)]"
                     : `border bg-white/5 ${m.id === me.id ? "border-ahd" : "border-white/15"}`}`}>
-                  <span className={`relative rounded-full ${leaders.includes(m.id) ? "ring-2 ring-[#f3c74f] ring-offset-2 ring-offset-transparent" : ""}`}>
-                    <Avatar p={m} size={48} />
+                  <span className={`lux-ring relative rounded-full ${leaders.includes(m.id) ? "ring-2 ring-[#f3c74f] ring-offset-2 ring-offset-transparent" : ""}`}>
+                    <Avatar p={m} size={44} />
                   </span>
-                  <div className="leading-tight">
-                    <b className="block">{displayName(m, me.id)}{members.length > 1 && <span className="ms-2 text-xs font-normal text-band-mute">{fmtNum(dayScore(index, wird, m.id, today, custom))} نقطة</span>}</b>
-                    <small className="text-band-mute">
-                      {a || h || z || l ? [a && "الزيارة ✓", h && "العهد ✓", z && `التسبيحة ×${fmtNum(z)}`, l && "صلاة الليل ✓"].filter(Boolean).join(" · ") : "لم يُسجِّل شيئًا اليوم"}
+                  <div className="min-w-0 leading-tight">
+                    <b className="block truncate text-[15px]">{displayName(m, me.id)}{members.length > 1 && <span className="ms-1 text-[11px] font-normal text-band-mute">· {fmtNum(dayScore(index, wird, m.id, today, custom))} نقطة</span>}</b>
+                    <small className="block truncate text-[11px] text-band-mute">
+                      {a || h || z || l ? [a && "الزيارة ✓", h && "العهد ✓", z && `التسبيحة ×${fmtNum(z)}`, l && "صلاة الليل ✓"].filter(Boolean).join(" · ") : "لم يُسجِّل اليوم"}
                     </small>
                   </div>
                 </li>

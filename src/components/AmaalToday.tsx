@@ -1,5 +1,6 @@
 "use client";
 
+import LuxIcon from "./LuxIcon";
 import { useEffect, useState } from "react";
 import Link from "./Link";
 import { useApp } from "./AppData";
@@ -56,8 +57,8 @@ export function AmaalTile() {
   if (!list.length && !next) return null;
   return (
     <section className="mx-auto max-w-5xl px-4 pt-6" aria-label="أعمال اليوم">
-      <Link href="/amaal/" className="amaal-box flex items-center gap-4 rounded-3xl p-4">
-        <img src="/icon-192.png" alt="" className="h-16 w-16 shrink-0 rounded-2xl shadow-md" />
+      <Link href="/amaal/" className={`amaal-box flex items-center gap-4 rounded-3xl p-4 ${list.length ? "lux-hi" : ""}`}>
+        <LuxIcon glyph="book" />
         <span className="flex-1 leading-tight">
           <b className="block font-serif text-2xl">أعمال اليوم</b>
           <small className="text-mute">
@@ -65,7 +66,7 @@ export function AmaalTile() {
           </small>
         </span>
         {count > 0 && <span className="rounded-full bg-ahd px-2.5 py-1 text-sm font-bold text-white">✓ {fmtNum(count)}</span>}
-        <span className="text-mute" aria-hidden>←</span>
+        <span className="lux-chev text-2xl leading-none text-mute" aria-hidden>‹</span>
       </Link>
     </section>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import LuxIcon from "./LuxIcon";
 import { useEffect, useRef, useState } from "react";
 import Link from "./Link";
 import { fmtNum } from "@/lib/dates";
@@ -144,12 +145,12 @@ export function QiblaTile() {
   return (
     <section className="mx-auto max-w-5xl px-4 pt-4" aria-label="القبلة">
       <Link href="/qibla/" className="flex items-center gap-4 card p-4">
-        <img src="/icons/qibla.png" alt="" className="h-16 w-16 shrink-0 rounded-2xl shadow-md" />
+        <LuxIcon glyph="compass" />
         <span className="flex-1 leading-tight">
           <b className="block font-serif text-2xl">القبلة</b>
           <small className="text-mute">بوصلة تدلُّك على اتجاه الكعبة 🕋</small>
         </span>
-        <span className="text-mute" aria-hidden>←</span>
+        <span className="lux-chev text-2xl leading-none text-mute" aria-hidden>‹</span>
       </Link>
     </section>
   );

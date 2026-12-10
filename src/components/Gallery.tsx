@@ -1,5 +1,6 @@
 "use client";
 
+import LuxIcon from "./LuxIcon";
 import { useEffect, useState } from "react";
 import { collection, doc, getDoc, limit, onSnapshot, orderBy, query, serverTimestamp, writeBatch, type Timestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase";
@@ -76,14 +77,14 @@ export function GalleryTile() {
     <section className="mx-auto max-w-5xl px-4 pt-4" aria-label="معرضنا">
       <Link href="/gallery/" className="flex items-center gap-4 card p-4">
         <span className="relative shrink-0">
-          <img src="/gallery-icon.png" alt="" className="h-16 w-16 rounded-2xl shadow-md" />
+          <LuxIcon glyph="gallery" />
           {fresh > 0 && <span className="absolute -end-1 -top-1 h-4 w-4 rounded-full border-2 border-card bg-ashura" aria-hidden />}
         </span>
         <span className="flex-1 leading-tight">
           <b className="block font-serif text-2xl">معرضنا</b>
-          <small className={fresh ? "font-semibold text-ashura" : "text-mute"}>{fresh ? `${fresh === 1 ? "صورة جديدة" : fresh === 2 ? "صورتان جديدتان" : `${fmtNum(fresh)} صور جديدة`} 📷` : "صوركما معًا في مكان واحد 🤍"}</small>
+          <small className={fresh ? "font-semibold text-ashura" : "text-mute"}>{fresh ? `${fresh === 1 ? "صورة جديدة" : fresh === 2 ? "صورتان جديدتان" : `${fmtNum(fresh)} صور جديدة`} 📷` : "صوركما معًا في مكان واحد ❤️"}</small>
         </span>
-        <span className="text-mute" aria-hidden>←</span>
+        <span className="lux-chev text-2xl leading-none text-mute" aria-hidden>‹</span>
       </Link>
     </section>
   );
