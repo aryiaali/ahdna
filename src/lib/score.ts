@@ -5,7 +5,7 @@ import { DEFAULTS, type WirdDay } from "./wird";
 /** نقاط المنافسة اليومية */
 export const POINTS: Record<Kind, number> = { ashura: 10, layl: 30, ahd: 20, zahra: 10, riwaya: 5, amal: 15, tawassul: 50 };
 /** الحد اليومي للنقاط: كل عمل ينحسب له نقاط لين هالعدد باليوم، وأي مرة زيادة تصير هدية (ثوابها يُهدى، بدون نقاط) */
-export const POINT_CAP: Record<Kind, number> = { ashura: 5, zahra: 5, riwaya: 5, amal: 5, ahd: 1, layl: 1, tawassul: 1 };
+export const POINT_CAP: Record<Kind, number> = { ashura: 5, zahra: 10, riwaya: 5, amal: 5, ahd: 1, layl: 1, tawassul: 1 };
 export const pointed = (k: Kind, n: number) => Math.min(n, POINT_CAP[k]);
 /** كل ٥٠ ذكر من الورد = نقطة */
 export const DHIKR_PER_POINT = 50;
