@@ -18,16 +18,24 @@ const PETALS = Array.from({ length: 12 }, (_, i) => ({
 
 /** الورد يتساقط أول دقيقة بس من فتح التطبيق، وبعدها يختفي بهدوء */
 let petalsUntil = 0;
+const PETALS_EVT = "ahdna:petals";
+/** يرجّع الورد يتساقط دقيقة من جديد (مثلًا لما تطلع بطاقة التهنئة) */
+export function restartPetals() {
+  petalsUntil = Date.now() + 60_000;
+  window.dispatchEvent(new Event(PETALS_EVT));
+}
 function usePetals(restart = false) {
   const [phase, setPhase] = useState<"on" | "fade" | "off">("on");
+  const [gen, setGen] = useState(0);
+  useEffect(() => { const on = () => { setPhase("on"); setGen((g) => g + 1); }; window.addEventListener(PETALS_EVT, on); return () => window.removeEventListener(PETALS_EVT, on); }, []);
   useEffect(() => {
-    if (!petalsUntil || restart) petalsUntil = Date.now() + 60_000;
+    if (!petalsUntil || (restart && gen === 0)) petalsUntil = Date.now() + 60_000;
     const left = petalsUntil - Date.now();
     if (left <= -3000) { setPhase("off"); return; }
     const a = setTimeout(() => setPhase("fade"), Math.max(0, left));
     const b = setTimeout(() => setPhase("off"), Math.max(0, left) + 3000);
     return () => { clearTimeout(a); clearTimeout(b); };
-  }, [restart]);
+  }, [restart, gen]);
   return phase;
 }
 

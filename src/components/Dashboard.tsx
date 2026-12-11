@@ -11,7 +11,7 @@ import { GalleryTile } from "./Gallery";
 import { QiblaTile } from "./Qibla";
 import { KaramTile } from "./GiftCloud";
 import ConfirmFromNotification from "./ConfirmFromNotification";
-import { useMinute } from "./OccasionMood";
+import { restartPetals, useMinute } from "./OccasionMood";
 import { tawassulWeek, addDays, diffDays, fmtDay, fmtHijri, fmtNum } from "@/lib/dates";
 import { countOn, streak, totals } from "@/lib/stats";
 import { KINDS } from "@/lib/types";
@@ -51,6 +51,9 @@ export default function Dashboard() {
   const forced = useForced();
   const tappedDay = forced.startsWith("m|d:") ? forced.slice(4) : "";
   const tapped = useMemo(() => (tappedDay ? upcoming(today, settings.hijriOffset, 366).find((o) => o.day === tappedDay && o.type === "joy" && isMawlid(o.title)) : undefined), [tappedDay, today, settings.hijriOffset]);
+  // الورد يتساقط كل ما تطلع بطاقة التهنئة
+  const mawlidKey = tapped?.title ?? live?.occ.title ?? "";
+  useEffect(() => { if (mawlidKey && !forced.startsWith("g|")) restartPetals(); }, [mawlidKey, forced]);
   const tappedGriefDay = forced.startsWith("g|d:") ? forced.slice(4) : "";
   const tappedGrief = useMemo(() => (tappedGriefDay ? upcoming(today, settings.hijriOffset, 366).find((o) => o.day === tappedGriefDay && o.type === "grief") : undefined), [tappedGriefDay, today, settings.hijriOffset]);
   const mawlid = tappedGrief ? undefined : tapped ?? live?.occ ?? preview;
@@ -120,6 +123,9 @@ export default function Dashboard() {
             <section aria-label="تهنئة المولد" className="mawlid-banner mt-5 flex items-center gap-1 px-9 py-6 sm:px-12">
               <span className="corner right-2 top-2 -scale-x-100" /><span className="corner left-2 top-2" />
               <span className="corner bottom-2 right-2 -scale-100" /><span className="corner bottom-2 left-2 -scale-y-100" />
+              <span className="banner-petals" aria-hidden>
+                {[8, 22, 37, 52, 66, 81, 93].map((l, i) => <i key={i} style={{ left: `${l}%`, animationDelay: `${-i * 1.3}s`, animationDuration: `${6 + (i % 3) * 1.5}s`, backgroundImage: `url(/mawlid/${i % 3 === 2 ? "petal-white" : "petal"}.svg)` }} />)}
+              </span>
               <img src="/mawlid/lantern.svg" alt="" className="lantern right-4" style={{ top: 18 }} />
               <img src="/mawlid/lantern.svg" alt="" className="lantern left-4" style={{ animationDelay: "1.3s", top: 18 }} />
               <div className="relative z-[1] min-w-0 flex-1 pt-2 text-center">
