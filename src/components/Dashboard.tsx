@@ -110,11 +110,11 @@ export default function Dashboard() {
               <img src="/grief/scene.webp" alt="" className="scene" />
               <img src="/grief/curtain.svg" alt="" className="curtain left-0" />
               <img src="/grief/curtain.svg" alt="" className="curtain right-0 -scale-x-100" />
-              <div className="relative z-[1] me-auto w-[64%] py-6 pe-1 ps-7 text-center">
+              <div className="relative z-[1] me-auto w-[64%] py-6 pe-0 ps-12 text-center">
                 <p className="gold font-serif text-lg font-bold leading-tight">عظّم الله أجوركم</p>
                 <p className="gold mt-0.5 whitespace-nowrap font-serif text-[1.3rem] font-bold leading-tight sm:text-3xl">{/وفاة/.test(grief.title) ? "ذكرى الوفاة الأليمة" : "ذكرى الاستشهاد الأليم"}</p>
                 <p className="mt-1.5 text-[0.8rem] leading-snug text-[#f5ecd4]">{griefEve ? `ليلة ${grief.title}` : grief.title}</p>
-                <p className="mt-0.5 text-[0.72rem] leading-snug text-[#d8bf7a]/90">أعظم الله أجورنا وأجوركم بهذا المصاب الجلل</p>
+                <p className="mt-0.5 whitespace-nowrap text-[0.68rem] leading-snug text-[#d8bf7a]/90">أعظم الله أجورنا وأجوركم بهذا المصاب الجلل</p>
                 <p className="mt-2 flex flex-wrap justify-center gap-1.5"><span className="chip">عزاء ومواساة</span>{tappedGrief && tappedGrief.inDays > 0 && <span className="chip">{inDaysLabel(tappedGrief.inDays)}</span>}</p>
               </div>
             </section>
