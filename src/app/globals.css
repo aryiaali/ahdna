@@ -388,4 +388,6 @@ body { background: var(--bg); color: var(--ink); overflow-x: clip; }
 :root:not([data-mood]) nav[aria-label="التنقل"] a[aria-current="page"] { color: #ecc96d; text-shadow: 0 0 10px rgb(236 201 109 / .5); }
 :root:not([data-mood]) nav[aria-label="التنقل"] a[aria-current="page"] svg { filter: drop-shadow(0 0 6px rgb(236 201 109 / .6)); }
 :root:not([data-mood]) nav[aria-label="التنقل"] a[aria-current="page"]::before { content: ""; position: absolute; top: 0; inset-inline: 22%; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, #ecc96d, transparent); }
+.nav-tile { opacity: .68; filter: saturate(.7); margin-top: -2px; }
+.nav-tile.on { opacity: 1; filter: drop-shadow(0 0 7px rgb(236 201 109 / .55)); transform: scale(1.08); }
 :root:not([data-mood]) .karam-tile { border-color: rgb(236 201 109 / .5); }
