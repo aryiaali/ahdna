@@ -307,7 +307,7 @@ body { background: var(--bg); color: var(--ink); overflow-x: clip; }
 }
 .grief-banner .scene { position: absolute; inset: 0 auto 0 0; width: 56%; height: 100%; object-fit: cover; object-position: 74% 40%;
   -webkit-mask-image: linear-gradient(to right, #000 55%, transparent); mask-image: linear-gradient(to right, #000 55%, transparent); }
-.grief-banner .curtain { position: absolute; top: -2px; width: 72px; height: calc(100% + 4px); filter: drop-shadow(0 4px 6px rgb(0 0 0 / .5)); z-index: 2; pointer-events: none; }
+.grief-banner .curtain { position: absolute; top: -2px; width: 66px; height: calc(100% + 4px); filter: drop-shadow(0 4px 6px rgb(0 0 0 / .5)); z-index: 2; pointer-events: none; }
 .grief-banner .gold { background: linear-gradient(180deg, #fbe7a6 0%, #d9b45c 50%, #a17a26 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .grief-banner .chip { display: inline-block; border-radius: 999px; padding: 0.1rem 0.7rem; font-size: 0.72rem; border: 1px solid rgb(201 162 74 / 0.7); color: #e6cf8c; }
 /* السبحة بأيام الحزن: لؤلؤ ذهبي وخرز أخضر داكن بدل الأبيض */
@@ -451,16 +451,16 @@ body { background: var(--bg); color: var(--ink); overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) { .banner-petals { display: none; } }
 
 /* ستائر بطاقة التعزية: تتحرك كأن الهواء يحرّكها */
-.grief-banner .curtain { transform-origin: 50% 0; animation: curtain-wind 5.2s ease-in-out infinite; }
-.grief-banner .curtain.-right-1\.5 { animation-duration: 6.1s; animation-delay: -2.4s; }
+.grief-banner .curtain { transform-origin: 30% 0; animation: curtain-wind 5.2s ease-in-out infinite; }
+.grief-banner .curtain.right-0 { animation-duration: 6.1s; animation-delay: -2.4s; }
 @keyframes curtain-wind {
-  0%, 100% { transform: skewX(0deg) scaleX(1); }
-  15% { transform: skewX(-7deg) scaleX(1.03); }
-  28% { transform: skewX(-2.5deg) scaleX(.98); }
-  45% { transform: skewX(-10deg) scaleX(1.05); }
-  60% { transform: skewX(-4deg) scaleX(1.01); }
-  78% { transform: skewX(3.5deg) scaleX(.98); }
-  90% { transform: skewX(-1deg) scaleX(1); }
+  0%, 100% { transform: rotate(0deg) skewX(0deg) scaleX(1); }
+  15% { transform: rotate(4deg) skewX(-7deg) scaleX(1.04); }
+  28% { transform: rotate(1.5deg) skewX(-2.5deg) scaleX(.97); }
+  45% { transform: rotate(6deg) skewX(-9deg) scaleX(1.06); }
+  60% { transform: rotate(2.5deg) skewX(-3.5deg) scaleX(1.01); }
+  78% { transform: rotate(-2deg) skewX(3deg) scaleX(.97); }
+  90% { transform: rotate(1deg) skewX(-1deg) scaleX(1); }
 }
 @media (prefers-reduced-motion: reduce) { .grief-banner .curtain { animation: none; } }
 /* نور الإمام في سحابة كرم بثيم العزاء: أوضح عشان يبان على الأسود */

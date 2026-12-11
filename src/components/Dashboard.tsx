@@ -108,8 +108,8 @@ export default function Dashboard() {
           {grief && (
             <section aria-label="تعزية" className="grief-banner mt-5 flex items-center">
               <img src="/grief/scene.webp" alt="" className="scene" />
-              <img src="/grief/curtain.svg" alt="" className="curtain -left-1.5" />
-              <img src="/grief/curtain.svg" alt="" className="curtain -right-1.5 -scale-x-100" />
+              <img src="/grief/curtain.svg" alt="" className="curtain left-0" />
+              <img src="/grief/curtain.svg" alt="" className="curtain right-0 -scale-x-100" />
               <div className="relative z-[1] me-auto w-[64%] py-6 pe-0 ps-12 text-center">
                 <p className="gold font-serif text-lg font-bold leading-tight">عظّم الله أجوركم</p>
                 <p className="gold mt-0.5 whitespace-nowrap font-serif text-[1.3rem] font-bold leading-tight sm:text-3xl">{/وفاة/.test(grief.title) ? "ذكرى الوفاة الأليمة" : "ذكرى الاستشهاد الأليم"}</p>
