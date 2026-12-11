@@ -24,6 +24,21 @@ export function restartPetals() {
   petalsUntil = Date.now() + 60_000;
   window.dispatchEvent(new Event(PETALS_EVT));
 }
+/** حالة الورد الحالية بدون ما نعيد تشغيله (لورد بطاقة التهنئة) */
+export function usePetalsPhase() {
+  const [phase, setPhase] = useState<"on" | "fade" | "off">("off");
+  const [gen, setGen] = useState(0);
+  useEffect(() => { const on = () => setGen((g) => g + 1); window.addEventListener(PETALS_EVT, on); return () => window.removeEventListener(PETALS_EVT, on); }, []);
+  useEffect(() => {
+    const left = petalsUntil - Date.now();
+    if (left <= -3000) { setPhase("off"); return; }
+    setPhase(left > 0 ? "on" : "fade");
+    const a = setTimeout(() => setPhase("fade"), Math.max(0, left));
+    const b = setTimeout(() => setPhase("off"), Math.max(0, left) + 3000);
+    return () => { clearTimeout(a); clearTimeout(b); };
+  }, [gen]);
+  return phase;
+}
 function usePetals(restart = false) {
   const [phase, setPhase] = useState<"on" | "fade" | "off">("on");
   const [gen, setGen] = useState(0);

@@ -445,8 +445,9 @@ body { background: var(--bg); color: var(--ink); overflow-x: clip; }
 :root[data-black] .grief-banner { background: linear-gradient(160deg, #140606 0%, #0a0505 60%, #050303 100%); border-color: rgb(232 192 96 / .9); box-shadow: 0 0 0 1px rgb(138 3 3 / .6), 0 0 26px -6px rgb(138 3 3 / .8), 0 14px 30px -16px #000; }
 :root[data-black] .grief-banner .scene { filter: saturate(.6) brightness(.75) sepia(.25) hue-rotate(-20deg); }
 :root[data-black] .grief-banner .chip { border-color: rgb(138 3 3 / .9); background: rgb(110 3 3 / .35); color: #ecc463; }
-/* ورد يتساقط بهدوء داخل بطاقة التهنئة طول ما هي ظاهرة */
-.banner-petals { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
+/* ورد يتساقط داخل بطاقة التهنئة مع ورد الشاشة، ويختفي معه بعد دقيقة */
+.banner-petals { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; transition: opacity 3s ease; }
+.banner-petals.fading { opacity: 0; }
 .banner-petals i { position: absolute; top: -20px; width: 13px; height: 13px; background-size: contain; background-repeat: no-repeat; opacity: .85; animation: banner-fall linear infinite; }
 @keyframes banner-fall { 0% { transform: translate3d(0, -20px, 0) rotate(0); } 50% { transform: translate3d(12px, 110px, 0) rotate(180deg); } 100% { transform: translate3d(-6px, 240px, 0) rotate(360deg); opacity: .25; } }
 @media (prefers-reduced-motion: reduce) { .banner-petals { display: none; } }
