@@ -54,7 +54,7 @@ export default function OccasionMood() {
     if (m) el.dataset.mood = m; else delete el.dataset.mood;
     const meta = document.querySelector('meta[name="theme-color"]');
     const dark = matchMedia("(prefers-color-scheme: dark)").matches;
-    if (meta) meta.setAttribute("content", black ? "#0a0a0a" : m === "grief" ? "#123528" : m === "mawlid" ? (dark ? "#082e22" : "#0d4a35") : m === "joy" ? (dark ? "#a8730c" : "#f6b928") : "#0f3a2c");
+    if (meta) meta.setAttribute("content", black ? "#050505" : m === "grief" ? "#123528" : m === "mawlid" ? (dark ? "#082e22" : "#0d4a35") : m === "joy" ? (dark ? "#a8730c" : "#f6b928") : "#0f3a2c");
     setMood(m);
   }, [today, settings.hijriOffset, tick, black]);
   if (mood !== "mawlid" || petals === "off") return null;
