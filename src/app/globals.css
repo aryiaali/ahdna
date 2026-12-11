@@ -395,35 +395,48 @@ body { background: var(--bg); color: var(--ink); overflow-x: clip; }
 /* ===== ثيم العزاء: نفس التصميم الأساسي بالأسود والذهبي والأحمر (بالضغط على يوم شهادة أو وفاة) ===== */
 :root[data-black] {
   --bg: #050505; --card: #0e0d0d; --ink: #e6ddc8; --mute: #8f867a; --line: #2a1f1d; --empty: #141212;
-  --band: #070606; --band-ink: #e6ddc8; --band-mute: #a8915e;
-  --ashura: #a52222; --ahd: #b8975a; --zahra: #a8894a; --layl: #9a6a6a;
+  --band: #070606; --band-ink: #e6ddc8; --band-mute: #d2b062;
+  --ashura: #8a0303; --ahd: #e0b85a; --zahra: #d4ab52; --layl: #9a6a6a;
   background: #030303;
 }
-:root[data-black] body { background: radial-gradient(36rem 22rem at 50% 0%, #1e0707 0%, transparent 65%), linear-gradient(180deg, #080606 0%, #050505 45%, #030303 100%) fixed; }
-:root[data-black] .bg-band { background: linear-gradient(180deg, rgb(6 5 5 / .92), rgb(12 9 9 / .65)); border-bottom: 1px solid rgb(190 40 40 / .35); }
+:root[data-black] body { background: radial-gradient(36rem 22rem at 50% 0%, #2a0202 0%, transparent 65%), linear-gradient(180deg, #080606 0%, #050505 45%, #030303 100%) fixed; }
+:root[data-black] .bg-band { background: linear-gradient(180deg, rgb(6 5 5 / .92), rgb(12 9 9 / .65)); border-bottom: 1px solid rgb(138 3 3 / .7); }
 :root[data-black] .card, :root[data-black] .amaal-box {
   background: linear-gradient(160deg, rgb(24 20 19 / .65) 0%, rgb(9 8 8 / .9) 100%);
-  border: 1px solid rgb(233 200 120 / .22);
+  border: 1px solid rgb(232 192 96 / .45);
 }
 :root[data-black] .amaal-box.lux-hi {
-  background: linear-gradient(160deg, rgb(80 16 16 / .45) 0%, rgb(30 14 13 / .8) 60%, rgb(9 8 8 / .92) 100%);
-  border: 1.5px solid rgb(196 164 96 / .6);
-  box-shadow: 0 0 0 1px rgb(200 40 40 / .25), 0 0 22px -4px rgb(210 50 50 / .5), inset 0 1px 0 rgb(255 240 200 / .1);
+  background: linear-gradient(160deg, rgb(110 4 4 / .55) 0%, rgb(48 5 5 / .8) 60%, rgb(9 8 8 / .92) 100%);
+  border: 1.5px solid rgb(232 192 96 / .95);
+  box-shadow: 0 0 0 1px rgb(138 3 3 / .45), 0 0 22px -4px rgb(150 6 6 / .7), inset 0 1px 0 rgb(255 240 200 / .1);
 }
-:root[data-black] .lux-occ { border: 1.5px solid rgb(196 164 96 / .55); background: linear-gradient(90deg, rgb(180 30 30 / .22), rgb(236 201 109 / .05)); box-shadow: 0 0 18px -4px rgb(210 50 50 / .55); }
-:root[data-black] .lux-member { background: rgb(16 13 13 / .8); border: 1px solid rgb(233 200 120 / .3); }
-:root[data-black] .lux-ring { box-shadow: 0 0 0 2px #d9b45a, 0 0 12px rgb(200 40 40 / .5); }
-:root[data-black] nav[aria-label="التنقل"] { background: rgb(4 4 4 / .96); border-top: 1px solid rgb(190 40 40 / .4); }
-:root[data-black] nav[aria-label="التنقل"] a[aria-current="page"]::before { background: linear-gradient(90deg, transparent, #c62828, #ecc96d, #c62828, transparent); }
-:root[data-black] .nav-tile.on { filter: drop-shadow(0 0 7px rgb(210 50 50 / .6)); }
+:root[data-black] .lux-occ { border: 1.5px solid rgb(232 192 96 / .9); background: linear-gradient(90deg, rgb(138 3 3 / .4), rgb(236 201 109 / .05)); box-shadow: 0 0 18px -4px rgb(150 6 6 / .7); }
+:root[data-black] .lux-member { background: rgb(16 13 13 / .8); border: 1px solid rgb(232 192 96 / .6); }
+:root[data-black] .lux-ring { box-shadow: 0 0 0 2px #d9b45a, 0 0 12px rgb(150 6 6 / .7); }
+:root[data-black] nav[aria-label="التنقل"] { background: rgb(4 4 4 / .96); border-top: 1px solid rgb(138 3 3 / .75); }
+:root[data-black] nav[aria-label="التنقل"] a[aria-current="page"]::before { background: linear-gradient(90deg, transparent, #8a0303, #ecc96d, #8a0303, transparent); }
+:root[data-black] .nav-tile.on { filter: drop-shadow(0 0 7px rgb(160 8 8 / .8)); }
 :root[data-black] input, :root[data-black] textarea, :root[data-black] select { background-color: #0e0d0d; color: #f1e9d6; }
-.black-on { background: linear-gradient(90deg, rgb(180 30 30 / .25), transparent); box-shadow: inset -3px 0 0 #c62828; }
+.black-on { background: linear-gradient(90deg, rgb(138 3 3 / .45), transparent); box-shadow: inset -3px 0 0 #8a0303, inset 0 0 0 1px rgb(232 192 96 / .5); }
 /* عزاء: إطفاء اللمعان عشان يكون أغمّ */
-:root[data-black] .lux-ring { box-shadow: 0 0 0 2px #9c8250, 0 0 8px rgb(140 20 20 / .35); }
-:root[data-black] .lux-occ { box-shadow: 0 0 12px -6px rgb(150 25 25 / .45); }
-:root[data-black] .amaal-box.lux-hi { box-shadow: 0 0 14px -6px rgb(150 25 25 / .45); }
-:root[data-black] .lux-lantern { filter: drop-shadow(0 0 3px rgb(200 150 80 / .35)) brightness(.85); }
+:root[data-black] .lux-ring { box-shadow: 0 0 0 2px #e0b85a, 0 0 8px rgb(150 6 6 / .65); }
+:root[data-black] .lux-occ { box-shadow: 0 0 12px -6px rgb(138 3 3 / .75); }
+:root[data-black] .amaal-box.lux-hi { box-shadow: 0 0 14px -6px rgb(138 3 3 / .75); }
+:root[data-black] .lux-lantern { filter: drop-shadow(0 0 6px rgb(240 190 90 / .7)); }
 :root[data-black] .karam-shine, :root[data-black] .karam-spark { display: none; }
 :root[data-black] .karam-halo { opacity: .35 !important; }
-:root[data-black] nav[aria-label="التنقل"] a[aria-current="page"] { color: #b8975a; text-shadow: none; }
-:root[data-black] .lux-icon img, :root[data-black] .nav-tile, :root[data-black] img[src*="karam-tile-black"] { filter: brightness(.85) saturate(.8); }
+:root[data-black] nav[aria-label="التنقل"] a[aria-current="page"] { color: #ecc463; text-shadow: 0 0 8px rgb(236 196 99 / .45); }
+:root[data-black] .lux-icon img, :root[data-black] .nav-tile, :root[data-black] img[src*="karam-tile-black"] { filter: saturate(1.1) contrast(1.05); }
+/* عزاء: إحساس حزن عميق — ظلمة على الأطراف وشفق دمي خافت ينبض ببطء من فوق */
+:root[data-black] body::after {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 1;
+  background: radial-gradient(130% 85% at 50% 45%, transparent 50%, rgb(0 0 0 / .7) 100%);
+}
+:root[data-black] body::before {
+  content: ""; position: fixed; inset: 0 0 auto 0; height: 45vh; pointer-events: none; z-index: 0;
+  background: radial-gradient(80% 100% at 50% 0%, rgb(110 3 3 / .38), transparent 70%);
+  animation: mourn 9s ease-in-out infinite;
+}
+@keyframes mourn { 0%,100% { opacity: .55; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { :root[data-black] body::before { animation: none; opacity: .8; } }
+:root[data-black] .font-serif { text-shadow: 0 2px 10px rgb(0 0 0 / .8); }
