@@ -418,3 +418,12 @@ body { background: var(--bg); color: var(--ink); overflow-x: clip; }
 :root[data-black] .nav-tile.on { filter: drop-shadow(0 0 7px rgb(210 50 50 / .6)); }
 :root[data-black] input, :root[data-black] textarea, :root[data-black] select { background-color: #0e0d0d; color: #f1e9d6; }
 .black-on { background: linear-gradient(90deg, rgb(180 30 30 / .25), transparent); box-shadow: inset -3px 0 0 #c62828; }
+/* عزاء: إطفاء اللمعان عشان يكون أغمّ */
+:root[data-black] .lux-ring { box-shadow: 0 0 0 2px #9c8250, 0 0 8px rgb(140 20 20 / .35); }
+:root[data-black] .lux-occ { box-shadow: 0 0 12px -6px rgb(150 25 25 / .45); }
+:root[data-black] .amaal-box.lux-hi { box-shadow: 0 0 14px -6px rgb(150 25 25 / .45); }
+:root[data-black] .lux-lantern { filter: drop-shadow(0 0 3px rgb(200 150 80 / .35)) brightness(.85); }
+:root[data-black] .karam-shine, :root[data-black] .karam-spark { display: none; }
+:root[data-black] .karam-halo { opacity: .35 !important; }
+:root[data-black] nav[aria-label="التنقل"] a[aria-current="page"] { color: #b8975a; text-shadow: none; }
+:root[data-black] .lux-icon img, :root[data-black] .nav-tile, :root[data-black] img[src*="karam-tile-black"] { filter: brightness(.85) saturate(.8); }
