@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { collection, deleteDoc, doc, getDoc, increment, onSnapshot, query, serverTimestamp, setDoc, updateDoc, where, type FirestoreError, type Timestamp } from "firebase/firestore";
+import { collection, deleteDoc, doc, getDoc, getDocs, increment, onSnapshot, query, serverTimestamp, setDoc, updateDoc, where, type FirestoreError, type Timestamp } from "firebase/firestore";
 import type { User } from "firebase/auth";
 import { db, NO_CACHE_KEY, usingCache } from "@/lib/firebase";
 import { addDays, todayKey } from "@/lib/dates";
@@ -154,6 +154,74 @@ function CircleData({ user, cid, circles, addGroup, children }: { user: User; ci
     ];
     return () => unsubs.forEach((u) => u());
   }, [cid]);
+
+  // مزامنة أعمالي بين مجموعاتي: لما أفتح مجموعة، أي قراءة أو ورد أو هدية سوّيتها في مجموعة ثانية
+  // (قبل ما أنضم، أو انقطع النت وقتها) تنضاف هنا بعد. نأخذ الأكبر وما ننقص شي.
+  useEffect(() => {
+    const others = circles.filter((c) => c !== cid);
+    if (!others.length) return;
+    let stop = false;
+    const t = setTimeout(async () => {
+      const since = addDays(todayKey(), -HISTORY_DAYS);
+      const mine = async (c: string, col: string) =>
+        (await getDocs(query(collection(db, "circles", c, col), where("day", ">=", since)))).docs.filter((d) => d.get("uid") === user.uid);
+      try {
+        // القراءات
+        const here = new Map((await mine(cid, "readings")).map((d) => [d.id, Number(d.get("count") ?? 0)]));
+        const best = new Map<string, { kind: Kind; day: string; count: number }>();
+        for (const c of others) {
+          try {
+            for (const d of await mine(c, "readings")) {
+              const n = Number(d.get("count") ?? 0);
+              if ((best.get(d.id)?.count ?? 0) < n) best.set(d.id, { kind: d.get("kind"), day: d.get("day"), count: n });
+            }
+          } catch {}
+        }
+        for (const [id, r] of best) {
+          if (stop) return;
+          const cur = here.get(id) ?? 0;
+          const n = Math.min(MAX_COUNT[r.kind] ?? r.count, r.count);
+          if (n <= cur) continue;
+          const ref = doc(db, "circles", cid, "readings", id);
+          await (cur ? updateDoc(ref, { count: n, lastAt: serverTimestamp() })
+            : setDoc(ref, { uid: user.uid, kind: r.kind, day: r.day, count: n, firstAt: serverTimestamp(), lastAt: serverTimestamp() })).catch(() => {});
+        }
+        // الورد (الأذكار): لكل ذكر الأكبر
+        const wHere = new Map((await mine(cid, "wird")).map((d) => [d.id, (d.get("counts") ?? {}) as Record<string, number>]));
+        const wBest = new Map<string, { day: string; counts: Record<string, number>; labels: Record<string, string> }>();
+        for (const c of others) {
+          try {
+            for (const d of await mine(c, "wird")) {
+              const w = wBest.get(d.id) ?? { day: String(d.get("day")), counts: {} as Record<string, number>, labels: {} as Record<string, string> };
+              for (const [k, v] of Object.entries((d.get("counts") ?? {}) as Record<string, number>)) w.counts[k] = Math.max(w.counts[k] ?? 0, Number(v) || 0);
+              Object.assign(w.labels, d.get("labels") ?? {});
+              wBest.set(d.id, w);
+            }
+          } catch {}
+        }
+        for (const [id, w] of wBest) {
+          if (stop) return;
+          const cur: Record<string, number> = wHere.get(id) ?? {};
+          const up = Object.fromEntries(Object.entries(w.counts).filter(([k, v]) => v > (Number(cur[k]) || 0)));
+          if (!Object.keys(up).length) continue;
+          await setDoc(doc(db, "circles", cid, "wird", id), { uid: user.uid, day: w.day, counts: { ...cur, ...up }, labels: w.labels, at: serverTimestamp() }, { merge: true }).catch(() => {});
+        }
+        // الهدايا (سحابة كرم): نفس الهدية بنفس رقمها
+        const gHere = new Set((await getDocs(query(collection(db, "circles", cid, "gifts"), where("uid", "==", user.uid)))).docs.map((d) => d.id));
+        for (const c of others) {
+          try {
+            for (const d of (await getDocs(query(collection(db, "circles", c, "gifts"), where("uid", "==", user.uid)))).docs) {
+              if (stop) return;
+              if (gHere.has(d.id)) continue;
+              gHere.add(d.id);
+              await setDoc(doc(db, "circles", cid, "gifts", d.id), { uid: user.uid, kind: String(d.get("kind") ?? ""), day: String(d.get("day") ?? ""), mahdi: !!d.get("mahdi"), text: String(d.get("text") ?? ""), at: serverTimestamp() }).catch(() => {});
+            }
+          } catch {}
+        }
+      } catch {}
+    }, 2500);
+    return () => { stop = true; clearTimeout(t); };
+  }, [cid, circles, user.uid]);
 
   // Firestore يحدّث الشاشة فوراً (latency compensation)، فما نحتاج تحديث متفائل يدوي
   const setCount = useCallback(async (kind: Kind, day: string, count: number) => {

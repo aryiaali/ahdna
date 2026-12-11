@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { addDoc, collection, serverTimestamp } from "firebase/firestore";
+import { collection, doc, serverTimestamp, setDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { useApp } from "./AppData";
 import type { Kind } from "@/lib/types";
@@ -14,7 +14,7 @@ const MAHDI = "أُهدي ثوابها لصاحب الزمان عليه السل
 
 /** لما يسوّي عمل فوق الحد اليومي للنقاط: المرة الزيادة هدية، ونسأله لمن يهدي ثوابها */
 export default function GiftPrompt() {
-  const { me, circle } = useApp();
+  const { me, circle, circles } = useApp();
   const [g, setG] = useState<{ kind: Kind; day: string } | null>(null);
   const [mahdi, setMahdi] = useState(true);
   const [text, setText] = useState("");
@@ -32,7 +32,11 @@ export default function GiftPrompt() {
     if (!g) return;
     setBusy(true);
     try {
-      await addDoc(collection(db, "circles", circle.id, "gifts"), { uid: me.id, kind: g.kind, day: g.day, mahdi, text: text.trim().slice(0, 300), at: serverTimestamp() });
+      // نفس الهدية بنفس رقمها في كل مجموعاتي
+      const id = doc(collection(db, "circles", circle.id, "gifts")).id;
+      const gift = () => ({ uid: me.id, kind: g.kind, day: g.day, mahdi, text: text.trim().slice(0, 300), at: serverTimestamp() });
+      await setDoc(doc(db, "circles", circle.id, "gifts", id), gift());
+      await Promise.all(circles.filter((c) => c !== circle.id).map((c) => setDoc(doc(db, "circles", c, "gifts", id), gift()).catch(() => {})));
       setG(null); setThanks(true);
     } catch { /* إذا ما انحفظ، القراءة نفسها محفوظة */ setG(null); }
     setBusy(false);
