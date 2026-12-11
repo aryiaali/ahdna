@@ -17,32 +17,46 @@ const ITEMS = [
 export default function Nav() {
   const path = usePathname();
   const unread = useUnread();
-  // الآيباد (تقسيم الشاشة، تكبير النافذة، الكيبورد) أحياناً يخلي الشريط الثابت فوق نص الشاشة.
-  // نرجّعه لتحت: نقارن طول الشاشة الظاهر بطول الصفحة، ونعيد رسمه كل ما تغيّر الحجم
+  // الآيباد (تقسيم الشاشة، تكبير النافذة، الكيبورد) أحياناً يخلي الشريط الثابت فوق نص الشاشة
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
     const vv = window.visualViewport;
+    let shift = 0, raf = 0;
+    // نقيس مكان الشريط الفعلي ونقارنه بأسفل الشاشة الظاهرة، ونحرّكه بالفرق (يصلح لو الآيباد علّق على حجم قديم)
     const fix = () => {
+      raf = 0;
       const el = ref.current;
       if (!el) return;
-      const gap = vv ? Math.round(vv.height + vv.offsetTop - window.innerHeight) : 0;
-      el.style.transform = gap > 0 ? `translateY(${gap}px)` : "";
-      el.style.display = "none"; void el.offsetHeight; el.style.display = "";
+      const bottom = el.getBoundingClientRect().bottom - shift;
+      const screen = vv ? vv.height + vv.offsetTop : window.innerHeight;
+      // ننزّله فقط (ما نرفعه فوق الكيبورد)، ونتجاهل التكبير بالأصابع
+      const next = vv && vv.scale > 1.01 ? shift : Math.max(0, Math.round(screen - bottom));
+      if (Math.abs(next - shift) < 1) return;
+      shift = next;
+      el.style.transform = shift ? `translateY(${shift}px)` : "";
     };
-    const later = () => { fix(); setTimeout(fix, 300); };
+    const soon = () => { if (!raf) raf = requestAnimationFrame(fix); };
+    const later = () => { soon(); setTimeout(fix, 300); setTimeout(fix, 1000); };
+    const ro = new ResizeObserver(later);
+    ro.observe(document.documentElement);
+    const tick = setInterval(fix, 1500);
     window.addEventListener("resize", later);
     window.addEventListener("orientationchange", later);
     window.addEventListener("pageshow", later);
+    window.addEventListener("scroll", soon, { passive: true });
     document.addEventListener("visibilitychange", later);
     vv?.addEventListener("resize", later);
-    vv?.addEventListener("scroll", fix);
+    vv?.addEventListener("scroll", soon);
+    later();
     return () => {
+      ro.disconnect(); clearInterval(tick); if (raf) cancelAnimationFrame(raf);
       window.removeEventListener("resize", later);
       window.removeEventListener("orientationchange", later);
       window.removeEventListener("pageshow", later);
+      window.removeEventListener("scroll", soon);
       document.removeEventListener("visibilitychange", later);
       vv?.removeEventListener("resize", later);
-      vv?.removeEventListener("scroll", fix);
+      vv?.removeEventListener("scroll", soon);
     };
   }, []);
   return (
