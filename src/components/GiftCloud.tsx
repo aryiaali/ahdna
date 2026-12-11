@@ -61,36 +61,15 @@ export function KaramTile() {
   const n = gifts?.length ?? 0;
   return (
     <section className="mx-auto max-w-5xl px-4 pt-4" aria-label="سحابة كرم">
-      <Link href="/karam/" className="karam-tile relative mt-3 flex h-[112px] items-stretch rounded-3xl border border-[#e9c46a]/45 text-[#f3ead2] shadow-lg">
-        <span className="karam-tile-imam relative w-[36%] shrink-0 overflow-hidden rounded-e-none rounded-s-3xl" aria-hidden>
-          <img src="/cloud/tile-imam2.webp" alt="" className="karam-drift absolute inset-y-0 right-0 h-full w-auto max-w-none object-cover" />
+      <Link href="/karam/" className="relative mt-4 block aspect-[1047/288] text-[#f6efdc]">
+        <img src="/cloud/karam-tile.webp" alt="" aria-hidden className="pointer-events-none absolute left-[-0.86%] top-[-12.5%] w-[101.82%] max-w-none select-none" />
+        <span className="pointer-events-none absolute inset-0 overflow-hidden rounded-[22px]" aria-hidden><span className="karam-halo absolute" style={{ left: "85.6%", top: "17%" }} /></span>
+        {[[93, 14], [76, 22], [95, 58]].map(([l, t], i) => <i key={i} aria-hidden className="karam-spark" style={{ left: `${l}%`, top: `${t}%`, animationDelay: `${i * 0.9}s` }} />)}
+        <span className="absolute inset-y-0 right-[31.5%] flex flex-col justify-center gap-1 pt-1 text-right leading-tight">
+          <b className="font-serif text-[22px] font-bold drop-shadow-[0_1px_6px_rgba(0,0,0,.35)]">سحابة كرم</b>
+          <small className="whitespace-nowrap text-[12.5px] text-[#d9d0b6]">هدايا صاحب الزمان (عج){n ? ` · ${fmtNum(n)} ${n === 1 ? "هدية مُهداة" : "هدايا مُهداة"}` : ""}</small>
         </span>
-        <span className="relative z-[1] flex flex-1 flex-col justify-center gap-1 leading-tight">
-          <b className="font-serif text-[25px] font-bold text-[#f6efdc] drop-shadow-[0_1px_6px_rgba(0,0,0,.35)]">سحابة كرم</b>
-          <small className="text-[12.5px] text-[#d9ceb0]">هدايا صاحب الزمان (عج){n ? ` · ${fmtNum(n)} ${n === 1 ? "هدية مُهداة" : "هدايا مُهداة"}` : ""}</small>
-        </span>
-        <span className="relative w-[27%] shrink-0" aria-hidden>
-          <svg viewBox="0 0 100 120" className="karam-arch absolute -top-4 left-1 h-[106px] w-[88px]">
-            <g fill="none" stroke="#e9c46a" strokeLinecap="round">
-              <path d="M10,118 V52 C10,30 30,18 50,4 C70,18 90,30 90,52 V118" strokeWidth="1.4" opacity=".7" />
-              <path d="M17,118 V55 C17,36 34,25 50,13 C66,25 83,36 83,55 V118" strokeWidth=".8" opacity=".45" />
-              <path d="M50,4 V-2 M46,0 h8" strokeWidth="1.2" opacity=".7" />
-              <path d="M30,40 c6,-6 14,-6 20,-14 c6,8 14,8 20,14" strokeWidth=".8" opacity=".4" />
-            </g>
-          </svg>
-          <span className="karam-bob absolute left-[11px] top-3 block w-[70px]">
-            <img src="/cloud/cloud-only.webp" alt="" className="karam-cloud-tile block w-full" />
-            <span className="absolute inset-x-0 top-[78%] flex justify-center gap-2.5">
-              {[0, 1, 2].map((i) => <i key={i} className="karam-drop" style={{ animationDelay: `${i * 0.45}s` }} />)}
-            </span>
-          </span>
-          <svg viewBox="0 0 70 80" className="absolute -left-[7px] top-[38px] h-[80px] w-[70px] overflow-visible">
-            {Array.from({ length: 13 }, (_, i) => { const t = i / 12; const x = (1 - t) * (1 - t) * 6 + 2 * (1 - t) * t * 2 + t * t * 60; const y = (1 - t) * (1 - t) * 2 + 2 * (1 - t) * t * 66 + t * t * 66; return <circle key={i} cx={x} cy={y} r="3.4" fill="url(#tileBead)" />; })}
-            <defs><radialGradient id="tileBead" cx="35%" cy="30%" r="70%"><stop offset="0%" stopColor="#fff6d0" /><stop offset="60%" stopColor="#e3bd5e" /><stop offset="100%" stopColor="#9c7020" /></radialGradient></defs>
-          </svg>
-          {[[22, 22], [80, 58]].map(([l, t], i) => <i key={i} className="karam-spark" style={{ left: `${l}%`, top: `${t}%`, animationDelay: `${i * 0.9}s` }} />)}
-        </span>
-        <span className="karam-shine pointer-events-none absolute inset-0 overflow-hidden rounded-3xl" aria-hidden />
+        <span className="karam-shine pointer-events-none absolute inset-0 overflow-hidden rounded-[22px]" aria-hidden />
       </Link>
     </section>
   );
