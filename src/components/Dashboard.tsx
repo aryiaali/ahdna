@@ -19,6 +19,7 @@ import { READ_SLUGS, TEXTS } from "@/lib/texts";
 import { griefNow, mawlidNow, upcoming } from "@/lib/occasions";
 import { TYPE_COLOR, inDaysLabel } from "./Occasions";
 import Link from "./Link";
+import { useForced } from "@/lib/black";
 import { useEffect, useMemo, useState } from "react";
 
 const COLOR = { ashura: "var(--ashura)", ahd: "var(--ahd)", zahra: "var(--zahra)", layl: "var(--layl)" } as const;
@@ -46,8 +47,12 @@ export default function Dashboard() {
   useMinute();
   const live = mawlidNow(today, settings.hijriOffset);
   const preview = !live && previewMawlid ? soon.find((o) => o.type === "joy" && isMawlid(o.title)) : undefined;
-  const mawlid = live?.occ ?? preview;
-  const mawlidEve = live?.eve ?? false;
+  // الضغط على مناسبة مولد بصفحة المناسبات يطلّع تهنئتها هنا بعد
+  const forced = useForced();
+  const tappedDay = forced.startsWith("m|d:") ? forced.slice(4) : "";
+  const tapped = useMemo(() => (tappedDay ? upcoming(today, settings.hijriOffset, 366).find((o) => o.day === tappedDay && o.type === "joy" && isMawlid(o.title)) : undefined), [tappedDay, today, settings.hijriOffset]);
+  const mawlid = tapped ?? live?.occ ?? preview;
+  const mawlidEve = tapped ? false : live?.eve ?? false;
   const [previewGrief, setPreviewGrief] = useState(false);
   useEffect(() => { try { setPreviewGrief(sessionStorage.getItem("ahdna:mood") === "grief"); } catch {} }, []);
   const griefLive = griefNow(today, settings.hijriOffset);
@@ -122,7 +127,7 @@ export default function Dashboard() {
                 <p className="mt-0.5 text-[0.72rem] text-[#f1d79a]/90 sm:text-xs">أسعد الله أيامكم بالمولد المبارك</p>
                 <p className="mt-2 flex flex-wrap justify-center gap-1.5">
                   <span className="chip bg-[#e9bd52] text-[#3a2a08]">مناسبة مباركة</span>
-                  <span className="chip border border-[#e9bd52]/60 text-[#f1d79a]">{mawlidEve ? "ليلة المولد" : "عيد اليوم"}</span>
+                  <span className="chip border border-[#e9bd52]/60 text-[#f1d79a]">{mawlidEve ? "ليلة المولد" : tapped && tapped.inDays > 0 ? inDaysLabel(tapped.inDays) : "عيد اليوم"}</span>
                 </p>
               </div>
               <img src="/mawlid/shrine.svg" alt="" className="relative z-[1] w-[40%] max-w-[200px] shrink-0 self-center" />
