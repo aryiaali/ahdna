@@ -6,6 +6,7 @@ import Link from "./Link";
 import { addDays, fmtDay, fmtNum, fromKey } from "@/lib/dates";
 import { HIJRI_MONTHS, TYPE_LABEL, hijriOf, upcoming, type OccasionType } from "@/lib/occasions";
 import { amaalOf } from "@/lib/amaal";
+import { blackOn, setBlack, toggleBlack } from "@/lib/black";
 
 const WEEK = ["السبت", "الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة"];
 const CELL: Record<OccasionType, string> = {
@@ -65,7 +66,7 @@ export default function HijriCalendar({ today, offset }: { today: string; offset
         {WEEK.map((w) => <small key={w} className="pb-1 text-[11px] text-mute">{w.replace("ال", "")}</small>)}
         {Array.from({ length: lead }, (_, i) => <span key={"e" + i} />)}
         {info.map((x, i) => (
-          <button key={x.d} onClick={() => setSel(x.d)} aria-pressed={sel === x.d}
+          <button key={x.d} onClick={() => { setSel(x.d); if (x.type === "grief") toggleBlack("d:" + x.d); else if (blackOn().startsWith("d:")) setBlack(null); }} aria-pressed={sel === x.d}
             aria-label={`${fmtNum(i + 1)} ${HIJRI_MONTHS[h.m - 1]}${x.os.length ? "، " + x.os.map((o) => o.title).join("، ") : ""}`}
             className={`relative grid aspect-square place-items-center rounded-xl text-center leading-none transition ${x.type ? CELL[x.type] : "bg-empty/50"} ${sel === x.d ? "outline outline-2 outline-offset-1 outline-ink" : ""} ${x.d === today ? "font-bold" : ""}`}>
             <span>

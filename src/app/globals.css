@@ -391,3 +391,30 @@ body { background: var(--bg); color: var(--ink); overflow-x: clip; }
 .nav-tile { opacity: .68; filter: saturate(.7); margin-top: -2px; }
 .nav-tile.on { opacity: 1; filter: drop-shadow(0 0 7px rgb(236 201 109 / .55)); transform: scale(1.08); }
 :root:not([data-mood]) .karam-tile { border-color: rgb(236 201 109 / .5); }
+
+/* ===== ثيم العزاء: نفس التصميم الأساسي بالأسود والذهبي والأحمر (بالضغط على يوم شهادة أو وفاة) ===== */
+:root[data-black] {
+  --bg: #0a0a0a; --card: #151313; --ink: #f1e9d6; --mute: #b3a89a; --line: #3a2a26; --empty: #1c1717;
+  --band: #0d0b0b; --band-ink: #f3ecd8; --band-mute: #c9b27a;
+  --ashura: #d23a3a; --ahd: #d9b45a; --zahra: #c9a24a; --layl: #c98a8a;
+  background: #070707;
+}
+:root[data-black] body { background: radial-gradient(40rem 26rem at 50% 0%, #2a0d0d 0%, transparent 65%), linear-gradient(180deg, #110c0c 0%, #0b0a0a 45%, #070707 100%) fixed; }
+:root[data-black] .bg-band { background: linear-gradient(180deg, rgb(14 10 10 / .9), rgb(22 14 14 / .6)); border-bottom: 1px solid rgb(190 40 40 / .35); }
+:root[data-black] .card, :root[data-black] .amaal-box {
+  background: linear-gradient(160deg, rgb(40 30 28 / .6) 0%, rgb(16 13 13 / .85) 100%);
+  border: 1px solid rgb(233 200 120 / .22);
+}
+:root[data-black] .amaal-box.lux-hi {
+  background: linear-gradient(160deg, rgb(110 30 30 / .45) 0%, rgb(40 22 20 / .75) 60%, rgb(16 13 13 / .9) 100%);
+  border: 1.5px solid rgb(236 201 109 / .75);
+  box-shadow: 0 0 0 1px rgb(200 40 40 / .25), 0 0 22px -4px rgb(210 50 50 / .5), inset 0 1px 0 rgb(255 240 200 / .1);
+}
+:root[data-black] .lux-occ { border: 1.5px solid rgb(236 201 109 / .7); background: linear-gradient(90deg, rgb(180 30 30 / .22), rgb(236 201 109 / .05)); box-shadow: 0 0 18px -4px rgb(210 50 50 / .55); }
+:root[data-black] .lux-member { background: rgb(26 18 18 / .75); border: 1px solid rgb(233 200 120 / .3); }
+:root[data-black] .lux-ring { box-shadow: 0 0 0 2px #d9b45a, 0 0 12px rgb(200 40 40 / .5); }
+:root[data-black] nav[aria-label="التنقل"] { background: rgb(8 7 7 / .94); border-top: 1px solid rgb(190 40 40 / .4); }
+:root[data-black] nav[aria-label="التنقل"] a[aria-current="page"]::before { background: linear-gradient(90deg, transparent, #c62828, #ecc96d, #c62828, transparent); }
+:root[data-black] .nav-tile.on { filter: drop-shadow(0 0 7px rgb(210 50 50 / .6)); }
+:root[data-black] input, :root[data-black] textarea, :root[data-black] select { background-color: #151212; color: #f1e9d6; }
+.black-on { background: linear-gradient(90deg, rgb(180 30 30 / .25), transparent); box-shadow: inset -3px 0 0 #c62828; }

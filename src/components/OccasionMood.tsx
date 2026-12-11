@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useApp } from "./AppData";
 import { occasionNow } from "@/lib/occasions";
+import { EVT, blackOn } from "@/lib/black";
 
 /** يتحدّث كل دقيقة عشان الثيم يتغيّر وحده أول ما تدخل ليلة المولد */
 export function useMinute() {
@@ -36,18 +37,26 @@ export default function OccasionMood() {
   const tick = useMinute();
   const [mood, setMood] = useState("");
   const petals = usePetals();
+  const [black, setBlackState] = useState("");
+  useEffect(() => {
+    const on = () => setBlackState(blackOn());
+    on(); window.addEventListener(EVT, on);
+    return () => window.removeEventListener(EVT, on);
+  }, []);
   useEffect(() => {
     const cur = occasionNow(today, settings.hijriOffset);
     let m: string = cur ? cur.kind : "";
     // للمعاينة: ?mood=mawlid أو joy أو grief
     try { const q = new URLSearchParams(location.search).get("mood"); if (q && ["mawlid", "joy", "grief", "none"].includes(q)) { sessionStorage.setItem("ahdna:mood", q); } const f = sessionStorage.getItem("ahdna:mood"); if (f) m = f === "none" ? "" : f; } catch {}
     const el = document.documentElement;
+    // ثيم العزاء يلبس نفس التصميم الأساسي بالأسود والذهبي والأحمر، فيغطّي ثيم المناسبة
+    if (black) { m = ""; el.dataset.black = "1"; } else delete el.dataset.black;
     if (m) el.dataset.mood = m; else delete el.dataset.mood;
     const meta = document.querySelector('meta[name="theme-color"]');
     const dark = matchMedia("(prefers-color-scheme: dark)").matches;
-    if (meta) meta.setAttribute("content", m === "grief" ? "#123528" : m === "mawlid" ? (dark ? "#082e22" : "#0d4a35") : m === "joy" ? (dark ? "#a8730c" : "#f6b928") : "#0f3a2c");
+    if (meta) meta.setAttribute("content", black ? "#0a0a0a" : m === "grief" ? "#123528" : m === "mawlid" ? (dark ? "#082e22" : "#0d4a35") : m === "joy" ? (dark ? "#a8730c" : "#f6b928") : "#0f3a2c");
     setMood(m);
-  }, [today, settings.hijriOffset, tick]);
+  }, [today, settings.hijriOffset, tick, black]);
   if (mood !== "mawlid" || petals === "off") return null;
   return (
     <div className={`mawlid-petals${petals === "fade" ? " fading" : ""}`} aria-hidden>

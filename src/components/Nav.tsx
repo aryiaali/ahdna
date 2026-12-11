@@ -4,6 +4,7 @@ import Link from "./Link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { useUnread } from "./MessageAlert";
+import { useBlack } from "@/lib/black";
 
 const ITEMS = [
   { href: "/", icon: "mosque", label: "الرئيسية", d: "M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z" },
@@ -17,6 +18,7 @@ const ITEMS = [
 export default function Nav() {
   const path = usePathname();
   const unread = useUnread();
+  const dir = useBlack() ? "set-black" : "set";
   // الآيباد (تقسيم الشاشة، تكبير النافذة، الكيبورد) أحياناً يخلي الشريط الثابت فوق نص الشاشة
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -75,7 +77,7 @@ export default function Nav() {
                 aria-current={on ? "page" : undefined}
                 className={`relative flex min-h-16 flex-col items-center justify-center gap-0.5 pt-1 text-[11px] ${on ? "text-ink" : "text-mute"}`}
               >
-<img src={`/lux/set/${it.icon}.webp`} alt="" aria-hidden className={`nav-tile h-9 w-9 transition ${on ? "on" : ""}`} />
+<img src={`/lux/${dir}/${it.icon}.webp`} alt="" aria-hidden className={`nav-tile h-9 w-9 transition ${on ? "on" : ""}`} />
                 {it.label}
                 {it.href === "/support" && unread && <span className="absolute top-1.5 h-3.5 w-3.5 translate-x-3 rounded-full border-2 border-card bg-ashura" aria-label="رسالة جديدة" />}
               </Link>
