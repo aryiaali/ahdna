@@ -440,3 +440,4 @@ body { background: var(--bg); color: var(--ink); overflow-x: clip; }
 @keyframes mourn { 0%,100% { opacity: .55; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { :root[data-black] body::before { animation: none; opacity: .8; } }
 :root[data-black] .font-serif { text-shadow: 0 2px 10px rgb(0 0 0 / .8); }
+.mawlid-on { background: linear-gradient(90deg, rgb(247 201 72 / .22), transparent); box-shadow: inset -3px 0 0 #e0a800; }

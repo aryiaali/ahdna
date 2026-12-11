@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useApp } from "./AppData";
 import HijriCalendar from "./HijriCalendar";
-import { EVT, blackOn, toggleBlack } from "@/lib/black";
+import { forcedFor, toggleForced, useForced } from "@/lib/black";
 import { fmtDay, fmtNum } from "@/lib/dates";
 import { HIJRI_MONTHS, TYPE_LABEL, hijriLabel, hijriOf, upcoming, type DatedOccasion, type OccasionType } from "@/lib/occasions";
 
@@ -30,8 +30,7 @@ export default function Occasions() {
   const offset = settings.hijriOffset;
   const [filter, setFilter] = useState<(typeof FILTERS)[number]["key"]>("all");
   const [saving, setSaving] = useState(false);
-  const [black, setBlackId] = useState("");
-  useEffect(() => { const on = () => setBlackId(blackOn()); on(); window.addEventListener(EVT, on); return () => window.removeEventListener(EVT, on); }, []);
+  const forced = useForced();
 
   const list = useMemo(() => upcoming(today, offset, 365), [today, offset]);
   const shown = filter === "all" ? list : list.filter((o) => o.type === filter);
@@ -106,9 +105,9 @@ export default function Occasions() {
           <section key={g.key} className="mt-7">
             <h2 className="font-serif text-2xl font-bold">{g.title}</h2>
             <ul className="mt-2 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-card">
-              {g.items.map((o) => (
-                <li key={o.title + o.day} className={`flex items-start gap-4 px-4 py-3 ${o.type === "grief" ? "cursor-pointer select-none transition" : ""} ${o.type === "grief" && black === "d:" + o.day ? "black-on" : ""}`}
-                  {...(o.type === "grief" ? { role: "button", tabIndex: 0, "aria-pressed": black === "d:" + o.day, onClick: () => toggleBlack("d:" + o.day), onKeyDown: (e: React.KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleBlack("d:" + o.day); } } } : {})}>
+              {g.items.map((o) => { const k = forcedFor(o); const on = !!k && forced === `${k}|d:${o.day}`; const t = () => k && toggleForced(k, "d:" + o.day); return (
+                <li key={o.title + o.day} className={`flex items-start gap-4 px-4 py-3 ${k ? "cursor-pointer select-none transition" : ""} ${on ? (k === "g" ? "black-on" : "mawlid-on") : ""}`}
+                  {...(k ? { role: "button", tabIndex: 0, "aria-pressed": on, onClick: t, onKeyDown: (e: React.KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); t(); } } } : {})}>
                   <div className="w-12 shrink-0 text-center leading-tight">
                     <b className="block text-2xl font-semibold" style={{ color: TYPE_COLOR[o.type] }}>{fmtNum(o.hijri.d)}</b>
                     <small className="text-xs text-mute">{HIJRI_MONTHS[o.hijri.m - 1].replace("شهر ", "")}</small>
@@ -123,7 +122,7 @@ export default function Occasions() {
                   </div>
                   <span className={`shrink-0 whitespace-nowrap text-sm ${o.inDays === 0 ? "font-semibold" : "text-mute"}`}>{inDaysLabel(o.inDays)}</span>
                 </li>
-              ))}
+              ); })}
             </ul>
           </section>
         ))}

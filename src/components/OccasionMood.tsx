@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useApp } from "./AppData";
 import { occasionNow } from "@/lib/occasions";
-import { EVT, blackOn } from "@/lib/black";
+import { useForced } from "@/lib/black";
 
 /** يتحدّث كل دقيقة عشان الثيم يتغيّر وحده أول ما تدخل ليلة المولد */
 export function useMinute() {
@@ -18,16 +18,16 @@ const PETALS = Array.from({ length: 12 }, (_, i) => ({
 
 /** الورد يتساقط أول دقيقة بس من فتح التطبيق، وبعدها يختفي بهدوء */
 let petalsUntil = 0;
-function usePetals() {
+function usePetals(restart = false) {
   const [phase, setPhase] = useState<"on" | "fade" | "off">("on");
   useEffect(() => {
-    if (!petalsUntil) petalsUntil = Date.now() + 60_000;
+    if (!petalsUntil || restart) petalsUntil = Date.now() + 60_000;
     const left = petalsUntil - Date.now();
     if (left <= -3000) { setPhase("off"); return; }
     const a = setTimeout(() => setPhase("fade"), Math.max(0, left));
     const b = setTimeout(() => setPhase("off"), Math.max(0, left) + 3000);
     return () => { clearTimeout(a); clearTimeout(b); };
-  }, []);
+  }, [restart]);
   return phase;
 }
 
@@ -36,13 +36,8 @@ export default function OccasionMood() {
   const { today, settings } = useApp();
   const tick = useMinute();
   const [mood, setMood] = useState("");
-  const petals = usePetals();
-  const [black, setBlackState] = useState("");
-  useEffect(() => {
-    const on = () => setBlackState(blackOn());
-    on(); window.addEventListener(EVT, on);
-    return () => window.removeEventListener(EVT, on);
-  }, []);
+  const forced = useForced();
+  const black = forced.startsWith("g|");
   useEffect(() => {
     const cur = occasionNow(today, settings.hijriOffset);
     let m: string = cur ? cur.kind : "";
@@ -51,13 +46,22 @@ export default function OccasionMood() {
     const el = document.documentElement;
     // ثيم العزاء يلبس نفس التصميم الأساسي بالأسود والذهبي والأحمر، فيغطّي ثيم المناسبة
     if (black) { m = ""; el.dataset.black = "1"; } else delete el.dataset.black;
+    // الضغط على مناسبة مولد يلبّس تصميم المولد
+    if (forced.startsWith("m|")) m = "mawlid";
     if (m) el.dataset.mood = m; else delete el.dataset.mood;
     const meta = document.querySelector('meta[name="theme-color"]');
     const dark = matchMedia("(prefers-color-scheme: dark)").matches;
     if (meta) meta.setAttribute("content", black ? "#050505" : m === "grief" ? "#123528" : m === "mawlid" ? (dark ? "#082e22" : "#0d4a35") : m === "joy" ? (dark ? "#a8730c" : "#f6b928") : "#0f3a2c");
     setMood(m);
-  }, [today, settings.hijriOffset, tick, black]);
-  if (mood !== "mawlid" || petals === "off") return null;
+  }, [today, settings.hijriOffset, tick, black, forced]);
+  if (mood !== "mawlid") return null;
+  return <Petals key={forced} restart={forced.startsWith("m|")} />;
+}
+
+/** الورد: أول دقيقة من فتح التطبيق، أو أول دقيقة بعد الضغط على مناسبة مولد */
+function Petals({ restart }: { restart: boolean }) {
+  const petals = usePetals(restart);
+  if (petals === "off") return null;
   return (
     <div className={`mawlid-petals${petals === "fade" ? " fading" : ""}`} aria-hidden>
       {PETALS.map((p, i) => (
