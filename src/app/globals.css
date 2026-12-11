@@ -423,8 +423,6 @@ body { background: var(--bg); color: var(--ink); overflow-x: clip; }
 :root[data-black] .lux-occ { box-shadow: 0 0 12px -6px rgb(138 3 3 / .75); }
 :root[data-black] .amaal-box.lux-hi { box-shadow: 0 0 14px -6px rgb(138 3 3 / .75); }
 :root[data-black] .lux-lantern { filter: drop-shadow(0 0 6px rgb(240 190 90 / .7)); }
-:root[data-black] .karam-shine, :root[data-black] .karam-spark { display: none; }
-:root[data-black] .karam-halo { opacity: .35 !important; }
 :root[data-black] nav[aria-label="التنقل"] a[aria-current="page"] { color: #ecc463; text-shadow: 0 0 8px rgb(236 196 99 / .45); }
 :root[data-black] .lux-icon img, :root[data-black] .nav-tile, :root[data-black] img[src*="karam-tile-black"] { filter: saturate(1.1) contrast(1.05); }
 /* عزاء: إحساس حزن عميق — ظلمة على الأطراف وشفق دمي خافت ينبض ببطء من فوق */
@@ -451,3 +449,17 @@ body { background: var(--bg); color: var(--ink); overflow-x: clip; }
 .banner-petals i { position: absolute; top: -20px; width: 13px; height: 13px; background-size: contain; background-repeat: no-repeat; opacity: .85; animation: banner-fall linear infinite; }
 @keyframes banner-fall { 0% { transform: translate3d(0, -20px, 0) rotate(0); } 50% { transform: translate3d(12px, 110px, 0) rotate(180deg); } 100% { transform: translate3d(-6px, 240px, 0) rotate(360deg); opacity: .25; } }
 @media (prefers-reduced-motion: reduce) { .banner-petals { display: none; } }
+
+/* ستائر بطاقة التعزية: تتحرك كأن الهواء يحرّكها */
+.grief-banner .curtain { transform-origin: 50% 0; animation: curtain-wind 6.5s ease-in-out infinite; }
+.grief-banner .curtain.right-0 { animation-duration: 7.3s; animation-delay: -2.4s; }
+@keyframes curtain-wind {
+  0%, 100% { transform: rotate(0deg) skewX(0deg) scaleY(1); }
+  20% { transform: rotate(3.5deg) skewX(-5deg) scaleY(1.015); }
+  35% { transform: rotate(1deg) skewX(-1.5deg) scaleY(.99); }
+  55% { transform: rotate(4.5deg) skewX(-6deg) scaleY(1.02); }
+  75% { transform: rotate(-1.2deg) skewX(2deg) scaleY(1); }
+}
+@media (prefers-reduced-motion: reduce) { .grief-banner .curtain { animation: none; } }
+/* نور الإمام في سحابة كرم بثيم العزاء: أوضح عشان يبان على الأسود */
+:root[data-black] .karam-halo { width: 96px; height: 96px; margin: -48px 0 0 -48px; background: radial-gradient(circle, rgb(255 238 180 / 1), rgb(255 214 120 / .35) 45%, rgb(255 210 120 / 0) 72%); }
