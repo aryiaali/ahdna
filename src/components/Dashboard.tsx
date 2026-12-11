@@ -51,13 +51,15 @@ export default function Dashboard() {
   const forced = useForced();
   const tappedDay = forced.startsWith("m|d:") ? forced.slice(4) : "";
   const tapped = useMemo(() => (tappedDay ? upcoming(today, settings.hijriOffset, 366).find((o) => o.day === tappedDay && o.type === "joy" && isMawlid(o.title)) : undefined), [tappedDay, today, settings.hijriOffset]);
-  const mawlid = tapped ?? live?.occ ?? preview;
+  const tappedGriefDay = forced.startsWith("g|d:") ? forced.slice(4) : "";
+  const tappedGrief = useMemo(() => (tappedGriefDay ? upcoming(today, settings.hijriOffset, 366).find((o) => o.day === tappedGriefDay && o.type === "grief") : undefined), [tappedGriefDay, today, settings.hijriOffset]);
+  const mawlid = tappedGrief ? undefined : tapped ?? live?.occ ?? preview;
   const mawlidEve = tapped ? false : live?.eve ?? false;
   const [previewGrief, setPreviewGrief] = useState(false);
   useEffect(() => { try { setPreviewGrief(sessionStorage.getItem("ahdna:mood") === "grief"); } catch {} }, []);
   const griefLive = griefNow(today, settings.hijriOffset);
-  const griefEve = griefLive?.eve ?? false;
-  const grief = griefLive?.occ ?? (previewGrief ? soon.find((o) => o.type === "grief") : undefined);
+  const griefEve = tappedGrief ? false : griefLive?.eve ?? false;
+  const grief = tapped ? undefined : tappedGrief ?? griefLive?.occ ?? (previewGrief ? soon.find((o) => o.type === "grief") : undefined);
   const next = soon.find((o) => o.inDays > 0);
   const sum = (k: "ashura" | "ahd") => ids.reduce((s, id) => s + totals(index, id, k).times, 0);
 
@@ -109,7 +111,7 @@ export default function Dashboard() {
                 <p className="gold mt-0.5 whitespace-nowrap font-serif text-[1.3rem] font-bold leading-tight sm:text-3xl">{/وفاة/.test(grief.title) ? "ذكرى الوفاة الأليمة" : "ذكرى الاستشهاد الأليم"}</p>
                 <p className="mt-1.5 text-[0.8rem] leading-snug text-[#f5ecd4]">{griefEve ? `ليلة ${grief.title}` : grief.title}</p>
                 <p className="mt-0.5 text-[0.72rem] leading-snug text-[#d8bf7a]/90">أعظم الله أجورنا وأجوركم بهذا المصاب الجلل</p>
-                <p className="mt-2"><span className="chip">عزاء ومواساة</span></p>
+                <p className="mt-2 flex flex-wrap justify-center gap-1.5"><span className="chip">عزاء ومواساة</span>{tappedGrief && tappedGrief.inDays > 0 && <span className="chip">{inDaysLabel(tappedGrief.inDays)}</span>}</p>
               </div>
             </section>
           )}

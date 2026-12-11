@@ -441,3 +441,7 @@ body { background: var(--bg); color: var(--ink); overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) { :root[data-black] body::before { animation: none; opacity: .8; } }
 :root[data-black] .font-serif { text-shadow: 0 2px 10px rgb(0 0 0 / .8); }
 .mawlid-on { background: linear-gradient(90deg, rgb(247 201 72 / .22), transparent); box-shadow: inset -3px 0 0 #e0a800; }
+/* بطاقة التعزية بثيم العزاء: سوداء بإطار ذهبي ولمعة دمية */
+:root[data-black] .grief-banner { background: linear-gradient(160deg, #140606 0%, #0a0505 60%, #050303 100%); border-color: rgb(232 192 96 / .9); box-shadow: 0 0 0 1px rgb(138 3 3 / .6), 0 0 26px -6px rgb(138 3 3 / .8), 0 14px 30px -16px #000; }
+:root[data-black] .grief-banner .scene { filter: saturate(.6) brightness(.75) sepia(.25) hue-rotate(-20deg); }
+:root[data-black] .grief-banner .chip { border-color: rgb(138 3 3 / .9); background: rgb(110 3 3 / .35); color: #ecc463; }
