@@ -34,13 +34,14 @@ export default function FiqhClass() {
   const [err, setErr] = useState("");
   const [open, setOpen] = useState<number | null>(null);
   const [mode, setMode] = useState<"read" | "quiz" | "done">("read");
+  const [k, setK] = useState(0); // المسألة المفتوحة في الدرس
   const { me, members } = useApp();
   const { all, mine, save } = useClassScores();
   const others = members.filter((p) => p.id !== me.id);
 
   useEffect(() => { fetch("/class/fiqh.json").then((r) => r.json()).then(setData).catch(() => setErr("تعذّر فتح الكلاس، تأكَّد من اتصالك بالإنترنت")); }, []);
   useEffect(() => {
-    const read = () => { const m = /^#(\d+)$/.exec(location.hash); setOpen(m ? Number(m[1]) : null); setMode("read"); };
+    const read = () => { const m = /^#(\d+)$/.exec(location.hash); setOpen(m ? Number(m[1]) : null); setMode("read"); setK(0); };
     read(); window.addEventListener("hashchange", read); return () => window.removeEventListener("hashchange", read);
   }, []);
 
@@ -93,19 +94,29 @@ export default function FiqhClass() {
         {lesson && mode === "read" && (
           <>
             <p className="text-center text-sm text-mute">{lesson.sub} · {ar(lesson.masail.length)} مسائل</p>
-            <div className="mt-4 grid gap-3">
-              {lesson.masail.map((m) => (
-                <article key={m.n} className="card p-4 font-serif text-lg leading-[1.9]">
-                  <small className="mb-1 block font-sans text-xs text-ahd">مسألة {ar(m.n)}</small>
-                  <MasalaText m={m} />
-                </article>
+            {/* مسألة مسألة */}
+            <div className="mt-3 flex justify-center gap-1.5" aria-hidden>
+              {lesson.masail.map((m, j) => (
+                <button key={m.n} onClick={() => setK(j)} tabIndex={-1} className={`h-2 rounded-full transition-all ${j === k ? "w-6 bg-ahd" : j < k ? "w-2 bg-ahd/60" : "w-2 bg-empty"}`} />
               ))}
             </div>
-            <button onClick={() => { setMode("quiz"); window.scrollTo(0, 0); }} className="btn-solid mt-6 w-full py-3 text-lg">ابدأ الاختبار · {ar(lesson.qs.length)} أسئلة · {ar(100)} نقطة</button>
+            {(() => { const m = lesson.masail[Math.min(k, lesson.masail.length - 1)]; return (
+              <article key={m.n} className="card mt-4 p-5 font-serif text-xl leading-[1.95]">
+                <small className="mb-2 flex justify-between font-sans text-xs text-ahd"><span>مسألة {ar(m.n)}</span><span className="text-mute">{ar(k + 1)} من {ar(lesson.masail.length)}</span></small>
+                <MasalaText m={m} />
+              </article>
+            ); })()}
+            <div className="mt-5 flex gap-2">
+              {k > 0 && <button onClick={() => { setK(k - 1); window.scrollTo(0, 0); }} className="btn flex-1 py-3">→ السابقة</button>}
+              {k < lesson.masail.length - 1
+                ? <button onClick={() => { setK(k + 1); window.scrollTo(0, 0); }} className="btn-solid flex-[2] py-3 text-lg">المسألة التالية ←</button>
+                : <button onClick={() => { setMode("quiz"); window.scrollTo(0, 0); }} className="btn-solid flex-[2] py-3 text-lg">ابدأ الاختبار · {ar(100)} نقطة</button>}
+            </div>
+            {k < lesson.masail.length - 1 && <button onClick={() => { setMode("quiz"); window.scrollTo(0, 0); }} className="mt-3 w-full text-center text-sm text-mute underline">قرأت الدرس، ابدأ الاختبار مباشرة</button>}
           </>
         )}
 
-        {lesson && mode === "quiz" && <Quiz lesson={lesson} group={members.length > 1 ? members.map((p) => ({ p, s: all[p.id]?.[lesson.id] ?? -1 })) : null} meId={me.id} onDone={(score) => { save(lesson.id, score); }} onRead={() => { setMode("read"); window.scrollTo(0, 0); }} next={data && open !== null && open < data.lessons.length - 1 ? () => { location.hash = `#${open + 1}`; window.scrollTo(0, 0); } : null} />}
+        {lesson && mode === "quiz" && <Quiz lesson={lesson} group={members.length > 1 ? members.map((p) => ({ p, s: all[p.id]?.[lesson.id] ?? -1 })) : null} meId={me.id} onDone={(score) => { save(lesson.id, score); }} onRead={() => { setK(0); setMode("read"); window.scrollTo(0, 0); }} next={data && open !== null && open < data.lessons.length - 1 ? () => { location.hash = `#${open + 1}`; window.scrollTo(0, 0); } : null} />}
       </div>
     </main>
   );
