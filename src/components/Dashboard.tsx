@@ -33,7 +33,9 @@ export default function Dashboard() {
   const now = new Date();
   const tw = tawassulWeek(today);
   const tawassulDone = Array.from({ length: diffDays(today, tw.start) + 1 }, (_, i) => addDays(tw.start, i)).some((d) => countOn(index, me.id, "tawassul", d) > 0);
-  const tawassulNight = (now.getDay() === 2 && now.getHours() >= 15) || (now.getDay() === 3 && now.getHours() < 5);
+  // دعاء التوسل: يطلع الثلاثاء من أوله لين فجر الأربعاء
+  const tawassulDay = now.getDay() === 2 || (now.getDay() === 3 && now.getHours() < 5);
+  const tawassulNight = (now.getDay() === 2 && now.getHours() >= 15) || now.getDay() === 3;
   const ids = members.map((m) => m.id);
   // المسبحة والجدول: شخصين مع بعض، وفي المجموعات الأكبر كل واحد يشوف نفسه (المنصة فيها الكل)
   const pair = members.length === 2 ? members : [me];
@@ -182,12 +184,12 @@ export default function Dashboard() {
 
       <section className="mx-auto max-w-5xl px-4 pt-8">
         <h2 className="h2">اليوم</h2>
-        {/* ليلة الأربعاء: الثلاثاء من العصر لين فجر الأربعاء */}
-        {tawassulNight && (
+        {/* دعاء التوسل: كل ثلاثاء، ولين فجر الأربعاء */}
+        {tawassulDay && (
           <Link href="/read/tawassul" className="mt-3 flex items-center gap-4 rounded-2xl border-2 border-ahd bg-card p-4">
             <img src="/icons/tawassul.png" alt="" className="h-16 w-16 shrink-0 rounded-2xl shadow-md" />
             <span className="flex-1">
-              <b className="block font-serif text-2xl">الليلة ليلة الأربعاء</b>
+              <b className="block font-serif text-2xl">{tawassulNight ? "الليلة ليلة الأربعاء" : "اليوم الثلاثاء: دعاء التوسل"}</b>
               <small className="text-mute">{tawassulDone ? `✓ قرأتَ دعاء التوسل هذا الأسبوع، ولك ${fmtNum(POINTS.tawassul)} نقطة` : `يُستحَبّ فيها دعاء التوسل، اقرأه ولك ${fmtNum(POINTS.tawassul)} نقطة`}</small>
             </span>
             <span className="text-ahd" aria-hidden>←</span>
