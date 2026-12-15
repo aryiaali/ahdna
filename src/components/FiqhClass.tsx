@@ -191,7 +191,7 @@ function Flow({ num, lesson, group, meId, onDone, onPractice, again, next }: { n
   const nextLabel = i + 1 < steps.length ? ("q" in steps[i + 1] ? "سؤال على المسألة ←" : "المسألة التالية ←") : "إلى الاختبار الشامل ←";
   const cur = "q" in st ? st.q.m : st.m.n;
   return (
-    <DarsFrame lesson={lesson} num={num} pts={pts} cur={cur} tag={"q" in st ? "سؤال المسألة" : "مسائل اليوم"}
+    <DarsFrame lesson={lesson} num={num} pts={pts} best={group?.find((g) => g.p.id === meId)?.s ?? -1} cur={cur} tag={"q" in st ? "سؤال المسألة" : "مسائل اليوم"}
       dots={<div className="flex flex-wrap justify-center gap-1.5" aria-hidden>
         {steps.map((x, j) => <span key={j} className={`h-2 rounded-full ${"q" in x ? "w-2" : "w-4"} ${j === i ? "bg-ahd" : j < i ? "bg-ahd/50" : "bg-white/15"}`} />)}
       </div>}>
@@ -246,7 +246,9 @@ function Flow({ num, lesson, group, meId, onDone, onPractice, again, next }: { n
 }
 
 /** إطار «درس اليوم» (تصميم آريا): لوحة العنوان، المحراب والمصحف، لوحة المسائل، ودرجة التمارين */
-function DarsFrame({ lesson, num, pts, cur, tag, dots, children }: { lesson: Lesson; num: number; pts: number; cur: number; tag: string; dots: React.ReactNode; children: React.ReactNode }) {
+const Corners = () => <>{["tl", "tr", "bl", "br"].map((c) => <i key={c} className={`dars-c ${c}`} aria-hidden />)}</>;
+
+function DarsFrame({ lesson, num, pts, best, cur, tag, dots, children }: { best: number; lesson: Lesson; num: number; pts: number; cur: number; tag: string; dots: React.ReactNode; children: React.ReactNode }) {
   const today = lessonOf(todayKey()).id === lesson.id;
   const at = lesson.masail.findIndex((m) => m.n === cur);
   return (
@@ -255,22 +257,27 @@ function DarsFrame({ lesson, num, pts, cur, tag, dots, children }: { lesson: Les
         <span className="dars-chip">الفقه للمغتربين</span>
         <span className="dars-chip">{today ? "أحكام اليوم" : `الدرس ${ar(num + 1)}`}</span>
       </div>
-      <div className="dars-plaque mt-4">
-        <p className="dars-gold font-serif text-4xl font-bold leading-tight">{today ? "درسُ اليوم" : "درسُ الفقه"}</p>
-        <p className="mt-1 text-xs text-[#e9d79c]">الفقه للمغتربين</p>
-        <p className="font-serif text-xl font-bold text-[#f6ecd0]">{lesson.t}</p>
+      <div className="dars-arch mt-3">
+        <img src="/class/wing.webp" alt="" className="wing l" />
+        <div className="mid">
+          <p className="dars-gold font-serif text-4xl font-bold leading-tight">{today ? "درسُ اليوم" : "درسُ الفقه"}</p>
+          <p className="mt-1 flex items-center justify-center gap-2 font-serif text-lg font-bold text-[#f1dfa6]"><span className="h-px w-6 bg-[#d4af5a]/70" />{lesson.t}<span className="h-px w-6 bg-[#d4af5a]/70" /></p>
+        </div>
+        <img src="/class/wing.webp" alt="" className="wing r" />
       </div>
 
-      <div className="mt-6 grid items-start gap-7 md:grid-cols-[minmax(0,1fr)_15rem]">
+      <div className="mt-6 grid items-start gap-7 md:grid-cols-[minmax(0,1fr)_18rem]">
         <div className="grid gap-8">
-          <section className="dars-panel">
-            <span className="dars-tag">{tag}</span>
+          <section className="dars-panel px-5 pb-9 pt-5">
+            <Corners />
+            <p className="dars-title mb-3">{tag}</p>
             {dots}
             {children}
           </section>
-          <section className="dars-panel">
-            <span className="dars-tag">{lesson.sub.length <= 26 ? lesson.sub : "مسائل الدرس"}</span>
-            <ul className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+          <section className="dars-panel px-8 pb-8 pt-7">
+            <Corners />
+            <span className="dars-tag">مسائل الدرس</span>
+            <ul className="grid grid-cols-2 gap-x-8 gap-y-2 bg-[linear-gradient(rgb(212_175_90/.45),rgb(212_175_90/.45))] bg-[length:1px_100%] bg-center bg-no-repeat text-sm">
               {lesson.masail.map((m, j) => (
                 <li key={m.n} className={`flex items-center gap-2 ${j === at ? "font-bold text-[#f1dfa6]" : j < at ? "text-[#f3ead2]/75" : "text-[#f3ead2]/45"}`}>
                   <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${j <= at ? "bg-[#e3c06a]" : "bg-white/25"}`} />
@@ -280,14 +287,14 @@ function DarsFrame({ lesson, num, pts, cur, tag, dots, children }: { lesson: Les
             </ul>
           </section>
         </div>
-        <div className="relative order-first mx-auto w-40 md:order-none md:w-full">
+        <div className="relative order-first mx-auto w-44 md:order-none md:w-full">
           <span className="dars-glow pointer-events-none absolute inset-x-6 top-4 h-1/2 rounded-full bg-[#f6dc8c]/20 blur-2xl" aria-hidden />
           <img src="/class/mihrab.webp" alt="" className="dars-mihrab relative w-full" />
         </div>
       </div>
 
       <div className="mt-6 text-center">
-        <span className="dars-chip text-sm">درجة التمارين: <b className="text-[#ffe9a8]">{ar(pts)}</b> نقطة</span>
+        <span className="dars-chip text-sm">الدرجة والتقييم: التمارين <b className="text-[#ffe9a8]">{ar(pts)}</b>{best >= 0 && <> · الاختبار <b className="text-[#ffe9a8]">{ar(best)}/{ar(100)}</b></>}</span>
       </div>
     </div>
   );

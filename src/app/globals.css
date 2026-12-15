@@ -515,3 +515,23 @@ body { background: var(--bg); color: var(--ink); overflow-x: clip; }
 @keyframes dars-glow { 0%,100% { opacity: .55; } 50% { opacity: 1; } }
 .dars-glow { animation: dars-glow 4s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .dars-glow { animation: none; } }
+/* التصميم الثاني: زوايا مزخرفة للّوحات، ولوحة عنوان مقوّسة بجناحين */
+.dars-c { position: absolute; width: 40px; height: 40px; background: url("/class/corner.webp") 0 0 / contain no-repeat; pointer-events: none; }
+.dars-c.tl { top: 2px; left: 2px; }
+.dars-c.tr { top: 2px; right: 2px; transform: scaleX(-1); }
+.dars-c.bl { bottom: 2px; left: 2px; transform: scaleY(-1); }
+.dars-c.br { bottom: 2px; right: 2px; transform: scale(-1, -1); }
+.dars-title { display: flex; align-items: center; justify-content: center; gap: 8px; color: #f1dfa6; font-family: var(--font-serif, serif); font-weight: 700; font-size: 18px; }
+.dars-title::before, .dars-title::after { content: ""; flex: 0 1 70px; height: 1px; background: linear-gradient(90deg, transparent, rgb(var(--g) / .9)); }
+.dars-title::after { transform: scaleX(-1); }
+.dars-arch { position: relative; margin: 0 auto; max-width: 34rem; display: flex; align-items: stretch; direction: ltr; }
+.dars-arch > .mid { direction: rtl; }
+.dars-arch > .wing { width: 58px; flex: none; align-self: center; height: auto; z-index: 1; }
+.dars-arch > .wing.r { transform: scaleX(-1); }
+.dars-arch > .wing.l { margin-left: 0; margin-right: -14px; }
+.dars-arch > .wing.r { margin-right: 0; margin-left: -14px; }
+.dars-arch > .mid {
+  flex: 1; min-width: 0; text-align: center; padding: 26px 14px 12px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 130' preserveAspectRatio='none'%3E%3Cpath d='M2 44 Q110 42 170 24 Q193 16 200 2 Q207 16 230 24 Q290 42 398 44 L398 128 L2 128 Z' fill='%23164a39' stroke='%23d4af5a' stroke-width='1.6' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M8 50 Q114 48 172 31 Q192 24 200 12 Q208 24 228 31 Q286 48 392 50 L392 122 L8 122 Z' fill='none' stroke='%23d4af5a' stroke-opacity='.45' stroke-width='1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  filter: drop-shadow(0 6px 14px rgb(0 0 0 / .3));
+}
