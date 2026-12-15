@@ -1,14 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "./Link";
 import { lessonOf } from "@/lib/fiqh-lessons";
+import { useApp } from "./AppData";
+import { displayName } from "./Avatar";
+import { useClassScores } from "./useClassScores";
 
 /** درس اليوم من الكلاس (الفقه للمغتربين) في الرئيسية */
 export default function LessonToday({ today }: { today: string }) {
   const l = lessonOf(today);
-  const [best, setBest] = useState(-1);
-  useEffect(() => { try { setBest(Number(localStorage.getItem(`ahdna:class:fiqh:${l.id}`) ?? "-1")); } catch {} }, [l.id]);
+  const { me, members } = useApp();
+  const { all, mine } = useClassScores();
+  const best = mine[l.id] ?? -1;
+  const done = members.filter((p) => p.id !== me.id && (all[p.id]?.[l.id] ?? -1) >= 0);
   const ar = (n: number) => n.toLocaleString("ar-SA");
   return (
     <Link href={`/class#${l.i}`} className="mt-3 flex items-center gap-4 rounded-2xl border-2 border-ahd/60 bg-card p-4">
@@ -17,6 +21,7 @@ export default function LessonToday({ today }: { today: string }) {
         <small className="block text-xs text-ahd">درس اليوم · الفقه للمغتربين</small>
         <b className="block font-serif text-2xl leading-snug">{l.t}</b>
         <small className="text-mute">{best >= 0 ? `✓ نتيجتك ${ar(best)}/${ar(100)}، تقدر تحسّنها` : `${l.sub} · اختبار على ${ar(100)} نقطة`}</small>
+        {done.length > 0 && <small className="mt-1 block text-xs text-ahd">🏅 {done.map((p) => `${displayName(p, me.id)} ${ar(all[p.id][l.id])}`).join(" · ")}</small>}
       </span>
       <span className="text-ahd" aria-hidden>←</span>
     </Link>

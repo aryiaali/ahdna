@@ -139,6 +139,16 @@ service cloud.firestore {
         allow delete: if isMember(cid) && resource.data.uid == me();
       }
 
+      // نتائج الكلاس: مستند لكل عضو فيه أفضل نتيجة لكل درس، تشوفه المجموعة كلها
+      match /class/{uid} {
+        allow read: if isMember(cid);
+        allow create, update: if isMember(cid) && me() == uid
+          && data().keys().hasOnly(['scores', 'at'])
+          && data().scores is map && data().scores.size() <= 80
+          && data().at == request.time;
+        allow delete: if isMember(cid) && me() == uid;
+      }
+
       // هدايا الأعمال الزيادة (فوق الحد اليومي للنقاط): لمن أهدى ثوابها
       match /gifts/{id} {
         allow read: if isMember(cid);

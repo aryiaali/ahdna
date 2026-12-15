@@ -2,6 +2,10 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "./Link";
+import Avatar, { displayName } from "./Avatar";
+import { useApp } from "./AppData";
+import { useClassScores, type Scores } from "./useClassScores";
+import type { Profile } from "@/lib/types";
 
 /** الكلاس: دروس من «الفقه للمغتربين» للسيد السيستاني، وبعد كل درس اختبار بوقت على ١٠٠ نقطة */
 
@@ -13,8 +17,6 @@ type Data = { title: string; by: string; src: string; lessons: Lesson[] };
 const SECS = 45;
 const HINT_COST = 5;
 const ar = (n: number) => n.toLocaleString("ar-SA");
-const KEY = (id: string) => `ahdna:class:fiqh:${id}`;
-const best = (id: string) => { try { return Number(localStorage.getItem(KEY(id)) ?? "-1"); } catch { return -1; } };
 const shuffle = <T,>(a: T[]) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 
 function MasalaText({ m }: { m: Masala }) {
@@ -32,7 +34,9 @@ export default function FiqhClass() {
   const [err, setErr] = useState("");
   const [open, setOpen] = useState<number | null>(null);
   const [mode, setMode] = useState<"read" | "quiz" | "done">("read");
-  const [, bump] = useState(0);
+  const { me, members } = useApp();
+  const { all, mine, save } = useClassScores();
+  const others = members.filter((p) => p.id !== me.id);
 
   useEffect(() => { fetch("/class/fiqh.json").then((r) => r.json()).then(setData).catch(() => setErr("تعذّر فتح الكلاس، تأكَّد من اتصالك بالإنترنت")); }, []);
   useEffect(() => {
@@ -65,14 +69,17 @@ export default function FiqhClass() {
               <p className="mt-3 text-sm leading-relaxed">اقرأ الدرس (مسائل قصيرة من الكتاب)، ثم اختبر نفسك: ٥ أسئلة، لكل سؤال {ar(SECS)} ثانية و{ar(20)} نقطة. التلميح يخصم {ar(HINT_COST)} نقاط.</p>
               <a href={data.src} target="_blank" rel="noreferrer" className="mt-2 inline-block text-xs text-mute underline">المصدر: موقع مكتب السيد السيستاني</a>
             </div>
+            {members.length > 1 && data && <GroupBoard members={members} all={all} meId={me.id} total={data.lessons.length} />}
             <ol className="mt-4 grid gap-2">
               {data.lessons.map((l, i) => {
-                const b = best(l.id);
+                const b = mine[l.id] ?? -1;
+                const done = others.filter((p) => (all[p.id]?.[l.id] ?? -1) >= 0);
                 return (
                   <li key={l.id}>
                     <button onClick={() => { location.hash = `#${i}`; window.scrollTo(0, 0); }} className="card flex w-full items-center gap-3 p-4 text-start">
                       <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-ahd font-serif text-lg text-ahd">{ar(i + 1)}</span>
-                      <span className="flex-1"><b className="block font-serif text-xl leading-snug">{l.t}</b><small className="text-mute">{l.sub}</small></span>
+                      <span className="flex-1"><b className="block font-serif text-xl leading-snug">{l.t}</b><small className="text-mute">{l.sub}</small>
+                        {done.length > 0 && <small className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-ahd">{done.map((p) => <span key={p.id}>{displayName(p, me.id)} {ar(all[p.id][l.id])}</span>)}</small>}</span>
                       <span className={`shrink-0 rounded-full px-3 py-1 text-xs ${b >= 0 ? "bg-ahd/15 text-ahd" : "text-mute"}`}>{b >= 0 ? `${ar(b)}/${ar(100)}` : "جديد"}</span>
                     </button>
                   </li>
@@ -98,16 +105,40 @@ export default function FiqhClass() {
           </>
         )}
 
-        {lesson && mode === "quiz" && <Quiz lesson={lesson} onDone={(score) => {
-          if (score > best(lesson.id)) { try { localStorage.setItem(KEY(lesson.id), String(score)); } catch {} }
-          bump((v) => v + 1);
-        }} onRead={() => { setMode("read"); window.scrollTo(0, 0); }} next={data && open !== null && open < data.lessons.length - 1 ? () => { location.hash = `#${open + 1}`; window.scrollTo(0, 0); } : null} />}
+        {lesson && mode === "quiz" && <Quiz lesson={lesson} group={members.length > 1 ? members.map((p) => ({ p, s: all[p.id]?.[lesson.id] ?? -1 })) : null} meId={me.id} onDone={(score) => { save(lesson.id, score); }} onRead={() => { setMode("read"); window.scrollTo(0, 0); }} next={data && open !== null && open < data.lessons.length - 1 ? () => { location.hash = `#${open + 1}`; window.scrollTo(0, 0); } : null} />}
       </div>
     </main>
   );
 }
 
-function Quiz({ lesson, onDone, onRead, next }: { lesson: Lesson; onDone: (score: number) => void; onRead: () => void; next: (() => void) | null }) {
+/** لوحة المجموعة: مجموع النقاط وعدد الدروس لكل عضو */
+function GroupBoard({ members, all, meId, total }: { members: Profile[]; all: Record<string, Scores>; meId: string; total: number }) {
+  const rows = members.map((p) => {
+    const v = Object.values(all[p.id] ?? {}).filter((x) => x >= 0);
+    return { p, sum: v.reduce((a, b) => a + b, 0), n: v.length };
+  }).sort((a, b) => b.sum - a.sum || b.n - a.n);
+  const top = rows[0]?.sum ?? 0;
+  return (
+    <section className="card mt-4 p-4">
+      <h2 className="font-serif text-xl font-bold">نتائج المجموعة 🏅</h2>
+      <ol className="mt-3 grid gap-3">
+        {rows.map(({ p, sum, n }, i) => (
+          <li key={p.id} className="flex items-center gap-3">
+            <span className="w-5 text-center text-sm text-mute">{sum > 0 && sum === top ? "👑" : ar(i + 1)}</span>
+            <Avatar p={p} size={36} />
+            <span className="min-w-0 flex-1">
+              <b className="block truncate">{displayName(p, meId)}{p.id === meId && <small className="font-normal text-mute"> (أنت)</small>}</b>
+              <small className="text-mute">{n ? `${ar(n)} من ${ar(total)} دروس` : "لم يبدأ بعد"}</small>
+            </span>
+            <b className="font-serif text-xl text-ahd">{ar(sum)}</b>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+function Quiz({ lesson, group, meId, onDone, onRead, next }: { lesson: Lesson; group: { p: Profile; s: number }[] | null; meId: string; onDone: (score: number) => void; onRead: () => void; next: (() => void) | null }) {
   const [round, setRound] = useState(0);
   const qs = useMemo(() => lesson.qs.map((q) => ({ ...q, order: shuffle(q.o.map((_, i) => i)) })), [lesson, round]); // eslint-disable-line react-hooks/exhaustive-deps
   const [i, setI] = useState(0);
@@ -152,6 +183,20 @@ function Quiz({ lesson, onDone, onRead, next }: { lesson: Lesson; onDone: (score
         <p className="text-sm text-mute">نتيجتك في «{lesson.t}»</p>
         <p className="mt-2 font-serif text-6xl font-bold text-ahd">{ar(score)}<span className="text-2xl text-mute">/{ar(100)}</span></p>
         <p className="mt-3 text-lg">{msg}</p>
+        {group && (
+          <div className="mt-5 rounded-2xl bg-ahd/5 p-3 text-start">
+            <p className="mb-2 text-center text-sm text-mute">نتائج المجموعة في هذا الدرس</p>
+            <ul className="grid gap-2">
+              {[...group].map((g) => g.p.id === meId ? { ...g, s: Math.max(g.s, score) } : g).sort((a, b) => b.s - a.s).map(({ p, s }) => (
+                <li key={p.id} className="flex items-center gap-2">
+                  <Avatar p={p} size={28} />
+                  <span className="flex-1 truncate">{displayName(p, meId)}</span>
+                  <b className={s >= 0 ? "text-ahd" : "text-sm font-normal text-mute"}>{s >= 0 ? `${ar(s)}/${ar(100)}` : "لم يُختبَر بعد"}</b>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         <div className="mt-6 grid gap-2">
           {next && <button onClick={next} className="btn-solid w-full py-3">الدرس التالي ←</button>}
           <button onClick={again} className="btn w-full">أعد الاختبار ↻</button>
