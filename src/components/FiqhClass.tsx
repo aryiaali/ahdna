@@ -33,15 +33,14 @@ export default function FiqhClass() {
   const [data, setData] = useState<Data | null>(null);
   const [err, setErr] = useState("");
   const [open, setOpen] = useState<number | null>(null);
-  const [mode, setMode] = useState<"read" | "quiz" | "done">("read");
-  const [k, setK] = useState(0); // المسألة المفتوحة في الدرس
+  const [round, setRound] = useState(0);
   const { me, members } = useApp();
   const { all, mine, save } = useClassScores();
   const others = members.filter((p) => p.id !== me.id);
 
   useEffect(() => { fetch("/class/fiqh.json").then((r) => r.json()).then(setData).catch(() => setErr("تعذّر فتح الكلاس، تأكَّد من اتصالك بالإنترنت")); }, []);
   useEffect(() => {
-    const read = () => { const m = /^#(\d+)$/.exec(location.hash); setOpen(m ? Number(m[1]) : null); setMode("read"); setK(0); };
+    const read = () => { const m = /^#(\d+)$/.exec(location.hash); setOpen(m ? Number(m[1]) : null); };
     read(); window.addEventListener("hashchange", read); return () => window.removeEventListener("hashchange", read);
   }, []);
 
@@ -67,7 +66,7 @@ export default function FiqhClass() {
             <div className="card p-5 text-center">
               <p className="font-serif text-3xl font-bold text-ahd">{data.title}</p>
               <p className="mt-1 text-sm text-mute">{data.by}</p>
-              <p className="mt-3 text-sm leading-relaxed">اقرأ الدرس (مسائل قصيرة من الكتاب)، ثم اختبر نفسك: ٥ أسئلة، لكل سؤال {ar(SECS)} ثانية و{ar(20)} نقطة. التلميح يخصم {ar(HINT_COST)} نقاط.</p>
+              <p className="mt-3 text-sm leading-relaxed">كل درس مسائل قصيرة من الكتاب، وبعد كل مسألة سؤال عليها: لكل سؤال {ar(SECS)} ثانية و{ar(20)} نقطة، والمجموع {ar(100)}. التلميح يخصم {ar(HINT_COST)} نقاط.</p>
               <a href={data.src} target="_blank" rel="noreferrer" className="mt-2 inline-block text-xs text-mute underline">المصدر: موقع مكتب السيد السيستاني</a>
             </div>
             {members.length > 1 && data && <GroupBoard members={members} all={all} meId={me.id} total={data.lessons.length} />}
@@ -91,32 +90,10 @@ export default function FiqhClass() {
           </>
         )}
 
-        {lesson && mode === "read" && (
-          <>
-            <p className="text-center text-sm text-mute">{lesson.sub} · {ar(lesson.masail.length)} مسائل</p>
-            {/* مسألة مسألة */}
-            <div className="mt-3 flex justify-center gap-1.5" aria-hidden>
-              {lesson.masail.map((m, j) => (
-                <button key={m.n} onClick={() => setK(j)} tabIndex={-1} className={`h-2 rounded-full transition-all ${j === k ? "w-6 bg-ahd" : j < k ? "w-2 bg-ahd/60" : "w-2 bg-empty"}`} />
-              ))}
-            </div>
-            {(() => { const m = lesson.masail[Math.min(k, lesson.masail.length - 1)]; return (
-              <article key={m.n} className="card mt-4 p-5 font-serif text-xl leading-[1.95]">
-                <small className="mb-2 flex justify-between font-sans text-xs text-ahd"><span>مسألة {ar(m.n)}</span><span className="text-mute">{ar(k + 1)} من {ar(lesson.masail.length)}</span></small>
-                <MasalaText m={m} />
-              </article>
-            ); })()}
-            <div className="mt-5 flex gap-2">
-              {k > 0 && <button onClick={() => { setK(k - 1); window.scrollTo(0, 0); }} className="btn flex-1 py-3">→ السابقة</button>}
-              {k < lesson.masail.length - 1
-                ? <button onClick={() => { setK(k + 1); window.scrollTo(0, 0); }} className="btn-solid flex-[2] py-3 text-lg">المسألة التالية ←</button>
-                : <button onClick={() => { setMode("quiz"); window.scrollTo(0, 0); }} className="btn-solid flex-[2] py-3 text-lg">ابدأ الاختبار · {ar(100)} نقطة</button>}
-            </div>
-            {k < lesson.masail.length - 1 && <button onClick={() => { setMode("quiz"); window.scrollTo(0, 0); }} className="mt-3 w-full text-center text-sm text-mute underline">قرأت الدرس، ابدأ الاختبار مباشرة</button>}
-          </>
-        )}
-
-        {lesson && mode === "quiz" && <Quiz lesson={lesson} group={members.length > 1 ? members.map((p) => ({ p, s: all[p.id]?.[lesson.id] ?? -1 })) : null} meId={me.id} onDone={(score) => { save(lesson.id, score); }} onRead={() => { setK(0); setMode("read"); window.scrollTo(0, 0); }} next={data && open !== null && open < data.lessons.length - 1 ? () => { location.hash = `#${open + 1}`; window.scrollTo(0, 0); } : null} />}
+        {lesson && <Flow key={`${open}-${round}`} lesson={lesson} group={members.length > 1 ? members.map((p) => ({ p, s: all[p.id]?.[lesson.id] ?? -1 })) : null} meId={me.id}
+          onDone={(score) => { save(lesson.id, score); }}
+          again={() => { setRound((r) => r + 1); window.scrollTo(0, 0); }}
+          next={data && open !== null && open < data.lessons.length - 1 ? () => { location.hash = `#${open + 1}`; window.scrollTo(0, 0); } : null} />}
       </div>
     </main>
   );
@@ -149,9 +126,14 @@ function GroupBoard({ members, all, meId, total }: { members: Profile[]; all: Re
   );
 }
 
-function Quiz({ lesson, group, meId, onDone, onRead, next }: { lesson: Lesson; group: { p: Profile; s: number }[] | null; meId: string; onDone: (score: number) => void; onRead: () => void; next: (() => void) | null }) {
-  const [round, setRound] = useState(0);
-  const qs = useMemo(() => lesson.qs.map((q) => ({ ...q, order: shuffle(q.o.map((_, i) => i)) })), [lesson, round]); // eslint-disable-line react-hooks/exhaustive-deps
+type Step = { m: Masala } | { q: Q };
+
+/** الدرس: مسألة، وبعدها مباشرة السؤال عليها (إن وُجد)، وهكذا لآخر الدرس */
+function Flow({ lesson, group, meId, onDone, again, next }: { lesson: Lesson; group: { p: Profile; s: number }[] | null; meId: string; onDone: (score: number) => void; again: () => void; next: (() => void) | null }) {
+  const steps = useMemo<(Step & { order?: number[] })[]>(() => lesson.masail.flatMap((m) => [
+    { m },
+    ...lesson.qs.filter((q) => q.m === m.n).map((q) => ({ q, order: shuffle(q.o.map((_, i) => i)) })),
+  ]), [lesson]);
   const [i, setI] = useState(0);
   const [left, setLeft] = useState(SECS);
   const [pick, setPick] = useState<number | null>(null); // -1 = خلص الوقت
@@ -159,15 +141,17 @@ function Quiz({ lesson, group, meId, onDone, onRead, next }: { lesson: Lesson; g
   const [score, setScore] = useState(0);
   const [done, setDone] = useState(false);
   const per = Math.round(100 / lesson.qs.length);
-  const q = qs[i];
   const hidden = useRef<number | null>(null);
+  const st = steps[i];
+  const isQ = "q" in st;
+  const qn = steps.slice(0, i + 1).filter((x) => "q" in x).length;
 
   useEffect(() => {
-    if (pick !== null || done) return;
+    if (!isQ || pick !== null || done) return;
     if (left <= 0) { setPick(-1); return; }
     const t = setTimeout(() => setLeft((v) => v - 1), 1000);
     return () => clearTimeout(t);
-  }, [left, pick, done]);
+  }, [isQ, left, pick, done]);
 
   const answer = (k: number) => {
     if (pick !== null) return;
@@ -175,17 +159,16 @@ function Quiz({ lesson, group, meId, onDone, onRead, next }: { lesson: Lesson; g
     if (k === 0) setScore((s) => s + per - (hint ? HINT_COST : 0));
   };
   const useHint = () => {
-    if (hint || pick !== null) return;
-    // التلميح: يشيل خيار غلط، ويقول لك أي مسألة فيها الجواب
-    const wrong = q.order.filter((k) => k !== 0);
+    if (!isQ || hint || pick !== null) return;
+    const wrong = st.order!.filter((k) => k !== 0);
     hidden.current = wrong[Math.floor(Math.random() * wrong.length)];
     setHint(true);
   };
-  const go = () => {
-    if (i < qs.length - 1) { setI(i + 1); setLeft(SECS); setPick(null); setHint(false); hidden.current = null; window.scrollTo(0, 0); }
-    else { setDone(true); onDone(score); window.scrollTo(0, 0); }
+  const go = (d = 1) => {
+    const j = i + d;
+    if (j >= steps.length) { setDone(true); onDone(score); window.scrollTo(0, 0); return; }
+    setI(j); setLeft(SECS); setPick(null); setHint(false); hidden.current = null; window.scrollTo(0, 0);
   };
-  const again = () => { setRound((r) => r + 1); setI(0); setLeft(SECS); setPick(null); setHint(false); setScore(0); setDone(false); hidden.current = null; };
 
   if (done) {
     const msg = score >= 90 ? "ممتاز! بارك الله فيك 🌟" : score >= 60 ? "أحسنت، ومع مراجعة بسيطة توصل للكامل 🤍" : "راجع الدرس وجرّب مرة ثانية، العلم بالتكرار 🤍";
@@ -210,57 +193,82 @@ function Quiz({ lesson, group, meId, onDone, onRead, next }: { lesson: Lesson; g
         )}
         <div className="mt-6 grid gap-2">
           {next && <button onClick={next} className="btn-solid w-full py-3">الدرس التالي ←</button>}
-          <button onClick={again} className="btn w-full">أعد الاختبار ↻</button>
-          <button onClick={onRead} className="btn w-full">راجع الدرس</button>
+          <button onClick={again} className="btn w-full">أعد الدرس والأسئلة ↻</button>
         </div>
       </div>
     );
   }
 
-  const m = lesson.masail.find((x) => x.n === q.m)!;
   const pct = (left / SECS) * 100;
   return (
     <div>
-      <div className="flex items-center justify-between text-sm text-mute">
-        <span>السؤال {ar(i + 1)} من {ar(qs.length)}</span>
-        <span>النقاط: <b className="text-ahd">{ar(score)}</b></span>
-      </div>
-      <div className="mt-2 h-2 overflow-hidden rounded-full bg-empty" aria-hidden>
-        <div className={`h-full rounded-full transition-[width] duration-1000 ease-linear ${left <= 10 ? "bg-ashura" : "bg-ahd"}`} style={{ width: `${pick === null ? pct : 0}%` }} />
-      </div>
-      <p className={`mt-1 text-center text-sm ${left <= 10 && pick === null ? "text-ashura" : "text-mute"}`} aria-live="polite">{pick === null ? `⏳ ${ar(left)} ثانية` : " "}</p>
-
-      <h2 className="mt-3 font-serif text-2xl font-bold leading-relaxed">{q.q}</h2>
-      <div className="mt-4 grid gap-2">
-        {q.order.map((k) => {
-          if (k === hidden.current && pick === null) return null;
-          const state = pick === null ? "" : k === 0 ? "border-ahd bg-ahd/15" : k === pick ? "border-ashura bg-ashura/10" : "opacity-50";
-          return (
-            <button key={k} onClick={() => answer(k)} disabled={pick !== null} className={`card w-full border-2 p-4 text-start text-lg leading-relaxed transition ${state}`}>
-              {pick !== null && k === 0 && "✓ "}{pick !== null && k === pick && k !== 0 && "✗ "}{q.o[k]}
-            </button>
-          );
-        })}
-      </div>
-
-      {pick === null && (
-        hint
-          ? <p className="mt-3 rounded-xl bg-ahd/10 p-3 text-sm">💡 شلنا خيارًا غلطًا، والجواب في <b>المسألة {ar(q.m)}</b> من الدرس.</p>
-          : <button onClick={useHint} className="btn mt-3 w-full">💡 تلميح (يخصم {ar(HINT_COST)} نقاط)</button>
-      )}
-
-      {pick !== null && (
-        <div className="mt-4">
-          <p className={`text-center text-lg font-bold ${pick === 0 ? "text-ahd" : "text-ashura"}`}>
-            {pick === 0 ? `أحسنت! +${ar(per - (hint ? HINT_COST : 0))}` : pick === -1 ? "انتهى الوقت ⏳" : "الجواب غير صحيح"}
-          </p>
-          <div className="card mt-3 p-4 font-serif text-lg leading-[1.9]">
-            <small className="mb-1 block font-sans text-xs text-ahd">الشرح من المسألة {ar(m.n)}</small>
-            <MasalaText m={m} />
-          </div>
-          <button onClick={go} className="btn-solid mt-4 w-full py-3 text-lg">{i < qs.length - 1 ? "السؤال التالي ←" : "النتيجة"}</button>
+      <p className="text-center text-sm text-mute">{lesson.sub}</p>
+      <div className="mt-2 flex items-center justify-between text-sm text-mute">
+        <div className="flex flex-wrap gap-1.5" aria-hidden>
+          {steps.map((x, j) => <span key={j} className={`h-2 rounded-full ${"q" in x ? "w-2" : "w-4"} ${j === i ? "bg-ahd" : j < i ? "bg-ahd/50" : "bg-empty"}`} />)}
         </div>
-      )}
+        <span className="shrink-0">النقاط: <b className="text-ahd">{ar(score)}</b></span>
+      </div>
+
+      {!isQ ? (
+        <>
+          <article className="card mt-4 p-5 font-serif text-xl leading-[1.95]">
+            <small className="mb-2 block font-sans text-xs text-ahd">مسألة {ar(st.m.n)}</small>
+            <MasalaText m={st.m} />
+          </article>
+          <div className="mt-5 flex gap-2">
+            {i > 0 && !("q" in steps[i - 1]) && <button onClick={() => go(-1)} className="btn flex-1 py-3">→ السابقة</button>}
+            <button onClick={() => go()} className="btn-solid flex-[2] py-3 text-lg">
+              {i + 1 < steps.length && "q" in steps[i + 1] ? "سؤال على المسألة ←" : i + 1 < steps.length ? "المسألة التالية ←" : "النتيجة"}
+            </button>
+          </div>
+        </>
+      ) : (() => {
+        const q = st.q;
+        const m = lesson.masail.find((x) => x.n === q.m)!;
+        return (
+          <>
+            <div className="mt-3 h-2 overflow-hidden rounded-full bg-empty" aria-hidden>
+              <div className={`h-full rounded-full transition-[width] duration-1000 ease-linear ${left <= 10 ? "bg-ashura" : "bg-ahd"}`} style={{ width: `${pick === null ? pct : 0}%` }} />
+            </div>
+            <p className={`mt-1 text-center text-sm ${left <= 10 && pick === null ? "text-ashura" : "text-mute"}`} aria-live="polite">{pick === null ? `السؤال ${ar(qn)} من ${ar(lesson.qs.length)} · ⏳ ${ar(left)} ثانية` : " "}</p>
+
+            <h2 className="mt-3 font-serif text-2xl font-bold leading-relaxed">{q.q}</h2>
+            <div className="mt-4 grid gap-2">
+              {st.order!.map((k) => {
+                if (k === hidden.current && pick === null) return null;
+                const state = pick === null ? "" : k === 0 ? "border-ahd bg-ahd/15" : k === pick ? "border-ashura bg-ashura/10" : "opacity-50";
+                return (
+                  <button key={k} onClick={() => answer(k)} disabled={pick !== null} className={`card w-full border-2 p-4 text-start text-lg leading-relaxed transition ${state}`}>
+                    {pick !== null && k === 0 && "✓ "}{pick !== null && k === pick && k !== 0 && "✗ "}{q.o[k]}
+                  </button>
+                );
+              })}
+            </div>
+
+            {pick === null && (
+              hint
+                ? <p className="mt-3 rounded-xl bg-ahd/10 p-3 text-sm">💡 حذفنا خيارًا غلطًا، فكّر في نص <b>المسألة {ar(q.m)}</b> التي قرأتها.</p>
+                : <button onClick={useHint} className="btn mt-3 w-full">💡 تلميح (يخصم {ar(HINT_COST)} نقاط)</button>
+            )}
+
+            {pick !== null && (
+              <div className="mt-4">
+                <p className={`text-center text-lg font-bold ${pick === 0 ? "text-ahd" : "text-ashura"}`}>
+                  {pick === 0 ? `أحسنت! +${ar(per - (hint ? HINT_COST : 0))}` : pick === -1 ? "انتهى الوقت ⏳" : "الجواب غير صحيح"}
+                </p>
+                {pick !== 0 && (
+                  <div className="card mt-3 p-4 font-serif text-lg leading-[1.9]">
+                    <small className="mb-1 block font-sans text-xs text-ahd">الشرح من المسألة {ar(m.n)}</small>
+                    <MasalaText m={m} />
+                  </div>
+                )}
+                <button onClick={() => go()} className="btn-solid mt-4 w-full py-3 text-lg">{i + 1 < steps.length ? (("q" in steps[i + 1]) ? "السؤال التالي ←" : "المسألة التالية ←") : "النتيجة"}</button>
+              </div>
+            )}
+          </>
+        );
+      })()}
     </div>
   );
 }
