@@ -17,6 +17,11 @@ type Data = { title: string; by: string; src: string; lessons: Lesson[] };
 const SECS = 45;
 const HINT_COST = 5;
 const PRACTICE = 5; // درجة كل سؤال تمرين بعد المسألة
+const PRACTICE_HINT = 2; // التلميح في التمرين يخصم درجتين
+/** درجة تمارين الدرس تنحفظ بجنب نتيجة الاختبار بمفتاح «الدرس~t» */
+const T = (id: string) => `${id}~t`;
+const finals = (sc: Scores | undefined) => Object.entries(sc ?? {}).filter(([k, v]) => !k.endsWith("~t") && v >= 0);
+const practices = (sc: Scores | undefined) => Object.entries(sc ?? {}).filter(([k, v]) => k.endsWith("~t") && v >= 0);
 const ar = (n: number) => n.toLocaleString("ar-SA");
 const shuffle = <T,>(a: T[]) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 
@@ -67,7 +72,7 @@ export default function FiqhClass() {
             <div className="card p-5 text-center">
               <p className="font-serif text-3xl font-bold text-ahd">{data.title}</p>
               <p className="mt-1 text-sm text-mute">{data.by}</p>
-              <p className="mt-3 text-sm leading-relaxed">كل درس مسائل قصيرة من الكتاب، وبعد المسألة سؤال تمرين عليه {ar(PRACTICE)} درجات، وفي آخر الدرس اختبار شامل بوقت على {ar(100)} درجة: لكل سؤال {ar(SECS)} ثانية، والتلميح يخصم {ar(HINT_COST)} نقاط.</p>
+              <p className="mt-3 text-sm leading-relaxed">كل درس مسائل قصيرة من الكتاب، وبعد المسألة سؤال تمرين عليه {ar(PRACTICE)} درجات (التلميح يخصم {ar(PRACTICE_HINT)})، وفي آخر الدرس اختبار شامل بوقت على {ar(100)} درجة: لكل سؤال {ar(SECS)} ثانية، والتلميح يخصم {ar(HINT_COST)}. درجات التمارين والاختبارات كلها تدخل في مجموعك أمام المجموعة.</p>
               <a href={data.src} target="_blank" rel="noreferrer" className="mt-2 inline-block text-xs text-mute underline">المصدر: موقع مكتب السيد السيستاني</a>
             </div>
             {members.length > 1 && data && <GroupBoard members={members} all={all} meId={me.id} total={data.lessons.length} />}
@@ -80,8 +85,11 @@ export default function FiqhClass() {
                     <button onClick={() => { location.hash = `#${i}`; window.scrollTo(0, 0); }} className="card flex w-full items-center gap-3 p-4 text-start">
                       <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-ahd font-serif text-lg text-ahd">{ar(i + 1)}</span>
                       <span className="flex-1"><b className="block font-serif text-xl leading-snug">{l.t}</b><small className="text-mute">{l.sub}</small>
-                        {done.length > 0 && <small className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-ahd">{done.map((p) => <span key={p.id}>{displayName(p, me.id)} {ar(all[p.id][l.id])}</span>)}</small>}</span>
-                      <span className={`shrink-0 rounded-full px-3 py-1 text-xs ${b >= 0 ? "bg-ahd/15 text-ahd" : "text-mute"}`}>{b >= 0 ? `${ar(b)}/${ar(100)}` : "جديد"}</span>
+                        {done.length > 0 && <small className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-ahd">{done.map((p) => <span key={p.id}>{displayName(p, me.id)} {ar(all[p.id][l.id])}{(all[p.id][T(l.id)] ?? -1) >= 0 && <span className="text-mute"> · تمارين {ar(all[p.id][T(l.id)])}</span>}</span>)}</small>}</span>
+                      <span className="flex shrink-0 flex-col items-center gap-1">
+                        <span className={`rounded-full px-3 py-1 text-xs ${b >= 0 ? "bg-ahd/15 text-ahd" : "text-mute"}`}>{b >= 0 ? `${ar(b)}/${ar(100)}` : "جديد"}</span>
+                        {(mine[T(l.id)] ?? -1) >= 0 && <small className="text-[11px] text-mute">تمارين {ar(mine[T(l.id)])}/{ar(l.qs.length * PRACTICE)}</small>}
+                      </span>
                     </button>
                   </li>
                 );
@@ -93,6 +101,7 @@ export default function FiqhClass() {
 
         {lesson && <Flow key={`${open}-${round}`} lesson={lesson} group={members.length > 1 ? members.map((p) => ({ p, s: all[p.id]?.[lesson.id] ?? -1 })) : null} meId={me.id}
           onDone={(score) => { save(lesson.id, score); }}
+          onPractice={(pts) => { save(T(lesson.id), pts); }}
           again={() => { setRound((r) => r + 1); window.scrollTo(0, 0); }}
           next={data && open !== null && open < data.lessons.length - 1 ? () => { location.hash = `#${open + 1}`; window.scrollTo(0, 0); } : null} />}
       </div>
@@ -103,21 +112,23 @@ export default function FiqhClass() {
 /** لوحة المجموعة: مجموع النقاط وعدد الدروس لكل عضو */
 function GroupBoard({ members, all, meId, total }: { members: Profile[]; all: Record<string, Scores>; meId: string; total: number }) {
   const rows = members.map((p) => {
-    const v = Object.values(all[p.id] ?? {}).filter((x) => x >= 0);
-    return { p, sum: v.reduce((a, b) => a + b, 0), n: v.length };
+    const f = finals(all[p.id]).map(([, v]) => v), t = practices(all[p.id]).map(([, v]) => v);
+    const fs = f.reduce((a, b) => a + b, 0), ts = t.reduce((a, b) => a + b, 0);
+    return { p, sum: fs + ts, fs, ts, n: f.length };
   }).sort((a, b) => b.sum - a.sum || b.n - a.n);
   const top = rows[0]?.sum ?? 0;
   return (
     <section className="card mt-4 p-4">
       <h2 className="font-serif text-xl font-bold">نتائج المجموعة 🏅</h2>
+      <p className="text-xs text-mute">المجموع = درجات الاختبارات النهائية + درجات التمارين</p>
       <ol className="mt-3 grid gap-3">
-        {rows.map(({ p, sum, n }, i) => (
+        {rows.map(({ p, sum, fs, ts, n }, i) => (
           <li key={p.id} className="flex items-center gap-3">
             <span className="w-5 text-center text-sm text-mute">{sum > 0 && sum === top ? "👑" : ar(i + 1)}</span>
             <Avatar p={p} size={36} />
             <span className="min-w-0 flex-1">
               <b className="block truncate">{displayName(p, meId)}{p.id === meId && <small className="font-normal text-mute"> (أنت)</small>}</b>
-              <small className="text-mute">{n ? `${ar(n)} من ${ar(total)} دروس` : "لم يبدأ بعد"}</small>
+              <small className="text-mute">{sum ? `${ar(n)} من ${ar(total)} دروس · اختبارات ${ar(fs)} · تمارين ${ar(ts)}` : "لم يبدأ بعد"}</small>
             </span>
             <b className="font-serif text-xl text-ahd">{ar(sum)}</b>
           </li>
@@ -130,30 +141,31 @@ function GroupBoard({ members, all, meId, total }: { members: Profile[]; all: Re
 type Step = { m: Masala } | { q: Q; order: number[] };
 
 /** الدرس: مسألة، وبعدها سؤال تمرين عليها، وفي الآخر الاختبار الشامل على ١٠٠ نقطة */
-function Flow({ lesson, group, meId, onDone, again, next }: { lesson: Lesson; group: { p: Profile; s: number }[] | null; meId: string; onDone: (score: number) => void; again: () => void; next: (() => void) | null }) {
+function Flow({ lesson, group, meId, onDone, onPractice, again, next }: { onPractice: (pts: number) => void; lesson: Lesson; group: { p: Profile; s: number }[] | null; meId: string; onDone: (score: number) => void; again: () => void; next: (() => void) | null }) {
   const steps = useMemo<Step[]>(() => lesson.masail.flatMap((m) => [
     { m },
     ...lesson.qs.filter((q) => q.m === m.n).map((q) => ({ q, order: shuffle(q.o.map((_, i) => i)) })),
   ]), [lesson]);
   const [i, setI] = useState(0);
   const [pick, setPick] = useState<number | null>(null);
-  const [right, setRight] = useState(0);
+  const [pts, setPts] = useState(0);
+  const [hint, setHint] = useState<number | null>(null); // الخيار الغلط اللي انشال
   const [stage, setStage] = useState<"learn" | "ready" | "exam">("learn");
 
   const go = (d = 1) => {
     const j = i + d;
     window.scrollTo(0, 0);
-    if (j >= steps.length) { setStage("ready"); return; }
-    setI(j); setPick(null);
+    if (j >= steps.length) { setStage("ready"); onPractice(pts); return; }
+    setI(j); setPick(null); setHint(null);
   };
 
-  if (stage === "exam") return <Quiz practice={right * PRACTICE} practiceMax={lesson.qs.length * PRACTICE} lesson={lesson} group={group} meId={meId} onDone={onDone} onRead={again} next={next} />;
+  if (stage === "exam") return <Quiz practice={pts} practiceMax={lesson.qs.length * PRACTICE} lesson={lesson} group={group} meId={meId} onDone={onDone} onRead={again} next={next} />;
 
   if (stage === "ready") return (
     <div className="card p-6 text-center">
       <p className="text-5xl" aria-hidden>📝</p>
       <p className="mt-3 font-serif text-3xl font-bold">الاختبار الشامل</p>
-      <p className="mt-2 text-sm text-mute">أنهيت مسائل الدرس، ودرجتك في التمارين <b className="text-ahd">{ar(right * PRACTICE)}</b> من {ar(lesson.qs.length * PRACTICE)}</p>
+      <p className="mt-2 text-sm text-mute">أنهيت مسائل الدرس، ودرجتك في التمارين <b className="text-ahd">{ar(pts)}</b> من {ar(lesson.qs.length * PRACTICE)}</p>
       <p className="mt-4 leading-relaxed">الاختبار النهائي على {ar(100)} درجة: {ar(lesson.qs.length)} أسئلة على الدرس كله بترتيب جديد، لكل سؤال {ar(SECS)} ثانية و{ar(Math.round(100 / lesson.qs.length))} درجة. التلميح يخصم {ar(HINT_COST)} درجات، ونتيجتك تظهر للمجموعة.</p>
       <div className="mt-6 grid gap-2">
         <button onClick={() => { setStage("exam"); window.scrollTo(0, 0); }} className="btn-solid w-full py-3 text-lg">ابدأ الاختبار الشامل ←</button>
@@ -171,7 +183,7 @@ function Flow({ lesson, group, meId, onDone, again, next }: { lesson: Lesson; gr
         {steps.map((x, j) => <span key={j} className={`h-2 rounded-full ${"q" in x ? "w-2" : "w-4"} ${j === i ? "bg-ahd" : j < i ? "bg-ahd/50" : "bg-empty"}`} />)}
         <span className="h-2 w-6 rounded-full border border-ahd/60" />
       </div>
-      <p className="mt-1 text-center text-sm text-mute">درجة التمارين: <b className="text-ahd">{ar(right * PRACTICE)}</b></p>
+      <p className="mt-1 text-center text-sm text-mute">درجة التمارين: <b className="text-ahd">{ar(pts)}</b></p>
 
       {!("q" in st) ? (
         <>
@@ -190,17 +202,21 @@ function Flow({ lesson, group, meId, onDone, again, next }: { lesson: Lesson; gr
           <h2 className="mt-2 font-serif text-2xl font-bold leading-relaxed">{st.q.q}</h2>
           <div className="mt-4 grid gap-2">
             {st.order.map((k) => {
+              if (k === hint && pick === null) return null;
               const state = pick === null ? "" : k === 0 ? "border-ahd bg-ahd/15" : k === pick ? "border-ashura bg-ashura/10" : "opacity-50";
               return (
-                <button key={k} onClick={() => { if (pick === null) { setPick(k); if (k === 0) setRight((r) => r + 1); } }} disabled={pick !== null} className={`card w-full border-2 p-4 text-start text-lg leading-relaxed transition ${state}`}>
+                <button key={k} onClick={() => { if (pick === null) { setPick(k); if (k === 0) setPts((v) => v + PRACTICE - (hint !== null ? PRACTICE_HINT : 0)); } }} disabled={pick !== null} className={`card w-full border-2 p-4 text-start text-lg leading-relaxed transition ${state}`}>
                   {pick !== null && k === 0 && "✓ "}{pick !== null && k === pick && k !== 0 && "✗ "}{st.q.o[k]}
                 </button>
               );
             })}
           </div>
+          {pick === null && (hint !== null
+            ? <p className="mt-3 rounded-xl bg-ahd/10 p-3 text-sm">💡 حذفنا خيارًا غلطًا. تذكّر نص المسألة {ar(st.q.m)} التي قرأتها للتو.</p>
+            : <button onClick={() => { const w = st.order.filter((k) => k !== 0); setHint(w[Math.floor(Math.random() * w.length)]); }} className="btn mt-3 w-full">💡 تلميح (يخصم {ar(PRACTICE_HINT)} من درجات السؤال)</button>)}
           {pick !== null && (
             <div className="mt-4">
-              <p className={`text-center text-lg font-bold ${pick === 0 ? "text-ahd" : "text-ashura"}`}>{pick === 0 ? `أحسنت! +${ar(PRACTICE)}` : "الجواب غير صحيح، راجع المسألة"}</p>
+              <p className={`text-center text-lg font-bold ${pick === 0 ? "text-ahd" : "text-ashura"}`}>{pick === 0 ? `أحسنت! +${ar(PRACTICE - (hint !== null ? PRACTICE_HINT : 0))}` : "الجواب غير صحيح، راجع المسألة"}</p>
               {pick !== 0 && (
                 <div className="card mt-3 p-4 font-serif text-lg leading-[1.9]">
                   <small className="mb-1 block font-sans text-xs text-ahd">المسألة {ar(st.q.m)}</small>
