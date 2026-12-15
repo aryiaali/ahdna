@@ -465,3 +465,53 @@ body { background: var(--bg); color: var(--ink); overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) { .grief-banner .curtain { animation: none; } }
 /* نور الإمام في سحابة كرم بثيم العزاء: أوضح عشان يبان على الأسود */
 :root[data-black] .karam-halo { width: 96px; height: 96px; margin: -48px 0 0 -48px; background: radial-gradient(circle, rgb(255 238 180 / 1), rgb(255 214 120 / .35) 45%, rgb(255 210 120 / 0) 72%); }
+
+/* ===== تصميم «درس اليوم» (من تصميم آريا): إطار ذهبي على أخضر غامق مزخرف ===== */
+.dars {
+  --g: 212 175 90;
+  position: relative; border-radius: 22px; padding: 18px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23d4af5a' stroke-opacity='.07'%3E%3Cpath d='M32 6l7.5 18.5L58 32l-18.5 7.5L32 58l-7.5-18.5L6 32l18.5-7.5z'/%3E%3Crect x='18' y='18' width='28' height='28' transform='rotate(45 32 32)'/%3E%3C/g%3E%3C/svg%3E"),
+    radial-gradient(120% 80% at 50% 0%, #1d5a45 0%, #123d2f 55%, #0b2a20 100%);
+  box-shadow: inset 0 0 0 1px rgb(var(--g) / .55), inset 0 0 0 6px #0f3327, inset 0 0 0 7px rgb(var(--g) / .35), 0 10px 30px rgb(0 0 0 / .35);
+  color: #f3ead2;
+}
+.dars::before, .dars::after {
+  content: "◆"; position: absolute; top: 50%; transform: translateY(-50%);
+  color: rgb(var(--g)); font-size: 12px; text-shadow: 0 0 6px rgb(var(--g) / .6);
+}
+.dars::before { right: -5px; } .dars::after { left: -5px; }
+.dars-gold { background: linear-gradient(180deg, #fff1b8 0%, #e9c46a 45%, #b5862b 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.dars-plaque {
+  position: relative; margin: 0 auto; max-width: 30rem; text-align: center;
+  padding: 14px 22px 12px; border-radius: 48% 48% 16px 16px / 34% 34% 16px 16px;
+  background: linear-gradient(180deg, #1c5240, #113a2d);
+  box-shadow: inset 0 0 0 1.5px rgb(var(--g) / .85), inset 0 0 0 5px #123a2d, inset 0 0 0 6px rgb(var(--g) / .45), 0 6px 18px rgb(0 0 0 / .3);
+}
+.dars-plaque::before { content: "❦"; position: absolute; top: -13px; left: 50%; transform: translateX(-50%); color: rgb(var(--g)); font-size: 20px; }
+.dars-chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 14px; border-radius: 999px; font-size: 12px;
+  border: 1px solid rgb(var(--g) / .7); background: rgb(12 42 32 / .85); color: #f1dfa6;
+}
+.dars-chip::before, .dars-chip::after { content: "◆"; font-size: 7px; color: rgb(var(--g)); }
+.dars-panel {
+  position: relative; border-radius: 14px; padding: 22px 16px 16px;
+  background: linear-gradient(180deg, rgb(20 62 48 / .9), rgb(13 44 34 / .92));
+  box-shadow: inset 0 0 0 1px rgb(var(--g) / .7), inset 0 0 0 5px rgb(14 46 35), inset 0 0 0 6px rgb(var(--g) / .3);
+}
+.dars-panel > .dars-tag {
+  position: absolute; top: 0; left: 50%; transform: translate(-50%, -55%); white-space: nowrap;
+  padding: 3px 16px; border-radius: 10px; font-weight: 700; font-family: var(--font-serif, serif); font-size: 15px;
+  background: #123d2f; color: #f1dfa6; box-shadow: inset 0 0 0 1px rgb(var(--g) / .8);
+}
+.dars-panel > .dars-tag::before { content: "✦ "; color: rgb(var(--g)); font-size: 10px; }
+.dars-panel > .dars-tag::after { content: " ✦"; color: rgb(var(--g)); font-size: 10px; }
+.dars-mihrab {
+  --fade-x: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%);
+  --fade-y: linear-gradient(180deg, transparent 0, #000 7%, #000 93%, transparent 100%);
+  -webkit-mask-image: var(--fade-x), var(--fade-y); -webkit-mask-composite: source-in;
+  mask-image: var(--fade-x), var(--fade-y); mask-composite: intersect;
+}
+@keyframes dars-glow { 0%,100% { opacity: .55; } 50% { opacity: 1; } }
+.dars-glow { animation: dars-glow 4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .dars-glow { animation: none; } }
