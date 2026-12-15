@@ -25,6 +25,7 @@ export default function DarsHero({ title, left, right, cover }: { title: string;
       <defs>
         <radialGradient id="dh-glow"><stop offset="0" stopColor="#ffe9a6" stopOpacity=".9" /><stop offset="1" stopColor="#ffe9a6" stopOpacity="0" /></radialGradient>
         <linearGradient id="dh-fade" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#123c2f" stopOpacity="0" /><stop offset="1" stopColor="#123c2f" /></linearGradient>
+        <radialGradient id="dh-soft"><stop offset="0" stopColor="#ffe7a0" stopOpacity=".7" /><stop offset=".35" stopColor="#ffe7a0" stopOpacity=".3" /><stop offset=".7" stopColor="#ffe7a0" stopOpacity=".08" /><stop offset="1" stopColor="#ffe7a0" stopOpacity="0" /></radialGradient>
         <linearGradient id="dh-ray" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#fff2bf" stopOpacity=".9" /><stop offset="1" stopColor="#fff2bf" stopOpacity="0" /></linearGradient>
         <linearGradient id="dh-page" x1="0" x2="1"><stop offset="0" stopColor="#d9cfae" /><stop offset=".5" stopColor="#f7f0dc" /><stop offset="1" stopColor="#efe5c8" /></linearGradient>
       </defs>
@@ -32,7 +33,7 @@ export default function DarsHero({ title, left, right, cover }: { title: string;
 
       {/* نور الشبّاك: أشعة تشع من فوق المصحف */}
       <g style={{ mixBlendMode: "screen" }}>
-        <ellipse cx="380" cy="390" rx="130" ry="100" fill="url(#dh-glow)" opacity=".3">
+        <ellipse cx="380" cy="390" rx="130" ry="100" fill="url(#dh-soft)" opacity=".3">
           {!still && <animate attributeName="opacity" values=".2;.55;.2" dur="4.5s" repeatCount="indefinite" />}
         </ellipse>
         <g opacity=".35">
@@ -44,17 +45,11 @@ export default function DarsHero({ title, left, right, cover }: { title: string;
         </g>
       </g>
 
-      {/* الفوانيس: هالة تشع وتنبض مثل الشمعة */}
-      {[[102, 318, "2.7s"], [480, 470, "3.3s"]].map(([x, y, d]) => (
-        <g key={x} style={{ mixBlendMode: "screen" }}>
-          <circle cx={x} cy={y} r="58" fill="url(#dh-glow)" opacity=".25">
-            {!still && <animate attributeName="r" values="46;64;50;60;46" dur={d as string} repeatCount="indefinite" />}
-            {!still && <animate attributeName="opacity" values=".2;.45;.25;.4;.2" dur={d as string} repeatCount="indefinite" />}
-          </circle>
-          <circle cx={x} cy={y} r="18" fill="#fff3c2" opacity=".5">
-            {!still && <animate attributeName="opacity" values=".35;.8;.45;.75;.35" dur={d as string} repeatCount="indefinite" />}
-          </circle>
-        </g>
+      {/* الفوانيس: نور خفيف ناعم حولها، بدون دوائر واضحة */}
+      {[[102, 322, "2.7s"], [480, 474, "3.3s"]].map(([x, y, d]) => (
+        <circle key={x} cx={x} cy={y} r="44" fill="url(#dh-soft)" opacity=".22" style={{ mixBlendMode: "screen" }}>
+          {!still && <animate attributeName="opacity" values=".14;.3;.18;.27;.14" dur={d as string} repeatCount="indefinite" />}
+        </circle>
       ))}
 
       {/* النجوم تتلألأ: نجمة بأربع رؤوس تكبر وتلمع */}
