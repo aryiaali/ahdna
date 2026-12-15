@@ -5,7 +5,15 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ms = json.load(open(os.path.join(HERE, 'data', 'fiqh-mughtaribin.json')))
 TEXT = {}
 for cid, ch in ms.items():
+    # بعض المسائل مكتوبة «م -157» فتلتصق بالمسألة قبلها: نفصلها
+    items = []
     for it in ch['items']:
+        cur = {'n': it['n'], 'x': []}; items.append(cur)
+        for l in it['x']:
+            mm = re.match(r'^م\s*[-ـ]\s*(\d+)\s*:\s*(.*)$', l)
+            if mm: cur = {'n': int(mm.group(1)), 'x': [mm.group(2)]}; items.append(cur)
+            else: cur['x'].append(l)
+    for it in items:
         x = [l for l in it['x'] if not re.match(r'^\(\d+\)', l) and not re.search(r'[←→]', l)]
         x = [l for l in x if not l.startswith('والآن أضع أمامك') and not l.startswith('وهذه بعض الاستفتاءات')]
         x = [re.sub(r'\s?\(\d{1,2}\)(?=[\s،,.:]|$)', '', l) for l in x]
