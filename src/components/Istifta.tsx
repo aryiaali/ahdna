@@ -3,17 +3,27 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useG } from "./useG";
 
-/** الأحكام الشرعية للسيد السيستاني (دام ظله) من موقع مكتبه: «المسائل المنتخبة» + الاستفتاءات.
+/** الأحكام الشرعية للسيد السيستاني (دام ظله) من موقع مكتبه: «منهاج الصالحين» + «المسائل المنتخبة» + الاستفتاءات.
  *  بحث بأي كلمة أو تصفّح حسب الباب/الموضوع. النصوص منسوخة كما هي:
- *  public/ahkam.json (scripts/ahkam_scrape.py) و public/qa.json (scripts/qa_scrape.py) */
+ *  public/ahkam.json و minhaj1-3.json (scripts/ahkam_scrape.py) و public/qa.json (scripts/qa_scrape.py) */
 type QA = [number, string, string];
 type Raw = { id: string; t: string; qs?: QA[]; ps?: string[] };
-/** k: r = حكم من «المسائل المنتخبة»، q = استفتاء */
-type Item = { k: "r" | "q"; id: string; q: string; a: string };
-type Topic = { k: "r" | "q"; id: string; t: string; items: Item[] };
+/** k: r = «المسائل المنتخبة»، m = «منهاج الصالحين»، q = استفتاء. b = رقم الكتاب في الموقع */
+type Kind = "r" | "m" | "q";
+type Item = { k: Kind; b: string; id: string; q: string; a: string };
+type Topic = { k: Kind; b: string; id: string; t: string; items: Item[] };
 type Hit = { it: Item; topic: Topic; score: number };
 
-const BOOK = "https://www.sistani.org/arabic/book/13/";
+const BOOK = "https://www.sistani.org/arabic/book/";
+/** الكتب: [الملف، المصدر، رقم الكتاب، الجزء] */
+const BOOKS: [string, Kind, string, string][] = [
+  ["/ahkam.json", "r", "13", ""],
+  ["/minhaj1.json", "m", "23720", "ج١"],
+  ["/minhaj2.json", "m", "15", "ج٢"],
+  ["/minhaj3.json", "m", "16", "ج٣"],
+];
+const NAME: Record<Kind, string> = { r: "المسائل المنتخبة", m: "منهاج الصالحين", q: "الاستفتاءات" };
+const KINDS = [["all", "الكل"], ["r", NAME.r], ["m", NAME.m], ["q", NAME.q]] as const;
 const SRC = "https://www.sistani.org/arabic/qa/";
 const ar = (n: number) => n.toLocaleString("ar-SA");
 
@@ -43,7 +53,7 @@ function Mark({ text, words }: { text: string; words: string[] }) {
 function Card({ it, topic, words, onTopic }: { it: Item; topic?: Topic; words: string[]; onTopic?: (t: Topic) => void }) {
   return (
     <li className="card p-4">
-      {topic && onTopic && <button onClick={() => onTopic(topic)} className="mb-2 rounded-full border border-ahd/40 px-2.5 py-0.5 text-xs text-ahd">{topic.k === "r" ? "المسائل المنتخبة · " : "استفتاء · "}{topic.t}</button>}
+      {topic && onTopic && <button onClick={() => onTopic(topic)} className="mb-2 rounded-full border border-ahd/40 px-2.5 py-0.5 text-xs text-ahd">{topic.k === "q" ? "استفتاء" : NAME[topic.k]} · {topic.t}</button>}
       {it.k === "q" ? (
         <>
           <p className="leading-loose"><b className="text-ahd">السؤال: </b><Mark text={it.q} words={words} /></p>
@@ -53,7 +63,7 @@ function Card({ it, topic, words, onTopic }: { it: Item; topic?: Topic; words: s
       ) : (
         <>
           <p className="whitespace-pre-line font-medium leading-loose"><Mark text={it.q} words={words} /></p>
-          <a href={`${BOOK}${it.id}/`} target="_blank" rel="noreferrer" className="mt-2 inline-block text-xs text-mute underline">المصدر: المسائل المنتخبة</a>
+          <a href={`${BOOK}${it.b}/${it.id}/`} target="_blank" rel="noreferrer" className="mt-2 inline-block text-xs text-mute underline">المصدر: {NAME[it.k]}</a>
         </>
       )}
     </li>
@@ -68,7 +78,7 @@ export default function Istifta() {
   const [err, setErr] = useState("");
   const [text, setText] = useState("");
   const [q, setQ] = useState("");
-  const [kind, setKind] = useState<"all" | "r" | "q">("all");
+  const [kind, setKind] = useState<"all" | Kind>("all");
   const [topic, setTopic] = useState<Topic | null>(null);
   const [tf, setTf] = useState("");
   const [lim, setLim] = useState(30);
@@ -76,10 +86,16 @@ export default function Istifta() {
 
   useEffect(() => {
     const load = (u: string) => fetch(u).then((r) => { if (!r.ok) throw 0; return r.json() as Promise<Raw[]>; });
-    Promise.all([load("/ahkam.json"), load("/qa.json")]).then(([r, qa]) => setData([
-      ...r.map((t): Topic => ({ k: "r", id: t.id, t: t.t, items: (t.ps ?? []).map((p) => ({ k: "r", id: t.id, q: p, a: "" })) })),
-      ...qa.map((t): Topic => ({ k: "q", id: t.id, t: t.t, items: (t.qs ?? []).map(([id, qq, a]) => ({ k: "q", id: String(id), q: qq, a })) })),
-    ])).catch(() => setErr("تعذّر تحميل الأحكام، تأكّد من الاتصال وحاول مرة أخرى"));
+    Promise.all([...BOOKS.map(([u]) => load(u)), load("/qa.json")]).then((all) => {
+      const qa = all.pop()!;
+      setData([
+        ...all.flatMap((raw, i) => {
+          const [, k, b, part] = BOOKS[i];
+          return raw.filter((t) => t.ps?.length).map((t): Topic => ({ k, b, id: t.id, t: part ? `${part} · ${t.t}` : t.t, items: t.ps!.map((p) => ({ k, b, id: t.id, q: p, a: "" })) }));
+        }),
+        ...qa.map((t): Topic => ({ k: "q", b: "", id: t.id, t: t.t, items: (t.qs ?? []).map(([id, qq, a]) => ({ k: "q", b: "", id: String(id), q: qq, a })) })),
+      ]);
+    }).catch(() => setErr("تعذّر تحميل الأحكام، تأكّد من الاتصال وحاول مرة أخرى"));
     const u = new URLSearchParams(location.search).get("q");
     if (u) { setText(u); setQ(u); }
   }, []);
@@ -113,9 +129,8 @@ export default function Istifta() {
   }, [index, words, topic, kind, q]);
 
   const f = norm(tf);
-  const books = (data ?? []).filter((t) => t.k === "r" && (!f || norm(t.t).includes(f)));
-  const topics = (data ?? []).filter((t) => t.k === "q" && (!f || norm(t.t).includes(f)));
-  const nR = index.filter((r) => r.tp.k === "r").length, nQ = index.length - nR;
+  const of = (k: Kind) => (data ?? []).filter((t) => t.k === k && (!f || norm(t.t).includes(f)));
+  const count = (k: Kind) => index.filter((r) => r.tp.k === k).length;
 
   const pick = (t: Topic | null) => { setTopic(t); setLim(30); window.scrollTo(0, 0); };
   const list = words.length ? hits : topic ? topic.items.map((it) => ({ it, topic, score: 0 })) : [];
@@ -123,7 +138,7 @@ export default function Istifta() {
   const Chips = ({ items }: { items: Topic[] }) => (
     <ul className="mt-3 flex flex-wrap gap-2">
       {items.map((t) => (
-        <li key={t.k + t.id}><button onClick={() => pick(t)} className="rounded-full border border-line bg-card px-3 py-1.5 text-sm">{t.t} <small className="text-mute">{ar(t.items.length)}</small></button></li>
+        <li key={t.k + t.b + t.id}><button onClick={() => pick(t)} className="rounded-full border border-line bg-card px-3 py-1.5 text-sm">{t.t} <small className="text-mute">{ar(t.items.length)}</small></button></li>
       ))}
       {!items.length && <li className="text-sm text-mute">لا يوجد باب بهذا الاسم</li>}
     </ul>
@@ -145,8 +160,8 @@ export default function Istifta() {
             className="w-full rounded-full border border-white/25 bg-white/10 px-4 py-2.5 text-band-ink placeholder:text-band-mute" />
         </form>
         {!topic && words.length > 0 && (
-          <div className="mx-auto mt-2 flex max-w-2xl gap-2" role="group" aria-label="مصدر النتائج">
-            {([["all", "الكل"], ["r", "المسائل المنتخبة"], ["q", "الاستفتاءات"]] as const).map(([v, t]) => (
+          <div className="mx-auto mt-2 flex max-w-2xl flex-wrap gap-2" role="group" aria-label="مصدر النتائج">
+            {KINDS.map(([v, t]) => (
               <button key={v} onClick={() => { setKind(v); setLim(30); }} aria-pressed={kind === v}
                 className={`rounded-full border px-3 py-1 text-xs ${kind === v ? "border-[#e3c06a] bg-[#e3c06a]/20 font-bold text-[#f1dfa6]" : "border-white/20 text-band-mute"}`}>{t}</button>
             ))}
@@ -162,25 +177,26 @@ export default function Istifta() {
           <>
             <div className="card p-5 text-center">
               <p className="font-serif text-2xl font-bold text-ahd">أحكام سماحة السيد السيستاني (دام ظله)</p>
-              <p className="mt-2 text-sm leading-relaxed text-mute">{ar(nR)} مسألة من رسالته العملية «المسائل المنتخبة»، و{ar(nQ)} استفتاءً بأجوبتها، منقولة كما هي من موقع مكتب سماحته. {G("اكتب", "اكتبي")} أي كلمة في خانة البحث، أو {G("تصفّح", "تصفّحي")} الأبواب.</p>
-              <p className="mt-2 text-xs text-mute"><a href={BOOK} target="_blank" rel="noreferrer" className="underline">المسائل المنتخبة</a> · <a href={SRC} target="_blank" rel="noreferrer" className="underline">الاستفتاءات</a> · sistani.org</p>
+              <p className="mt-2 text-sm leading-relaxed text-mute">«منهاج الصالحين» بأجزائه الثلاثة ({ar(count("m"))} فقرة)، و«المسائل المنتخبة» ({ar(count("r"))} فقرة)، و{ar(count("q"))} استفتاءً بأجوبتها، منقولة كما هي من موقع مكتب سماحته. {G("اكتب", "اكتبي")} أي كلمة في خانة البحث، أو {G("تصفّح", "تصفّحي")} الأبواب.</p>
+              <p className="mt-2 text-xs text-mute"><a href={`${BOOK}fatwa/`} target="_blank" rel="noreferrer" className="underline">الكتب الفتوائية</a> · <a href={SRC} target="_blank" rel="noreferrer" className="underline">الاستفتاءات</a> · sistani.org</p>
             </div>
             <label htmlFor="qa-t" className="sr-only">تصفية الأبواب</label>
             <input id="qa-t" value={tf} onChange={(e) => setTf(e.target.value)} placeholder="تصفية الأبواب… مثلًا: الصوم" className="input mt-4 w-full" />
-            <div className="mt-4 flex gap-2">
-              {([["all", "الكل"], ["r", "المسائل المنتخبة"], ["q", "الاستفتاءات"]] as const).map(([v, t]) => (
+            <div className="mt-4 flex flex-wrap gap-2">
+              {KINDS.map(([v, t]) => (
                 <button key={v} onClick={() => setKind(v)} aria-pressed={kind === v} className={chip(kind === v)}>{t}</button>
               ))}
             </div>
-            {kind !== "q" && <><h2 className="mt-5 font-serif text-xl font-bold">أبواب «المسائل المنتخبة»</h2><Chips items={books} /></>}
-            {kind !== "r" && <><h2 className="mt-6 font-serif text-xl font-bold">مواضيع الاستفتاءات</h2><Chips items={topics} /></>}
+            {(["m", "r", "q"] as const).filter((k) => kind === "all" || kind === k).map((k) => (
+              <section key={k}><h2 className="mt-6 font-serif text-xl font-bold">{k === "q" ? "مواضيع الاستفتاءات" : `أبواب «${NAME[k]}»`}</h2><Chips items={of(k)} /></section>
+            ))}
           </>
         )}
 
         {data && (words.length > 0 || topic) && (
           <>
             <p className="mb-3 text-sm text-mute" role="status">
-              {words.length ? (hits.length ? `${ar(hits.length)} نتيجة` : "لا توجد نتائج") : `${ar(topic!.items.length)} ${topic!.k === "r" ? "فقرة" : "سؤالًا"}`}
+              {words.length ? (hits.length ? `${ar(hits.length)} نتيجة` : "لا توجد نتائج") : `${ar(topic!.items.length)} ${topic!.k === "q" ? "سؤالًا" : "فقرة"}`}
               {topic && words.length > 0 && <> في «{topic.t}» · <button className="underline" onClick={() => pick(null)}>{G("ابحث", "ابحثي")} في الكل</button></>}
             </p>
             {words.length > 0 && !hits.length && (
@@ -191,7 +207,7 @@ export default function Istifta() {
             )}
             <ol className="grid gap-3">
               {list.slice(0, lim).map((h, i) => (
-                <Card key={h.it.k + h.it.id + ":" + i} it={h.it} topic={topic ? undefined : h.topic} words={words} onTopic={pick} />
+                <Card key={h.it.k + h.it.b + h.it.id + ":" + i} it={h.it} topic={topic ? undefined : h.topic} words={words} onTopic={pick} />
               ))}
             </ol>
             {list.length > lim && <button onClick={() => setLim((l) => l + 30)} className="btn-solid mt-4 w-full">المزيد</button>}

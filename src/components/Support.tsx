@@ -209,7 +209,7 @@ export default function Support() {
             </Link>
             <Link href="/qa" className="col-span-2 flex items-center gap-3 rounded-2xl border border-white/15 bg-white/5 p-4">
               <span className="text-2xl" aria-hidden>🔎</span>
-              <span className="leading-tight"><b className="block font-serif text-xl">الأحكام الشرعية</b><small className="text-band-mute">ابحث عن الحكم في «المسائل المنتخبة» والاستفتاءات</small></span>
+              <span className="leading-tight"><b className="block font-serif text-xl">الأحكام الشرعية</b><small className="text-band-mute">ابحث في «منهاج الصالحين» و«المسائل المنتخبة» والاستفتاءات</small></span>
             </Link>
             <Link href="/book/quran" className="col-span-2 flex items-center gap-3 rounded-2xl border border-white/15 bg-white/5 p-4">
               <span className="text-2xl" aria-hidden>📖</span>

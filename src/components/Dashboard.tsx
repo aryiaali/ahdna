@@ -216,7 +216,7 @@ export default function Dashboard() {
             <input id="hk" name="q" type="search" required minLength={2} enterKeyHint="search" placeholder="مثلًا: صلاة المسافر، طلاء الأظافر…" className="input min-w-0 flex-1" />
             <button className="btn-solid shrink-0">بحث</button>
           </div>
-          <small className="mt-1.5 block text-xs text-mute">من «المسائل المنتخبة» واستفتاءات السيد السيستاني (دام ظله) · <a href="/qa/" className="underline">تصفّح الأبواب</a></small>
+          <small className="mt-1.5 block text-xs text-mute">من «منهاج الصالحين» و«المسائل المنتخبة» واستفتاءات السيد السيستاني (دام ظله) · <a href="/qa/" className="underline">تصفّح الأبواب</a></small>
         </form>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           {KINDS.map((k) => <TodayCard key={k.kind} {...k} color={COLOR[k.kind]} />)}
