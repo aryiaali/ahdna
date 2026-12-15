@@ -97,7 +97,8 @@ export default function Dashboard() {
           </div>
 
           <div className="mt-4">
-            <p className="font-serif text-xl leading-snug">أهلًا {me.name || "بك"}<Seal p={me} size={18} />{khadim(me) && <small className="ms-1.5 font-sans text-xs text-[#e3c06a]">{khadim(me)}</small>}</p>
+            <p className="font-serif text-lg leading-snug text-[#f1dfa6]">السلام عليكم ورحمة الله وبركاته</p>
+            <p className="font-serif text-xl leading-snug">{me.name}<Seal p={me} size={18} />{khadim(me) && <small className="ms-1.5 font-sans text-xs text-[#e3c06a]">{khadim(me)}</small>}</p>
             <button onClick={() => setCheer((c) => c + 1)} className="mt-0.5 text-start text-sm text-[#f1dfa6]" aria-label="عبارة أخرى">{cheerOf(me, today, cheer)}</button>
           </div>
 
@@ -209,11 +210,14 @@ export default function Dashboard() {
           </Link>
         )}
         <LessonToday today={today} />
-        <Link href="/qa" className="mt-2 flex items-center gap-3 rounded-2xl border border-line bg-card px-4 py-3">
-          <span className="text-xl" aria-hidden>🔎</span>
-          <span className="min-w-0 flex-1"><b className="block">{G("عندك سؤال شرعي؟", "عندكِ سؤال شرعي؟")}</b><small className="text-mute">{G("ابحث", "ابحثي")} في استفتاءات السيد السيستاني (دام ظله)</small></span>
-          <span className="text-ahd" aria-hidden>←</span>
-        </Link>
+        <form action="/qa/" method="get" role="search" className="mt-3 rounded-2xl border-2 border-ahd/50 bg-card p-4">
+          <label htmlFor="hk" className="flex items-center gap-2 font-serif text-xl font-bold"><span aria-hidden>🔎</span>{G("ابحث", "ابحثي")} عن الحكم الشرعي</label>
+          <div className="mt-2 flex gap-2">
+            <input id="hk" name="q" type="search" required minLength={2} enterKeyHint="search" placeholder="مثلًا: صلاة المسافر، طلاء الأظافر…" className="input min-w-0 flex-1" />
+            <button className="btn-solid shrink-0">بحث</button>
+          </div>
+          <small className="mt-1.5 block text-xs text-mute">من «المسائل المنتخبة» واستفتاءات السيد السيستاني (دام ظله) · <a href="/qa/" className="underline">تصفّح الأبواب</a></small>
+        </form>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           {KINDS.map((k) => <TodayCard key={k.kind} {...k} color={COLOR[k.kind]} />)}
         </div>

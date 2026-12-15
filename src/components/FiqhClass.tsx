@@ -84,7 +84,7 @@ export default function FiqhClass() {
             </div>
             <Link href="/qa" className="card mt-3 flex items-center gap-3 p-4">
               <span className="text-2xl" aria-hidden>🔎</span>
-              <span className="min-w-0 flex-1"><b className="block font-serif text-xl">الاستفتاءات</b><small className="text-mute">{G("ابحث", "ابحثي")} عن أي مسألة {G("تبيها", "تبينها")} في استفتاءات السيد، أو {G("تصفّح", "تصفّحي")} حسب الموضوع</small></span>
+              <span className="min-w-0 flex-1"><b className="block font-serif text-xl">ابحث عن الحكم الشرعي</b><small className="text-mute">{G("ابحث", "ابحثي")} عن أي مسألة {G("تبيها", "تبينها")} في استفتاءات السيد، أو {G("تصفّح", "تصفّحي")} حسب الموضوع</small></span>
               <span className="text-ahd" aria-hidden>←</span>
             </Link>
             {members.length > 1 && data && <GroupBoard members={members} all={all} meId={me.id} total={data.lessons.length} />}

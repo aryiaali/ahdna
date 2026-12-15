@@ -24,7 +24,7 @@ export default function GenderPrompt() {
         <p className="text-4xl" aria-hidden>🤍</p>
         {!me.gender ? (
           <>
-            <h2 id="gp-t" className="dars-gold mt-2 font-serif text-3xl font-bold">أهلًا بك في عهدنا</h2>
+            <h2 id="gp-t" className="dars-gold mt-2 font-serif text-3xl font-bold">السلام عليكم ورحمة الله وبركاته</h2>
             <p className="mt-2 text-sm leading-relaxed text-[#f3ead2]/85">يُرجى اختيار اللقب، وعلى حسبه تظهر صيغة الكلام في التطبيق</p>
             <div className="mt-6 grid gap-3">
               {([["m", "خادم أهل البيت عليهم السلام", "ذكر"], ["f", "خادمة أهل البيت عليهم السلام", "أنثى"]] as const).map(([v, t, s]) => (

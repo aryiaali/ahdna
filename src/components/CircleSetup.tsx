@@ -47,7 +47,7 @@ export default function CircleSetup({ user, prev = [], onDone, onCancel }: { use
   return (
     <main className="grid min-h-dvh place-items-center bg-band px-4 py-10 text-band-ink">
       <form onSubmit={go} className="w-full max-w-sm text-center">
-        <h1 className="font-serif text-5xl font-bold">{onCancel ? "مجموعة أخرى" : "أهلًا بك 🤍"}</h1>
+        <h1 className="font-serif text-4xl font-bold leading-snug">{onCancel ? "مجموعة أخرى" : "السلام عليكم ورحمة الله وبركاته"}</h1>
         <p className="mt-2 text-band-mute">
           {onCancel ? "أنشِئ مجموعةً جديدة وادعُ إليها مَن تحب، أو انضمّ إلى مجموعة برمزها. تبقى في مجموعاتك كلِّها، وتُحسَب عباداتك فيها جميعًا."
             : <>يجمعك «عهدنا» بأهلك وأحبّتك: لكلِّ مجموعةٍ جدولها ومنصّتها ورسائلها، حتى {fmtNum(MAX_MEMBERS)} أشخاص.</>}
