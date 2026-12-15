@@ -195,6 +195,16 @@ export default function Dashboard() {
       <AmaalTile />
       <GalleryTile />
       <QiblaTile />
+      <section className="mx-auto max-w-5xl px-4 pt-4" aria-label="البحث عن الحكم الشرعي">
+        <form action="/qa/" method="get" role="search" className="card p-4">
+          <label htmlFor="hk" className="flex items-center gap-2 font-serif text-xl font-bold"><span aria-hidden>🔎</span>{G("ابحث", "ابحثي")} عن الحكم الشرعي</label>
+          <div className="mt-2 flex gap-2">
+            <input id="hk" name="q" type="search" required minLength={2} enterKeyHint="search" placeholder="مثلًا: صلاة المسافر، طلاء الأظافر…" className="input min-w-0 flex-1" />
+            <button className="btn-solid shrink-0">بحث</button>
+          </div>
+          <small className="mt-1.5 block text-xs text-mute">من «منهاج الصالحين» و«المسائل المنتخبة» واستفتاءات السيد السيستاني (دام ظله) · <a href="/qa/" className="underline">تصفّح الأبواب</a></small>
+        </form>
+      </section>
 
       <section className="mx-auto max-w-5xl px-4 pt-8">
         <h2 className="h2">اليوم</h2>
@@ -210,14 +220,6 @@ export default function Dashboard() {
           </Link>
         )}
         <LessonToday today={today} />
-        <form action="/qa/" method="get" role="search" className="mt-3 rounded-2xl border-2 border-ahd/50 bg-card p-4">
-          <label htmlFor="hk" className="flex items-center gap-2 font-serif text-xl font-bold"><span aria-hidden>🔎</span>{G("ابحث", "ابحثي")} عن الحكم الشرعي</label>
-          <div className="mt-2 flex gap-2">
-            <input id="hk" name="q" type="search" required minLength={2} enterKeyHint="search" placeholder="مثلًا: صلاة المسافر، طلاء الأظافر…" className="input min-w-0 flex-1" />
-            <button className="btn-solid shrink-0">بحث</button>
-          </div>
-          <small className="mt-1.5 block text-xs text-mute">من «منهاج الصالحين» و«المسائل المنتخبة» واستفتاءات السيد السيستاني (دام ظله) · <a href="/qa/" className="underline">تصفّح الأبواب</a></small>
-        </form>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           {KINDS.map((k) => <TodayCard key={k.kind} {...k} color={COLOR[k.kind]} />)}
         </div>

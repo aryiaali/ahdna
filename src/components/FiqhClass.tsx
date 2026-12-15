@@ -3,6 +3,7 @@
 import { useG } from "./useG";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "./Link";
+import Speak from "./Speak";
 import Seal from "./Seal";
 import Avatar, { displayName } from "./Avatar";
 import { useApp } from "./AppData";
@@ -37,6 +38,7 @@ function MasalaText({ m }: { m: Masala }) {
       {m.x.map((l, i) => l.startsWith("*")
         ? <p key={i} className="rounded-xl bg-ahd/10 p-3"><b className="text-ahd">الجواب: </b>{l.replace(/^\*\s*/, "")}</p>
         : <p key={i}>{l}</p>)}
+      <Speak id={`m${m.n}`} text={m.x.map((l) => l.startsWith("*") ? `الجواب: ${l.replace(/^\*\s*/, "")}` : l).join(". ")} className="justify-self-start" />
     </div>
   );
 }

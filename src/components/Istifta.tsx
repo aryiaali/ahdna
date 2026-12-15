@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useG } from "./useG";
+import Speak from "./Speak";
 
 /** الأحكام الشرعية للسيد السيستاني (دام ظله) من موقع مكتبه: «منهاج الصالحين» + «المسائل المنتخبة» + الاستفتاءات.
  *  بحث بأي كلمة أو تصفّح حسب الباب/الموضوع. النصوص منسوخة كما هي:
@@ -58,12 +59,18 @@ function Card({ it, topic, words, onTopic }: { it: Item; topic?: Topic; words: s
         <>
           <p className="leading-loose"><b className="text-ahd">السؤال: </b><Mark text={it.q} words={words} /></p>
           <p className="mt-2 font-medium leading-loose"><b className="text-ahd">الجواب: </b><Mark text={it.a} words={words} /></p>
-          <a href={`${SRC}${it.id}/`} target="_blank" rel="noreferrer" className="mt-2 inline-block text-xs text-mute underline">sistani.org/{it.id}</a>
+          <div className="mt-2 flex items-center justify-between gap-2">
+            <a href={`${SRC}${it.id}/`} target="_blank" rel="noreferrer" className="text-xs text-mute underline">sistani.org/{it.id}</a>
+            <Speak id={`q${it.id}`} text={`السؤال: ${it.q}. الجواب: ${it.a}`} />
+          </div>
         </>
       ) : (
         <>
           <p className="whitespace-pre-line font-medium leading-loose"><Mark text={it.q} words={words} /></p>
-          <a href={`${BOOK}${it.b}/${it.id}/`} target="_blank" rel="noreferrer" className="mt-2 inline-block text-xs text-mute underline">المصدر: {NAME[it.k]}</a>
+          <div className="mt-2 flex items-center justify-between gap-2">
+            <a href={`${BOOK}${it.b}/${it.id}/`} target="_blank" rel="noreferrer" className="text-xs text-mute underline">المصدر: {NAME[it.k]}</a>
+            <Speak id={`${it.k}${it.b}:${it.q.slice(0, 40)}`} text={it.q} />
+          </div>
         </>
       )}
     </li>
