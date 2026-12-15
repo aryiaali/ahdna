@@ -19,6 +19,7 @@ import { READ_SLUGS, TEXTS } from "@/lib/texts";
 import { griefNow, mawlidNow, upcoming } from "@/lib/occasions";
 import { TYPE_COLOR, inDaysLabel } from "./Occasions";
 import Link from "./Link";
+import LessonToday from "./LessonToday";
 import { useForced } from "@/lib/black";
 import { useEffect, useMemo, useState } from "react";
 
@@ -192,6 +193,7 @@ export default function Dashboard() {
             <span className="text-ahd" aria-hidden>←</span>
           </Link>
         )}
+        <LessonToday today={today} />
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           {KINDS.map((k) => <TodayCard key={k.kind} {...k} color={COLOR[k.kind]} />)}
         </div>
