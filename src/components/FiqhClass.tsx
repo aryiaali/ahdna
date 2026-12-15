@@ -11,7 +11,7 @@ import type { Profile } from "@/lib/types";
 
 type Masala = { n: number; x: string[] };
 type Q = { q: string; o: string[]; m: number };
-type Lesson = { id: string; t: string; sub: string; masail: Masala[]; qs: Q[] };
+type Lesson = { id: string; t: string; sub: string; masail: Masala[]; qs: Q[]; px?: Q[] };
 type Data = { title: string; by: string; src: string; lessons: Lesson[] };
 
 const SECS = 45;
@@ -72,7 +72,7 @@ export default function FiqhClass() {
             <div className="card p-5 text-center">
               <p className="font-serif text-3xl font-bold text-ahd">{data.title}</p>
               <p className="mt-1 text-sm text-mute">{data.by}</p>
-              <p className="mt-3 text-sm leading-relaxed">كل درس مسائل قصيرة من الكتاب، وبعد المسألة سؤال تمرين عليه {ar(PRACTICE)} درجات (التلميح يخصم {ar(PRACTICE_HINT)})، وفي آخر الدرس اختبار شامل بوقت على {ar(100)} درجة: لكل سؤال {ar(SECS)} ثانية، والتلميح يخصم {ar(HINT_COST)}. درجات التمارين والاختبارات كلها تدخل في مجموعك أمام المجموعة.</p>
+              <p className="mt-3 text-sm leading-relaxed">كل درس مسائل قصيرة من الكتاب، وبعد كل مسألة سؤال تمرين عليه {ar(PRACTICE)} درجات (التلميح يخصم {ar(PRACTICE_HINT)})، والسؤال الذي تخطئ فيه يعود إليك بعد مسألتين حتى تحلّه، وفي آخر الدرس اختبار شامل بوقت على {ar(100)} درجة: لكل سؤال {ar(SECS)} ثانية، والتلميح يخصم {ar(HINT_COST)}. درجات التمارين والاختبارات كلها تدخل في مجموعك أمام المجموعة.</p>
               <a href={data.src} target="_blank" rel="noreferrer" className="mt-2 inline-block text-xs text-mute underline">المصدر: موقع مكتب السيد السيستاني</a>
             </div>
             {members.length > 1 && data && <GroupBoard members={members} all={all} meId={me.id} total={data.lessons.length} />}
@@ -88,7 +88,7 @@ export default function FiqhClass() {
                         {done.length > 0 && <small className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-ahd">{done.map((p) => <span key={p.id}>{displayName(p, me.id)} {ar(all[p.id][l.id])}{(all[p.id][T(l.id)] ?? -1) >= 0 && <span className="text-mute"> · تمارين {ar(all[p.id][T(l.id)])}</span>}</span>)}</small>}</span>
                       <span className="flex shrink-0 flex-col items-center gap-1">
                         <span className={`rounded-full px-3 py-1 text-xs ${b >= 0 ? "bg-ahd/15 text-ahd" : "text-mute"}`}>{b >= 0 ? `${ar(b)}/${ar(100)}` : "جديد"}</span>
-                        {(mine[T(l.id)] ?? -1) >= 0 && <small className="text-[11px] text-mute">تمارين {ar(mine[T(l.id)])}/{ar(l.qs.length * PRACTICE)}</small>}
+                        {(mine[T(l.id)] ?? -1) >= 0 && <small className="text-[11px] text-mute">تمارين {ar(mine[T(l.id)])}/{ar((l.qs.length + (l.px?.length ?? 0)) * PRACTICE)}</small>}
                       </span>
                     </button>
                   </li>
@@ -138,14 +138,25 @@ function GroupBoard({ members, all, meId, total }: { members: Profile[]; all: Re
   );
 }
 
-type Step = { m: Masala } | { q: Q; order: number[] };
+type Step = { m: Masala } | { q: Q; order: number[]; again?: boolean };
+const GAP = 2; // السؤال الغلط يرجع بعد كم مسألة
 
 /** الدرس: مسألة، وبعدها سؤال تمرين عليها، وفي الآخر الاختبار الشامل على ١٠٠ نقطة */
 function Flow({ lesson, group, meId, onDone, onPractice, again, next }: { onPractice: (pts: number) => void; lesson: Lesson; group: { p: Profile; s: number }[] | null; meId: string; onDone: (score: number) => void; again: () => void; next: (() => void) | null }) {
-  const steps = useMemo<Step[]>(() => lesson.masail.flatMap((m) => [
+  // بعد كل مسألة سؤالها (أسئلة الاختبار + أسئلة التمرين الإضافية)
+  const [steps, setSteps] = useState<Step[]>(() => lesson.masail.flatMap((m) => [
     { m },
-    ...lesson.qs.filter((q) => q.m === m.n).map((q) => ({ q, order: shuffle(q.o.map((_, i) => i)) })),
-  ]), [lesson]);
+    ...[...lesson.qs, ...(lesson.px ?? [])].filter((q) => q.m === m.n).map((q) => ({ q, order: shuffle(q.o.map((_, i) => i)) })),
+  ]));
+  const practiceMax = useMemo(() => (lesson.qs.length + (lesson.px?.length ?? 0)) * PRACTICE, [lesson]);
+  // السؤال اللي ينحل غلط يرجع بعد كم مسألة، لين ينحل صح
+  const requeue = (st: Step & { q: Q }) => setSteps((ss) => {
+    let seen = 0, at = ss.length;
+    for (let j = i + 1; j < ss.length; j++) if (!("q" in ss[j]) && ++seen > GAP) { at = j; break; }
+    const copy = [...ss];
+    copy.splice(at, 0, { q: st.q, order: shuffle(st.q.o.map((_, k) => k)), again: true });
+    return copy;
+  });
   const [i, setI] = useState(0);
   const [pick, setPick] = useState<number | null>(null);
   const [pts, setPts] = useState(0);
@@ -159,13 +170,13 @@ function Flow({ lesson, group, meId, onDone, onPractice, again, next }: { onPrac
     setI(j); setPick(null); setHint(null);
   };
 
-  if (stage === "exam") return <Quiz practice={pts} practiceMax={lesson.qs.length * PRACTICE} lesson={lesson} group={group} meId={meId} onDone={onDone} onRead={again} next={next} />;
+  if (stage === "exam") return <Quiz practice={pts} practiceMax={practiceMax} lesson={lesson} group={group} meId={meId} onDone={onDone} onRead={again} next={next} />;
 
   if (stage === "ready") return (
     <div className="card p-6 text-center">
       <p className="text-5xl" aria-hidden>📝</p>
       <p className="mt-3 font-serif text-3xl font-bold">الاختبار الشامل</p>
-      <p className="mt-2 text-sm text-mute">أنهيت مسائل الدرس، ودرجتك في التمارين <b className="text-ahd">{ar(pts)}</b> من {ar(lesson.qs.length * PRACTICE)}</p>
+      <p className="mt-2 text-sm text-mute">أنهيت مسائل الدرس، ودرجتك في التمارين <b className="text-ahd">{ar(pts)}</b> من {ar(practiceMax)}</p>
       <p className="mt-4 leading-relaxed">الاختبار النهائي على {ar(100)} درجة: {ar(lesson.qs.length)} أسئلة على الدرس كله بترتيب جديد، لكل سؤال {ar(SECS)} ثانية و{ar(Math.round(100 / lesson.qs.length))} درجة. التلميح يخصم {ar(HINT_COST)} درجات، ونتيجتك تظهر للمجموعة.</p>
       <div className="mt-6 grid gap-2">
         <button onClick={() => { setStage("exam"); window.scrollTo(0, 0); }} className="btn-solid w-full py-3 text-lg">ابدأ الاختبار الشامل ←</button>
@@ -198,14 +209,16 @@ function Flow({ lesson, group, meId, onDone, onPractice, again, next }: { onPrac
         </>
       ) : (
         <>
-          <p className="mt-4 text-center text-xs text-ahd">تمرين على المسألة {ar(st.q.m)} · {ar(PRACTICE)} درجات</p>
+          <p className="mt-4 text-center text-xs text-ahd">{st.again ? `🔁 سؤالٌ عاد إليك لأنك أخطأت فيه (المسألة ${ar(st.q.m)}) · للمراجعة بلا درجات` : `تمرين على المسألة ${ar(st.q.m)} · ${ar(PRACTICE)} درجات`}</p>
           <h2 className="mt-2 font-serif text-2xl font-bold leading-relaxed">{st.q.q}</h2>
           <div className="mt-4 grid gap-2">
             {st.order.map((k) => {
               if (k === hint && pick === null) return null;
               const state = pick === null ? "" : k === 0 ? "border-ahd bg-ahd/15" : k === pick ? "border-ashura bg-ashura/10" : "opacity-50";
               return (
-                <button key={k} onClick={() => { if (pick === null) { setPick(k); if (k === 0) setPts((v) => v + PRACTICE - (hint !== null ? PRACTICE_HINT : 0)); } }} disabled={pick !== null} className={`card w-full border-2 p-4 text-start text-lg leading-relaxed transition ${state}`}>
+                <button key={k} onClick={() => { if (pick !== null) return; setPick(k);
+                  if (k === 0) { if (!st.again) setPts((v) => v + PRACTICE - (hint !== null ? PRACTICE_HINT : 0)); }
+                  else requeue(st); }} disabled={pick !== null} className={`card w-full border-2 p-4 text-start text-lg leading-relaxed transition ${state}`}>
                   {pick !== null && k === 0 && "✓ "}{pick !== null && k === pick && k !== 0 && "✗ "}{st.q.o[k]}
                 </button>
               );
@@ -216,7 +229,7 @@ function Flow({ lesson, group, meId, onDone, onPractice, again, next }: { onPrac
             : <button onClick={() => { const w = st.order.filter((k) => k !== 0); setHint(w[Math.floor(Math.random() * w.length)]); }} className="btn mt-3 w-full">💡 تلميح (يخصم {ar(PRACTICE_HINT)} من درجات السؤال)</button>)}
           {pick !== null && (
             <div className="mt-4">
-              <p className={`text-center text-lg font-bold ${pick === 0 ? "text-ahd" : "text-ashura"}`}>{pick === 0 ? `أحسنت! +${ar(PRACTICE - (hint !== null ? PRACTICE_HINT : 0))}` : "الجواب غير صحيح، راجع المسألة"}</p>
+              <p className={`text-center text-lg font-bold ${pick === 0 ? "text-ahd" : "text-ashura"}`}>{pick === 0 ? (st.again ? "أحسنت! ثبتت المعلومة ✓" : `أحسنت! +${ar(PRACTICE - (hint !== null ? PRACTICE_HINT : 0))}`) : `الجواب غير صحيح، راجع المسألة، وسيعود إليك هذا السؤال ${steps.slice(i + 1).some((x) => !("q" in x)) ? "بعد مسألتين" : "بعد قليل"}`}</p>
               {pick !== 0 && (
                 <div className="card mt-3 p-4 font-serif text-lg leading-[1.9]">
                   <small className="mb-1 block font-sans text-xs text-ahd">المسألة {ar(st.q.m)}</small>
