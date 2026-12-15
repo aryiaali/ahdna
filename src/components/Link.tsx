@@ -5,7 +5,8 @@
  */
 export default function Link({ href, prefetch: _p, ...rest }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string; prefetch?: boolean }) {
   // نفس شكل روابط الموقع: /counter/?tab=zahra
-  const [path, q = ""] = href.split("?");
+  const [base, hash = ""] = href.split("#");
+  const [path, q = ""] = base.split("?");
   const fixed = path.endsWith("/") || /\.[a-z0-9]+$/i.test(path) ? path : path + "/";
-  return <a href={q ? `${fixed}?${q}` : fixed} {...rest} />;
+  return <a href={(q ? `${fixed}?${q}` : fixed) + (hash ? `#${hash}` : "")} {...rest} />;
 }

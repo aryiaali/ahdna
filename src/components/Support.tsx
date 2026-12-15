@@ -9,6 +9,7 @@ import { DUA_SLUGS, DUAS } from "@/lib/duas";
 import { displayName } from "./Avatar";
 import { fmtNum } from "@/lib/dates";
 import { hikmaOf } from "@/lib/hikam";
+import { ayaOf } from "@/lib/ayat";
 import { riwayaOf } from "@/lib/kamil";
 import { countOn } from "@/lib/stats";
 import { MAX_COUNT } from "@/lib/types";
@@ -27,6 +28,8 @@ export default function Support() {
   const ours = circle.id === FIRST_CIRCLE && (me.name === "آريا" || me.name === "سيد محمد");
   const [shift, setShift] = useState(0);
   const h = hikmaOf(today, shift);
+  const [ashift, setAshift] = useState(0);
+  const aya = ayaOf(today, ashift);
   const [rshift, setRshift] = useState(0);
   const r = riwayaOf(today, rshift);
   // الروايات اللي قريتها اليوم (أرقامها)، عشان ما تنحسب الرواية مرتين
@@ -123,7 +126,21 @@ export default function Support() {
           <h1 className="font-serif text-4xl font-bold sm:text-5xl">أمان القائم</h1>
           <p className="mt-2 text-sm text-band-mute">{members.length === 2 ? "مساحةٌ خاصّة بكما، يكتب فيها كلٌّ منكما للآخر 🤍" : `مساحةٌ خاصّة بـ«${circle.name}»، لا يراها أحدٌ غيركم 🤍`}</p>
 
+          {/* آية اليوم */}
           <figure className="mt-5 rounded-3xl border border-white/15 bg-white/5 p-5">
+            <figcaption className="flex items-center justify-between gap-2 text-sm text-band-mute">
+              <span>📖 {ashift ? "آية أخرى" : "آية اليوم"}</span>
+              <span>سورة {aya.n}، الآية {fmtNum(aya.a)}</span>
+            </figcaption>
+            <blockquote className="mt-3 font-serif text-2xl leading-[2] sm:text-3xl">﴿{aya.ar}﴾</blockquote>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <button onClick={() => setAshift((v) => v + 1)} className="rounded-full border border-white/25 px-4 py-2 text-sm">آية أخرى ↻</button>
+              <Link href={`/book/quran#${aya.s - 1}`} className="rounded-full border border-white/25 px-4 py-2 text-sm">اقرأ السورة</Link>
+              <button onClick={() => send(`﴿${aya.ar}﴾\n— سورة ${aya.n}، الآية ${fmtNum(aya.a)}`)} className="rounded-full border border-white/25 px-4 py-2 text-sm">{sendLabel}</button>
+            </div>
+          </figure>
+
+          <figure className="mt-4 rounded-3xl border border-white/15 bg-white/5 p-5">
             <figcaption className="flex items-center justify-between gap-2 text-sm text-band-mute">
               <span>✨ {shift ? "حكمة من نهج البلاغة" : "حكمة اليوم"}</span>
               <span>نهج البلاغة، الحكمة {fmtNum(h.n)}</span>
