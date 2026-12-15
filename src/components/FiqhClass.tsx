@@ -6,6 +6,7 @@ import Avatar, { displayName } from "./Avatar";
 import { useApp } from "./AppData";
 import { useClassScores, type Scores } from "./useClassScores";
 import { lessonOf } from "@/lib/fiqh-lessons";
+import DarsHero from "./DarsHero";
 import { todayKey } from "@/lib/dates";
 import type { Profile } from "@/lib/types";
 
@@ -253,20 +254,7 @@ function DarsFrame({ lesson, num, pts, best, cur, tag, dots, children }: { best:
   const at = lesson.masail.findIndex((m) => m.n === cur);
   return (
     <div className="dars">
-      <div className="flex items-center justify-between gap-2">
-        <span className="dars-chip">الفقه للمغتربين</span>
-        <span className="dars-chip">{today ? "أحكام اليوم" : `الدرس ${ar(num + 1)}`}</span>
-      </div>
-      <div className="dars-arch mt-3">
-        <img src="/class/wing.webp" alt="" className="wing l" />
-        <div className="mid">
-          <p className="dars-gold font-serif text-4xl font-bold leading-tight">{today ? "درسُ اليوم" : "درسُ الفقه"}</p>
-          <p className="mt-1 flex items-center justify-center gap-2 font-serif text-lg font-bold text-[#f1dfa6]"><span className="h-px w-6 bg-[#d4af5a]/70" />{lesson.t}<span className="h-px w-6 bg-[#d4af5a]/70" /></p>
-        </div>
-        <img src="/class/wing.webp" alt="" className="wing r" />
-      </div>
-
-      <div className="mt-6 grid items-start gap-7 md:grid-cols-[minmax(0,1fr)_18rem]">
+      <div className="grid items-start gap-7 md:grid-cols-[minmax(0,1fr)_21rem]">
         <div className="grid gap-8">
           <section className="dars-panel px-5 pb-9 pt-5">
             <Corners />
@@ -287,9 +275,8 @@ function DarsFrame({ lesson, num, pts, best, cur, tag, dots, children }: { best:
             </ul>
           </section>
         </div>
-        <div className="relative order-first mx-auto w-44 md:order-none md:w-full">
-          <span className="dars-glow pointer-events-none absolute inset-x-6 top-4 h-1/2 rounded-full bg-[#f6dc8c]/20 blur-2xl" aria-hidden />
-          <img src="/class/mihrab.webp" alt="" className="dars-mihrab relative w-full" />
+        <div className="order-first -mx-[18px] -mt-[18px] overflow-hidden rounded-t-[22px] md:sticky md:top-20 md:order-none md:mx-0 md:mt-0 md:rounded-2xl md:shadow-[0_0_0_1px_rgb(212_175_90/.5)]">
+          <DarsHero title={lesson.t} right="الفقه للمغتربين" left={today ? "أحكام اليوم" : `الدرس ${ar(num + 1)}`} />
         </div>
       </div>
 
