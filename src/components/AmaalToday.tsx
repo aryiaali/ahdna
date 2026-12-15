@@ -1,5 +1,6 @@
 "use client";
 
+import { useG } from "./useG";
 import LuxIcon from "./LuxIcon";
 import { useEffect, useState } from "react";
 import Link from "./Link";
@@ -74,6 +75,7 @@ export function AmaalTile() {
 
 /** صفحة أعمال اليوم */
 export default function AmaalToday() {
+  const G = useG();
   const { today, settings } = useApp();
   const { list, next } = useAmaalToday();
   const { done, count, mark } = useDone();
@@ -94,7 +96,7 @@ export default function AmaalToday() {
         </div>
         <p className="relative mt-3 rounded-2xl bg-card/70 px-4 py-2 text-sm">
           لكلِّ عملٍ تؤدّيه <b>{fmtNum(POINTS.amal)} نقطة</b> في المنصّة.
-          {count > 0 && <> أدّيتَ اليوم {fmtNum(count)} · <b>{fmtNum(count * POINTS.amal)} نقطة</b> 🤍</>}
+          {count > 0 && <> {G("أدّيتَ", "أدّيتِ")} اليوم {fmtNum(count)} · <b>{fmtNum(count * POINTS.amal)} نقطة</b> 🤍</>}
         </p>
         {list.length > 0 ? <div className="relative mt-4 grid gap-3 md:grid-cols-2">
           {list.map((a) => <AmalCard key={a.key + a.when} a={a} done={done.includes(a.when + ":" + a.key)} onDone={() => mark(a.when + ":" + a.key)} />)}
@@ -109,13 +111,14 @@ export default function AmaalToday() {
             <span className="text-mute" aria-hidden>←</span>
           </Link>
         )}
-        <p className="relative mt-3 text-xs text-mute">من مفاتيح الجنان للشيخ عباس القمي، اضغط على أيِّ عمل لتقرأه كاملًا.</p>
+        <p className="relative mt-3 text-xs text-mute">من مفاتيح الجنان للشيخ عباس القمي، {G("اضغط على أيِّ عمل لتقرأه كاملًا.", "اضغطي على أيِّ عمل لتقرئيه كاملًا.")}</p>
       </div>
     </main>
   );
 }
 
 export function AmalCard({ a, done, onDone }: { a: Amal; done?: boolean; onDone?: () => void }) {
+  const G = useG();
   const [busy, setBusy] = useState(false);
   const [more, setMore] = useState(false);
   // ليلة الرغائب: الطريقة كاملة خطوة خطوة
@@ -136,9 +139,9 @@ export function AmalCard({ a, done, onDone }: { a: Amal; done?: boolean; onDone?
         </button>
       )}
       <div className="mt-auto grid gap-2 pt-3">
-        <Link href={a.href} className="amal-btn block w-full rounded-2xl px-4 py-2.5 text-center font-semibold">اقرأ الأعمال كاملة ←</Link>
+        <Link href={a.href} className="amal-btn block w-full rounded-2xl px-4 py-2.5 text-center font-semibold">{G("اقرأ", "اقرئي")} الأعمال كاملة ←</Link>
         {onDone && (done
-          ? <p className="rounded-2xl border border-current/30 px-4 py-2 text-center text-sm font-semibold opacity-90">تقبَّل الله ✓ حُسِبت لك {fmtNum(POINTS.amal)} نقطة</p>
+          ? <p className="rounded-2xl border border-current/30 px-4 py-2 text-center text-sm font-semibold opacity-90">تقبَّل الله ✓ حُسِبت {G("لك", "لكِ")} {fmtNum(POINTS.amal)} نقطة</p>
           : <button disabled={busy} onClick={async () => { setBusy(true); await onDone(); setBusy(false); }} className="rounded-2xl border border-current/30 px-4 py-2 text-sm font-semibold">أدّيتُه ✓ +{fmtNum(POINTS.amal)} نقطة</button>)}
       </div>
     </div>

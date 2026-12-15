@@ -1,5 +1,6 @@
 "use client";
 
+import { useG } from "./useG";
 import { useEffect, useState } from "react";
 import { useApp } from "./AppData";
 import { countOn } from "@/lib/stats";
@@ -17,6 +18,7 @@ const TOTAL = 100;
 type State = { i: number; c: number; day: string };
 
 export default function Zahra() {
+  const G = useG();
   const { me, members, index, today, setCount } = useApp();
   const [s, setS] = useProgress<State>(me.id, "zahra", today, () => ({ i: 0, c: 0, day: today }));
   const [flash, setFlash] = useState(false);
@@ -50,7 +52,7 @@ export default function Zahra() {
     <div className="grid gap-8 md:grid-cols-2 md:items-center">
       <div>
         <h1 className="h2">تسبيحة الزهراء عليها السلام</h1>
-        <p className="mt-2 text-mute">اضغط الدائرة مع كلِّ تسبيحة. حين تُتمّ المئة تُحسَب لك مرةٌ لهذا اليوم تلقائيًّا، وتبدأ من جديد، والعدد مفتوح.</p>
+        <p className="mt-2 text-mute">{G("اضغط الدائرة مع كلِّ تسبيحة. حين تُتمّ المئة تُحسَب لك", "اضغطي الدائرة مع كلِّ تسبيحة. حين تُتمّين المئة تُحسَب لكِ")} مرةٌ لهذا اليوم تلقائيًّا، وتبدأ من جديد، والعدد مفتوح.</p>
 
         <div className="mt-5 grid gap-2">
           {STEPS.map((x, i) => {
@@ -65,7 +67,7 @@ export default function Zahra() {
         </div>
 
         <div className="card mt-5 p-4">
-          <p className="font-serif text-xl">سبّحتَ اليوم <b className="text-zahra">{fmtNum(doneToday)}</b> {doneToday === 1 ? "مرة" : "مرات"}</p>
+          <p className="font-serif text-xl">{G("سبّحتَ", "سبّحتِ")} اليوم <b className="text-zahra">{fmtNum(doneToday)}</b> {doneToday === 1 ? "مرة" : "مرات"}</p>
           {members.filter((m) => m.id !== me.id).map((m) => (
             <p key={m.id} className="mt-1 text-sm text-mute">{m.name}: {fmtNum(countOn(index, m.id, "zahra", today))}</p>
           ))}

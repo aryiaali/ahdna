@@ -29,7 +29,7 @@ type Ctx = {
   wird: WirdDay[];
   /** يضيف (أو ينقص) من أعداد الورد على السيرفر، فالأجهزة اللي تعدّ بنفس الوقت تنجمع وما تمسح بعض */
   addWird: (day: string, deltas: Record<string, number>, labels: Record<string, string>) => Promise<void>;
-  updateProfile: (patch: Partial<Pick<Profile, "name" | "photo">>) => Promise<void>;
+  updateProfile: (patch: Partial<Pick<Profile, "name" | "photo" | "gender">>) => Promise<void>;
   updateSettings: (patch: Partial<Settings & { name: string }>) => Promise<void>;
   leave: () => Promise<void>;
   /** كل مجموعاتي (العبادات تنحسب فيها كلها) */
@@ -137,7 +137,7 @@ function CircleData({ user, cid, circles, addGroup, children }: { user: User; ci
           memberCount: Number(s.get("memberCount") ?? 1), cycleStart: s.get("cycleStart"), hijriOffset: s.get("hijriOffset") ?? 0 });
       }, onErr),
       onSnapshot(collection(c, "members"), (s) => {
-        setProfiles(s.docs.map((d) => ({ id: d.id, name: String(d.get("name") ?? ""), photo: (d.get("photo") as string) ?? null })));
+        setProfiles(s.docs.map((d) => ({ id: d.id, name: String(d.get("name") ?? ""), photo: (d.get("photo") as string) ?? null, gender: (["m", "f"].includes(d.get("gender")) ? d.get("gender") : null) as Profile["gender"] })));
       }, onErr),
       onSnapshot(query(collection(c, "readings"), where("day", ">=", since)), { includeMetadataChanges: true }, (s) => {
         setReadings(s.docs.map((d) => {
@@ -264,12 +264,16 @@ function CircleData({ user, cid, circles, addGroup, children }: { user: User; ci
     await Promise.all(circles.filter((c) => c !== cid).map((c) => write(c).catch(() => {})));
   }, [cid, circles, user.uid]);
 
-  const updateProfile = useCallback(async (patch: Partial<Pick<Profile, "name" | "photo">>) => {
+  const updateProfile = useCallback(async (patch: Partial<Pick<Profile, "name" | "photo" | "gender">>) => {
     const p: Record<string, unknown> = { updatedAt: serverTimestamp() };
     if (patch.name !== undefined) p.name = patch.name.trim().slice(0, 30);
     if (patch.photo !== undefined) p.photo = patch.photo;
+    if (patch.gender !== undefined) p.gender = patch.gender;
     await updateDoc(doc(db, "circles", cid, "members", user.uid), p);
-  }, [cid, user.uid]);
+    // الجنس يتسجّل في كل مجموعاتي
+    if (patch.gender !== undefined) await Promise.all(circles.filter((c) => c !== cid).map((c) =>
+      updateDoc(doc(db, "circles", c, "members", user.uid), { gender: patch.gender, updatedAt: serverTimestamp() }).catch(() => {})));
+  }, [cid, circles, user.uid]);
 
   const updateSettings = useCallback(async (patch: Partial<Settings & { name: string }>) => {
     await updateDoc(doc(db, "circles", cid), patch);

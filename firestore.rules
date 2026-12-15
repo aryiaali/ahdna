@@ -99,7 +99,8 @@ service cloud.firestore {
             || (exists(circlePath(cid)) && getAfter(circlePath(cid)).data.memberCount == get(circlePath(cid)).data.memberCount + 1)
           );
         allow update: if isMember(cid) && me() == uid
-          && data().keys().hasOnly(['name', 'photo', 'updatedAt', 'code'])
+          && data().keys().hasOnly(['name', 'photo', 'updatedAt', 'code', 'gender'])
+          && (!('gender' in data()) || data().gender in ['m', 'f'])
           && data().code == resource.data.code
           && validName(data().name) && validPhoto(data())
           && data().updatedAt == request.time;
@@ -143,8 +144,9 @@ service cloud.firestore {
       match /class/{uid} {
         allow read: if isMember(cid);
         allow create, update: if isMember(cid) && me() == uid
-          && data().keys().hasOnly(['scores', 'at'])
+          && data().keys().hasOnly(['scores', 'days', 'at'])
           && data().scores is map && data().scores.size() <= 80
+          && (!('days' in data()) || (data().days is map && data().days.size() <= 400))
           && data().at == request.time;
         allow delete: if isMember(cid) && me() == uid;
       }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useG } from "./useG";
 import { useEffect, useRef, useState } from "react";
 import { addDoc, collection, deleteDoc, doc, updateDoc, limit, onSnapshot, orderBy, query, serverTimestamp, type Timestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase";
@@ -23,6 +24,7 @@ type Note = { id: string; uid: string; text: string; at: Timestamp | null; pendi
 const CHIPS = ["أنا فخورةٌ بك 🤍", "قوّاك الله", "أنا معك دائمًا", "ادعُ لي", "أشعر بالتعب اليوم", "أحتاج أن أسمع صوتك"];
 
 export default function Support() {
+  const G = useG();
   const { me, members, today, circle, index, setCount } = useApp();
   // الاقتراحات الجاهزة للرسائل خاصة بآريا وسيد محمد في مجموعتهم
   const ours = circle.id === FIRST_CIRCLE && (me.name === "آريا" || me.name === "سيد محمد");
@@ -135,7 +137,7 @@ export default function Support() {
             <blockquote className="mt-3 font-serif text-2xl leading-[2] sm:text-3xl">﴿{aya.ar}﴾</blockquote>
             <div className="mt-4 flex flex-wrap gap-2">
               <button onClick={() => setAshift((v) => v + 1)} className="rounded-full border border-white/25 px-4 py-2 text-sm">آية أخرى ↻</button>
-              <Link href={`/book/quran#${aya.s - 1}`} className="rounded-full border border-white/25 px-4 py-2 text-sm">اقرأ السورة</Link>
+              <Link href={`/book/quran#${aya.s - 1}`} className="rounded-full border border-white/25 px-4 py-2 text-sm">{G("اقرأ", "اقرئي")} السورة</Link>
               <button onClick={() => send(`﴿${aya.ar}﴾\n— سورة ${aya.n}، الآية ${fmtNum(aya.a)}`)} className="rounded-full border border-white/25 px-4 py-2 text-sm">{sendLabel}</button>
             </div>
           </figure>
@@ -177,9 +179,9 @@ export default function Support() {
                 <p className="text-xs text-band-mute/80">باب: {r.bab}</p>
               </>
             )}
-            {quiz === "right" && <p className="mt-3 rounded-2xl bg-white/10 px-4 py-2 text-sm">أحسنت! إجابتك صحيحة، +{fmtNum(POINTS.riwaya)} نقطة 🤍</p>}
-            {isFailed && !isRead && <p className="mt-3 rounded-2xl bg-white/10 px-4 py-2 text-sm">الإجابة غير صحيحة، فلا تُحسَب هذه الرواية اليوم. اقرأها بتمعُّن وجرِّب روايةً أخرى 🤍</p>}
-            {readToday > 0 && <p className="mt-2 text-sm">قرأتَ اليوم {fmtNum(readToday)} {readToday === 1 ? "رواية" : readToday === 2 ? "روايتين" : "روايات"} · {fmtNum(readToday * POINTS.riwaya)} نقطة 🤍</p>}
+            {quiz === "right" && <p className="mt-3 rounded-2xl bg-white/10 px-4 py-2 text-sm">{G("أحسنتَ! إجابتك صحيحة،", "أحسنتِ! إجابتكِ صحيحة،")} +{fmtNum(POINTS.riwaya)} نقطة 🤍</p>}
+            {isFailed && !isRead && <p className="mt-3 rounded-2xl bg-white/10 px-4 py-2 text-sm">الإجابة غير صحيحة، فلا تُحسَب هذه الرواية اليوم. {G("اقرأها بتمعُّن وجرِّب", "اقرئيها بتمعُّن وجرِّبي")} روايةً أخرى 🤍</p>}
+            {readToday > 0 && <p className="mt-2 text-sm">{G("قرأتَ", "قرأتِ")} اليوم {fmtNum(readToday)} {readToday === 1 ? "رواية" : readToday === 2 ? "روايتين" : "روايات"} · {fmtNum(readToday * POINTS.riwaya)} نقطة 🤍</p>}
             {quiz !== "ask" && <div className="mt-4 flex flex-wrap gap-2">
               {isRead ? <span className="rounded-full bg-white/15 px-4 py-2 text-sm font-semibold text-band-mute">✓ قرأتُها</span>
                 : isFailed ? <span className="rounded-full bg-white/15 px-4 py-2 text-sm text-band-mute">لم تُحسَب اليوم</span>
@@ -237,7 +239,7 @@ export default function Support() {
           </div>
         )}
         <div className="grid gap-3">
-          {notes.length === 0 && <p className="text-center text-mute">لا توجد رسائل بعد. اكتب أوّل كلمةٍ طيّبة 🤍</p>}
+          {notes.length === 0 && <p className="text-center text-mute">لا توجد رسائل بعد. {G("اكتب", "اكتبي")} أوّل كلمةٍ طيّبة 🤍</p>}
           {notes.map((n) => {
             const mine = n.uid === me.id;
             return (
@@ -277,7 +279,7 @@ export default function Support() {
           {CHIPS.map((c) => <button key={c} onClick={() => send(c)} className="rounded-full border border-line bg-card px-3 py-2 text-sm">{c}</button>)}
         </div>}
         <form className="mt-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); send(text); }}>
-          <textarea value={text} onChange={(e) => setText(e.target.value)} rows={2} maxLength={1000} placeholder="اكتب رسالتك…" aria-label="رسالتك"
+          <textarea value={text} onChange={(e) => setText(e.target.value)} rows={2} maxLength={1000} placeholder={G("اكتب رسالتك…", "اكتبي رسالتكِ…")} aria-label="رسالتك"
             className="min-h-14 flex-1 rounded-2xl border border-line bg-card px-4 py-3 text-lg" />
           <button className="rounded-2xl bg-band px-5 font-bold text-band-ink" disabled={!text.trim()}>إرسال</button>
         </form>

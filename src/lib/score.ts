@@ -19,8 +19,10 @@ export const DHIKR_POINTS: Record<string, { per: number; pts: number }> = { fati
 export const dhikrPoints = (id: string, n: number) => { const r = DHIKR_POINTS[id]; return r ? Math.floor(n / r.per) * r.pts : 0; };
 
 /** custom: أهداف الأذكار اللي أضفناها، عشان نقطة إكمال الهدف */
-export function dayScore(idx: ReadingIndex, wird: WirdDay[], uid: string, day: string, custom: Record<string, number> = {}) {
-  let pts = 0;
+/** cls: نقاط الكلاس (الدرس الديني) بكل يوم لكل عضو */
+export type ClassDays = Record<string, Record<string, number>>;
+export function dayScore(idx: ReadingIndex, wird: WirdDay[], uid: string, day: string, custom: Record<string, number> = {}, cls: ClassDays = {}) {
+  let pts = cls[uid]?.[day] ?? 0;
   for (const k of Object.keys(POINTS) as Kind[]) pts += pointed(k, countOn(idx, uid, k, day)) * POINTS[k];
   const w = wird.find((x) => x.uid === uid && x.day === day);
   const num = (n: unknown) => (typeof n === "number" ? n : 0);
@@ -33,8 +35,8 @@ export function dayScore(idx: ReadingIndex, wird: WirdDay[], uid: string, day: s
 }
 
 /** الفايزين باليوم: أعلى نقاط (أكثر من واحد لو تعادل). فاضي إذا محد سوّى شي */
-export function winners(idx: ReadingIndex, wird: WirdDay[], uids: string[], day: string, custom: Record<string, number> = {}) {
-  const s = uids.map((u) => ({ u, p: dayScore(idx, wird, u, day, custom) }));
+export function winners(idx: ReadingIndex, wird: WirdDay[], uids: string[], day: string, custom: Record<string, number> = {}, cls: ClassDays = {}) {
+  const s = uids.map((u) => ({ u, p: dayScore(idx, wird, u, day, custom, cls) }));
   const top = Math.max(0, ...s.map((x) => x.p));
   return top > 0 ? s.filter((x) => x.p === top).map((x) => x.u) : [];
 }

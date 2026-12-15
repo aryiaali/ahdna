@@ -1,5 +1,7 @@
 "use client";
 
+import { useG } from "./useG";
+import { khadim } from "@/lib/gender";
 import { useEffect, useRef, useState } from "react";
 import { useApp, SignOutButton } from "./AppData";
 import Avatar, { displayName } from "./Avatar";
@@ -28,6 +30,7 @@ async function toAvatarDataUrl(file: File): Promise<string> {
 }
 
 export default function ProfileSettings() {
+  const G = useG();
   const { me, members, circle, settings, updateProfile, updateSettings, leave, circles, switchTo, addGroup } = useApp();
   const [group, setGroup] = useState(circle.name);
   const [confirmLeave, setConfirmLeave] = useState(false);
@@ -64,12 +67,21 @@ export default function ProfileSettings() {
           </div>
         </div>
         <form className="grid gap-2" onSubmit={(e) => { e.preventDefault(); run("تم حفظ الاسم", () => updateProfile({ name: name.trim() })); }}>
-          <label htmlFor="nm" className="text-sm">الاسم الذي تراه مجموعتك</label>
+          <label htmlFor="nm" className="text-sm">{G("الاسم الذي تراه مجموعتك", "الاسم الذي تراه مجموعتكِ")}</label>
           <div className="flex gap-2">
             <input id="nm" className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={30} />
             <button className="btn-solid shrink-0" disabled={busy || !name.trim() || name.trim() === me.name}>حفظ</button>
           </div>
         </form>
+        <div className="grid gap-2">
+          <p className="text-sm">اللقب (وعلى حسبه صيغة الكلام)</p>
+          <div className="grid grid-cols-2 gap-2">
+            {([["m", "خادم أهل البيت"], ["f", "خادمة أهل البيت"]] as const).map(([v, t]) => (
+              <button key={v} disabled={busy} onClick={() => run("تم حفظ اللقب", () => updateProfile({ gender: v }))}
+                className={`rounded-xl border px-3 py-2.5 text-sm ${me.gender === v ? "border-ahd bg-ahd/15 font-bold text-ahd" : "border-line"}`}>{t} عليهم السلام</button>
+            ))}
+          </div>
+        </div>
         {msg && <p role="status" className="text-sm text-mute">{msg}</p>}
       </section>
 
@@ -87,12 +99,12 @@ export default function ProfileSettings() {
         </form>
         <ul className="grid gap-2">
           {members.map((m) => (
-            <li key={m.id} className="flex items-center gap-3"><Avatar p={m} size={36} /> {displayName(m, me.id)}</li>
+            <li key={m.id} className="flex items-center gap-3"><Avatar p={m} size={36} /> <span>{displayName(m, me.id)}{khadim(m) && <small className="block text-xs text-ahd">{khadim(m)}</small>}</span></li>
           ))}
         </ul>
         {members.length < MAX_MEMBERS ? (
           <div className="grid gap-2 rounded-2xl bg-empty/50 p-4">
-            <p className="text-sm">ادعُ أهلك (حتى {fmtNum(MAX_MEMBERS)} أشخاص): يفتحون التطبيق، ويدخلون بحساب Google، ثم يكتبون الرمز:</p>
+            <p className="text-sm">{G("ادعُ أهلك", "ادعي أهلكِ")} (حتى {fmtNum(MAX_MEMBERS)} أشخاص): يفتحون التطبيق، ويدخلون بحساب Google، ثم يكتبون الرمز:</p>
             <p dir="ltr" className="select-all text-center font-mono text-3xl font-bold tracking-[.3em]">{circle.code}</p>
             <Invite code={circle.code} name={circle.name} />
           </div>
@@ -101,9 +113,9 @@ export default function ProfileSettings() {
           ? <button className="btn text-mute" onClick={() => setConfirmLeave(true)}>مغادرة المجموعة</button>
           : (
             <div className="grid gap-2 rounded-2xl border border-ashura/40 p-3">
-              <p className="text-sm">هل أنت متأكِّد؟ تبقى قراءاتك في المجموعة، ويمكنك العودة إليها بالرمز نفسه.</p>
+              <p className="text-sm">{G("هل أنت متأكِّد؟ تبقى قراءاتك في المجموعة، ويمكنك العودة إليها بالرمز نفسه.", "هل أنتِ متأكِّدة؟ تبقى قراءاتكِ في المجموعة، ويمكنكِ العودة إليها بالرمز نفسه.")}</p>
               <div className="flex gap-2">
-                <button className="btn-solid flex-1" disabled={busy} onClick={() => run("غادرتَ المجموعة", leave)}>نعم، غادِر</button>
+                <button className="btn-solid flex-1" disabled={busy} onClick={() => run(G("غادرتَ المجموعة", "غادرتِ المجموعة"), leave)}>{G("نعم، غادِر", "نعم، غادِري")}</button>
                 <button className="btn flex-1" onClick={() => setConfirmLeave(false)}>إلغاء</button>
               </div>
             </div>
@@ -158,24 +170,26 @@ function Invite({ code, name }: { code: string; name: string }) {
 
 /** تثبيت الموقع كتطبيق على الجوال (بدون متجر) */
 function GetApp() {
+  const G = useG();
   return (
     <section className="card grid gap-3 p-5">
       <h2 className="font-serif text-2xl font-bold">ثبِّت «عهدنا» على هاتفك</h2>
       <div className="grid gap-1 rounded-2xl bg-empty/50 p-4">
         <b>آيفون</b>
-        <p className="text-sm">افتح الموقع في <b>Safari</b> ← زر المشاركة (المربع والسهم) ← <b>«إضافة إلى الشاشة الرئيسية»</b>.</p>
+        <p className="text-sm">{G("افتح", "افتحي")} الموقع في <b>Safari</b> ← زر المشاركة (المربع والسهم) ← <b>«إضافة إلى الشاشة الرئيسية»</b>.</p>
       </div>
       <div className="grid gap-1 rounded-2xl bg-empty/50 p-4">
         <b>أندرويد</b>
-        <p className="text-sm">افتح الموقع في <b>Chrome</b> ← القائمة (⋮) ← <b>«تثبيت التطبيق»</b> أو «إضافة إلى الشاشة الرئيسية».</p>
+        <p className="text-sm">{G("افتح", "افتحي")} الموقع في <b>Chrome</b> ← القائمة (⋮) ← <b>«تثبيت التطبيق»</b> أو «إضافة إلى الشاشة الرئيسية».</p>
       </div>
-      <p className="text-sm text-mute">تظهر لك أيقونة «عهدنا»، ويُفتَح بشاشةٍ كاملة كأيِّ تطبيق.</p>
+      <p className="text-sm text-mute">{G("تظهر لك", "تظهر لكِ")} أيقونة «عهدنا»، ويُفتَح بشاشةٍ كاملة كأيِّ تطبيق.</p>
     </section>
   );
 }
 
 /** كل مجموعاتي: أفتح أي وحدة، أو أسوي/أنضم لمجموعة جديدة */
 function MyGroups({ current, circles, switchTo, addGroup }: { current: string; circles: string[]; switchTo: (c: string) => Promise<void>; addGroup: () => void }) {
+  const G = useG();
   const [names, setNames] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState("");
   useEffect(() => {
@@ -184,7 +198,7 @@ function MyGroups({ current, circles, switchTo, addGroup }: { current: string; c
   return (
     <section id="groups" className="card grid gap-3 p-5">
       <h2 className="font-serif text-2xl font-bold">مجموعاتي</h2>
-      <p className="text-sm text-mute">يمكنك أن تكون في أكثر من مجموعة، وأيُّ عبادةٍ تسجِّلها تُحسَب في مجموعاتك كلِّها.</p>
+      <p className="text-sm text-mute">{G("يمكنك أن تكون في أكثر من مجموعة، وأيُّ عبادةٍ تسجِّلها تُحسَب في مجموعاتك كلِّها.", "يمكنكِ أن تكوني في أكثر من مجموعة، وأيُّ عبادةٍ تسجِّلينها تُحسَب في مجموعاتكِ كلِّها.")}</p>
       {circles.length > 1 && (
         <ul className="grid gap-2">
           {circles.map((c) => (

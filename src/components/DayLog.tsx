@@ -1,5 +1,6 @@
 "use client";
 
+import { useG } from "./useG";
 import { useEffect, useMemo, useState } from "react";
 import { useApp } from "./AppData";
 import Avatar, { displayName } from "./Avatar";
@@ -17,6 +18,7 @@ const fmtTime = (ms: number) => new Date(ms).toLocaleTimeString("ar-SA", { hour:
 const hourOf = (ms: number) => { const d = new Date(ms); return d.getHours() + d.getMinutes() / 60; };
 
 export default function DayLog() {
+  const G = useG();
   const { me, members, readings, today, settings } = useApp();
   const [day, setDay] = useState(today);
   const [win, setWin] = useState({ start: DEFAULT_START, end: DEFAULT_END });
@@ -154,7 +156,7 @@ export default function DayLog() {
           </tbody>
         </table>
       </div>
-      <p className="mt-2 pb-6 text-xs text-mute">اضغط على أيِّ يوم لترى جدوله في الأعلى. الوقت المكتوب هو وقت أول قراءة في اليوم.</p>
+      <p className="mt-2 pb-6 text-xs text-mute">{G("اضغط على أيِّ يوم لترى", "اضغطي على أيِّ يوم لتري")} جدوله في الأعلى. الوقت المكتوب هو وقت أول قراءة في اليوم.</p>
     </main>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useG } from "./useG";
 import { useEffect, useState } from "react";
 import { useApp } from "./AppData";
 import { countOn } from "@/lib/stats";
@@ -10,6 +11,7 @@ import { countOn } from "@/lib/stats";
  *   ?remind=ahd   الضغط على الإشعار نفسه: يعرض سؤال تأكيد إذا لسه ما سجّل
  */
 export default function ConfirmFromNotification() {
+  const G = useG();
   const { me, index, today, setCount } = useApp();
   const [mode, setMode] = useState<"ask" | "done" | null>(null);
   const read = countOn(index, me.id, "ahd", today) > 0;
@@ -39,7 +41,7 @@ export default function ConfirmFromNotification() {
         <p className="font-serif text-xl">سُجِّل دعاء العهد اليوم ✓ تقبَّل الله</p>
       ) : (
         <>
-          <p className="font-serif text-xl">هل قرأتَ دعاء العهد اليوم؟</p>
+          <p className="font-serif text-xl">{G("هل قرأتَ", "هل قرأتِ")} دعاء العهد اليوم؟</p>
           <div className="mt-3 flex gap-2">
             <button className="btn-solid flex-1" onClick={async () => { await setCount("ahd", today, 1); setMode("done"); }}>نعم، قرأتُه ✓</button>
             <button className="btn" onClick={() => setMode(null)}>ليس بعد</button>

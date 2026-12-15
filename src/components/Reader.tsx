@@ -1,5 +1,6 @@
 "use client";
 
+import { useG } from "./useG";
 import { useEffect, useRef, useState } from "react";
 import Link from "./Link";
 import { useApp } from "./AppData";
@@ -15,6 +16,7 @@ const SIZE_KEY = "ahdna:readSize";
 
 /** قارئ الزيارة والأدعية: خط كبير، عدّاد للمقاطع المكرّرة، والشاشة تبقى شغّالة */
 export default function Reader({ slug }: { slug: ReadSlug }) {
+  const G = useG();
   const t = TEXTS[slug];
   const { me, index, today, setCount } = useApp();
   const kind = slug in MAX_COUNT ? (slug as Kind) : null;
@@ -156,7 +158,7 @@ export default function Reader({ slug }: { slug: ReadSlug }) {
         {!t.chapters && <div className="card mt-10 p-5 text-center">
           {slug === "tawassul" ? (
             weekDone
-              ? <p className="mb-3 font-serif text-xl">تقبَّل الله 🤍 قرأتَه هذا الأسبوع، وحُسِبت لك {fmtNum(POINTS.tawassul)} نقطة<small className="mt-1 block font-sans text-sm text-mute">يمكن تسجيله مجدّدًا يوم {fmtDay(week.next, { weekday: "long", day: "numeric", month: "long" })}</small></p>
+              ? <p className="mb-3 font-serif text-xl">تقبَّل الله 🤍 {G("قرأتَه هذا الأسبوع، وحُسِبت لك", "قرأتِه هذا الأسبوع، وحُسِبت لكِ")} {fmtNum(POINTS.tawassul)} نقطة<small className="mt-1 block font-sans text-sm text-mute">يمكن تسجيله مجدّدًا يوم {fmtDay(week.next, { weekday: "long", day: "numeric", month: "long" })}</small></p>
               : <p className="mb-3 text-sm text-mute">دعاء التوسل مرةً في الأسبوع = {fmtNum(POINTS.tawassul)} نقطة، من الثلاثاء إلى الثلاثاء</p>
           ) : n > 0 && <p className="mb-3 font-serif text-xl">تقبَّل الله 🤍 {slug === "layl" && n === 1 ? "سُجِّلت صلاة الليل اليوم" : `مسجَّلة اليوم ${n > 1 ? `×${fmtNum(n)}` : ""}`}{kind && n >= POINT_CAP[kind] && <small className="mt-1 block font-sans text-sm text-mute">{POINT_CAP[kind] === 1 ? "تُحسَب نقاطها مرةً واحدة في اليوم" : `تُحسَب نقاطها حتى ${fmtNum(POINT_CAP[kind])} مرات في اليوم`}، وكلُّ مرةٍ زائدة تصير هدية 🎁</small>}</p>}
           {kind && n < MAX_COUNT[kind] && (

@@ -7,6 +7,8 @@ import { cloudOwners, useMahdiGifts } from "./GiftCloud";
 import { addDays, fmtNum } from "@/lib/dates";
 import { countOn } from "@/lib/stats";
 import { useCustomTargets } from "./useSharedWird";
+import { useClassScores } from "./useClassScores";
+import { khadim } from "@/lib/gender";
 import { ALL_WIRD_BONUS, TARGET_BONUS, DHIKR_BLOCK_POINTS, DHIKR_PER_POINT, DHIKR_POINTS, POINTS, dayScore, winners } from "@/lib/score";
 import { KINDS, type Profile } from "@/lib/types";
 import { DEFAULTS, SHORT, TONES } from "@/lib/wird";
@@ -20,17 +22,18 @@ export default function Board({ day }: { day: string }) {
   const { me, members, index, wird, today } = useApp();
   const uids = members.map((m) => m.id);
   const custom = useCustomTargets();
+  const { days: cls } = useClassScores();
   const clouds = cloudOwners(useMahdiGifts());
-  const scores = members.map((m) => dayScore(index, wird, m.id, day, custom));
-  const win = winners(index, wird, uids, day, custom);
+  const scores = members.map((m) => dayScore(index, wird, m.id, day, custom, cls));
+  const win = winners(index, wird, uids, day, custom, cls);
   const isToday = day === today;
 
   // تيجان آخر ٧ أيام
   const crowns = useMemo(() => {
     const c = new Map<string, number>();
-    for (let i = 0; i < 7; i++) for (const u of winners(index, wird, uids, addDays(today, -i), custom)) c.set(u, (c.get(u) ?? 0) + 1);
+    for (let i = 0; i < 7; i++) for (const u of winners(index, wird, uids, addDays(today, -i), custom, cls)) c.set(u, (c.get(u) ?? 0) + 1);
     return c;
-  }, [index, wird, today, uids.join(), custom]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [index, wird, today, uids.join(), custom, cls]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // صفوف الأذكار: كل ذكر قاله أحد في هذا اليوم
   const dhikrRows = useMemo(() => {
@@ -54,6 +57,8 @@ export default function Board({ day }: { day: string }) {
   if (amal.some(Boolean)) kindRows.push({ id: "amal", label: "أعمال اليوم", color: "var(--layl)", values: amal });
   const taw = members.map((m) => countOn(index, m.id, "tawassul", day));
   if (taw.some(Boolean)) kindRows.push({ id: "tawassul", label: "دعاء التوسل", color: "var(--ahd)", values: taw });
+  const dars = members.map((m) => cls[m.id]?.[day] ?? 0);
+  if (dars.some(Boolean)) kindRows.push({ id: "dars", label: "الدرس الديني (نقاط)", color: "var(--ahd)", values: dars });
 
   // ترتيب المنصة: الفايز بالنص، واللي بعده على الجنب
   const ranked = members.map((m, i) => ({ m, p: scores[i] })).sort((a, b) => b.p - a.p);
@@ -85,6 +90,7 @@ export default function Board({ day }: { day: string }) {
                   <Avatar p={m} size={won ? 64 : 52} />
                 </span>
                 <b className="mt-1.5 max-w-full truncate text-base">{displayName(m, me.id)}{clouds.has(m.id) && <span className="ms-1" title="الأكثر إهداءً لصاحب الزمان عليه السلام" aria-label="الأكثر إهداءً لصاحب الزمان">☁️</span>}</b>
+                {khadim(m) && <small className="max-w-full truncate text-[10px] text-ahd">{m.gender === "f" ? "خادمة أهل البيت" : "خادم أهل البيت"}</small>}
                 <div className="mt-2 grid w-full place-items-center rounded-t-2xl text-white shadow-inner transition-all"
                   style={{ height: h, background: won ? `linear-gradient(180deg,${GOLD},#b07d12)` : "linear-gradient(180deg,#b9b2a6,#8f877a)" }}>
                   <span className="text-center leading-tight">
@@ -146,7 +152,7 @@ export default function Board({ day }: { day: string }) {
         </table>
       </section>
       <p className="mt-2 px-1 text-xs leading-relaxed text-mute">
-        النقاط: زيارة عاشوراء {fmtNum(POINTS.ashura)}، صلاة الليل {fmtNum(POINTS.layl)}، دعاء العهد {fmtNum(POINTS.ahd)}، كلُّ تسبيحة زهراء {fmtNum(POINTS.zahra)}، وكلُّ رواية من كامل الزيارات {fmtNum(POINTS.riwaya)}، وكلُّ عمل من أعمال اليوم {fmtNum(POINTS.amal)}، ودعاء التوسل {fmtNum(POINTS.tawassul)} (مرةً في الأسبوع، من الثلاثاء إلى الثلاثاء)، وكلُّ {fmtNum(DHIKR_POINTS.fatima.per)} «اللهم صل على فاطمة…» {fmtNum(DHIKR_POINTS.fatima.pts)} نقطة، وكلُّ {fmtNum(DHIKR_PER_POINT)} من أذكار الورد الأخرى (منها الصلاة على محمد وآله) {fmtNum(DHIKR_BLOCK_POINTS)} نقطة. وكلُّ ذكرٍ يبلغ هدفه +{fmtNum(TARGET_BONUS)}، وإذا اكتمل الورد كلُّه +{fmtNum(ALL_WIRD_BONUS)} إضافية. والحدّ اليومي: دعاء العهد وصلاة الليل مرةً واحدة، وتسبيحة الزهراء حتى ١٠ مرات، والزيارة والروايات والأعمال حتى ٥ مرات، وكلُّ مرةٍ زائدة تُسجَّل هديةً بلا نقاط 🎁.
+        النقاط: زيارة عاشوراء {fmtNum(POINTS.ashura)}، صلاة الليل {fmtNum(POINTS.layl)}، دعاء العهد {fmtNum(POINTS.ahd)}، كلُّ تسبيحة زهراء {fmtNum(POINTS.zahra)}، وكلُّ رواية من كامل الزيارات {fmtNum(POINTS.riwaya)}، وكلُّ عمل من أعمال اليوم {fmtNum(POINTS.amal)}، ودعاء التوسل {fmtNum(POINTS.tawassul)} (مرةً في الأسبوع، من الثلاثاء إلى الثلاثاء)، ودرجات الدرس الديني (التمارين والاختبار الشامل) تُضاف كما هي، وإعادة الدرس تزيد فقط بمقدار تحسُّن الدرجة، وكلُّ {fmtNum(DHIKR_POINTS.fatima.per)} «اللهم صل على فاطمة…» {fmtNum(DHIKR_POINTS.fatima.pts)} نقطة، وكلُّ {fmtNum(DHIKR_PER_POINT)} من أذكار الورد الأخرى (منها الصلاة على محمد وآله) {fmtNum(DHIKR_BLOCK_POINTS)} نقطة. وكلُّ ذكرٍ يبلغ هدفه +{fmtNum(TARGET_BONUS)}، وإذا اكتمل الورد كلُّه +{fmtNum(ALL_WIRD_BONUS)} إضافية. والحدّ اليومي: دعاء العهد وصلاة الليل مرةً واحدة، وتسبيحة الزهراء حتى ١٠ مرات، والزيارة والروايات والأعمال حتى ٥ مرات، وكلُّ مرةٍ زائدة تُسجَّل هديةً بلا نقاط 🎁.
       </p>
     </>
   );

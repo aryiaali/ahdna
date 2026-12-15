@@ -14,6 +14,8 @@ export type Profile = {
   name: string;
   /** صورة JPEG صغيرة بصيغة data URL، مخزّنة داخل المستند */
   photo: string | null;
+  /** m: خادم، f: خادمة (لصيغة الكلام واللقب) */
+  gender?: "m" | "f" | null;
 };
 
 /** settings/shared */

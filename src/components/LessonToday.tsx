@@ -1,5 +1,6 @@
 "use client";
 
+import { useG } from "./useG";
 import Link from "./Link";
 import { lessonOf } from "@/lib/fiqh-lessons";
 import { useApp } from "./AppData";
@@ -8,6 +9,7 @@ import { useClassScores } from "./useClassScores";
 
 /** درس اليوم من الكلاس (الفقه للمغتربين) في الرئيسية */
 export default function LessonToday({ today }: { today: string }) {
+  const G = useG();
   const l = lessonOf(today);
   const { me, members } = useApp();
   const { all, mine } = useClassScores();
@@ -20,7 +22,7 @@ export default function LessonToday({ today }: { today: string }) {
       <span className="min-w-0 flex-1">
         <small className="block text-xs text-ahd">درس اليوم · الفقه للمغتربين</small>
         <b className="block font-serif text-2xl leading-snug">{l.t}</b>
-        <small className="text-mute">{best >= 0 ? `✓ نتيجتك ${ar(best)}/${ar(100)}، تقدر تحسّنها` : `${l.sub} · اختبار على ${ar(100)} نقطة`}</small>
+        <small className="text-mute">{best >= 0 ? `✓ ${G("نتيجتك", "نتيجتكِ")} ${ar(best)}/${ar(100)}، ${G("تقدر تحسّنها", "تقدرين تحسّنينها")}` : `${l.sub} · اختبار على ${ar(100)} نقطة`}</small>
         {done.length > 0 && <small className="mt-1 block text-xs text-ahd">🏅 {done.map((p) => `${displayName(p, me.id)} ${ar(all[p.id][l.id])}`).join(" · ")}</small>}
       </span>
       <span className="text-ahd" aria-hidden>←</span>

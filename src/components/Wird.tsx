@@ -1,5 +1,6 @@
 "use client";
 
+import { useG } from "./useG";
 import { ALL_WIRD_BONUS, TARGET_BONUS, DHIKR_BLOCK_POINTS, DHIKR_PER_POINT, DHIKR_POINTS, dhikrPoints } from "@/lib/score";
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -17,6 +18,7 @@ type Shared = Record<string, { text: string; target: number; o: number }>;
 const KEY = "ahdna:wird";
 
 export default function Wird() {
+  const G = useG();
   const { today, me, wird, addWird, circle } = useApp();
   const [st, setSt] = useState<Store>({ list: DEFAULTS, sel: DEFAULTS[0].id });
   const [shared, setShared] = useState<Shared | null>(null);
@@ -102,7 +104,7 @@ export default function Wird() {
   };
   // الحذف يشيله من القائمة عند الكل، والعدد اللي انعدّ اليوم يظل محسوب
   const remove = (id: string) => {
-    if (!confirm("هل تريد إزالة هذا الذكر من الورد؟ سيُزال عند الجميع.")) return;
+    if (!confirm(G("هل تريد", "هل تريدين") + " إزالة هذا الذكر من الورد؟ سيُزال عند الجميع.")) return;
     updateDoc(sharedRef, { [`items.${id}`]: deleteField(), at: serverTimestamp() }).catch(() => {});
     setSt((p) => ({ ...p, list: p.list.filter((d) => d.id !== id), sel: p.sel === id ? DEFAULTS[0].id : p.sel }));
   };
@@ -113,10 +115,10 @@ export default function Wird() {
     <div className="grid gap-8 md:grid-cols-2 md:items-start">
       <div>
         <h1 className="h2">الورد اليومي</h1>
-        <p className="mt-2 text-mute">اختر الذكر واضغط الدائرة. يُصفَّر العدد كلَّ يوم، ويمكن أن يتجاوز الهدف.</p>
+        <p className="mt-2 text-mute">{G("اختر الذكر واضغط الدائرة.", "اختاري الذكر واضغطي الدائرة.")} يُصفَّر العدد كلَّ يوم، ويمكن أن يتجاوز الهدف.</p>
         {(() => {
           const left = DEFAULTS.filter((d) => countOf(d.id) < d.target).length;
-          return <p className="mt-2 rounded-xl bg-empty px-3 py-2 text-sm">{left ? `كلُّ ذكرٍ يبلغ هدفه (حتى ما تضيفونه) +${fmtNum(TARGET_BONUS)}، وإذا أتممتَ الورد كلَّه +${fmtNum(ALL_WIRD_BONUS)} إضافية · بقي ${fmtNum(left)}` : `أتممتَ الورد كلَّه، تقبَّل الله 🤍 +${fmtNum(ALL_WIRD_BONUS)} نقاط إضافية`}</p>;
+          return <p className="mt-2 rounded-xl bg-empty px-3 py-2 text-sm">{left ? `كلُّ ذكرٍ يبلغ هدفه (حتى ما تضيفونه) +${fmtNum(TARGET_BONUS)}، وإذا ${G("أتممتَ", "أتممتِ")} الورد كلَّه +${fmtNum(ALL_WIRD_BONUS)} إضافية · بقي ${fmtNum(left)}` : `${G("أتممتَ", "أتممتِ")} الورد كلَّه، تقبَّل الله 🤍 +${fmtNum(ALL_WIRD_BONUS)} نقاط إضافية`}</p>;
         })()}
         <ul className="mt-4 grid gap-2">
           {list.map((d) => {

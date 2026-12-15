@@ -1,5 +1,6 @@
 "use client";
 
+import { useG } from "./useG";
 import { useEffect, useState } from "react";
 import { collection, doc, serverTimestamp, setDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
@@ -14,6 +15,7 @@ const MAHDI = "أُهدي ثوابها لصاحب الزمان عليه السل
 
 /** لما يسوّي عمل فوق الحد اليومي للنقاط: المرة الزيادة هدية، ونسأله لمن يهدي ثوابها */
 export default function GiftPrompt() {
+  const G = useG();
   const { me, circle, circles } = useApp();
   const [g, setG] = useState<{ kind: Kind; day: string } | null>(null);
   const [mahdi, setMahdi] = useState(true);
@@ -49,13 +51,13 @@ export default function GiftPrompt() {
           <div className="card w-full max-w-md p-5" onClick={(e) => e.stopPropagation()}>
             <p className="text-center text-4xl" aria-hidden>🎁</p>
             <h2 className="mt-1 text-center font-serif text-2xl font-bold">هذه المرّة هدية</h2>
-            <p className="mt-1 text-center text-sm text-mute">اكتملت نقاط {NAMES[g.kind]} لهذا اليوم، فلا نقاط لهذه المرّة. أتحبّ أن تُهدي ثوابها؟</p>
+            <p className="mt-1 text-center text-sm text-mute">اكتملت نقاط {NAMES[g.kind]} لهذا اليوم، فلا نقاط لهذه المرّة. {G("أتحبّ أن تُهدي ثوابها؟", "أتحبّين أن تُهدي ثوابها؟")}</p>
             <label className="mt-4 flex cursor-pointer items-center gap-3 rounded-2xl border-2 border-ahd/60 bg-ahd/10 px-4 py-3">
               <input type="checkbox" checked={mahdi} onChange={(e) => setMahdi(e.target.checked)} className="h-5 w-5 accent-[var(--ahd)]" />
               <span className="font-serif text-lg font-semibold leading-snug">{MAHDI}</span>
             </label>
             <textarea value={text} onChange={(e) => setText(e.target.value)} maxLength={300} rows={3}
-              placeholder="ويمكنك أن تكتب لمَن تُهديها أيضًا… (مثلًا: لروح الوالدين، للمؤمنين والمؤمنات)"
+              placeholder={G("ويمكنك أن تكتب لمَن تُهديها أيضًا…", "ويمكنكِ أن تكتبي لمَن تُهدينها أيضًا…") + " (مثلًا: لروح الوالدين، للمؤمنين والمؤمنات)"}
               className="mt-3 w-full rounded-2xl border border-line bg-card px-4 py-3 text-base leading-relaxed" />
             <div className="mt-3 grid grid-cols-2 gap-2">
               <button className="btn-solid py-3" onClick={give} disabled={busy || (!mahdi && !text.trim())}>أُهديها 🤍</button>

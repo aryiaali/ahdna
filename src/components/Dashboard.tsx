@@ -1,5 +1,6 @@
 "use client";
 
+import { useG } from "./useG";
 import { useApp } from "./AppData";
 import Avatar, { displayName } from "./Avatar";
 import BeadRing from "./BeadRing";
@@ -20,16 +21,20 @@ import { griefNow, mawlidNow, upcoming } from "@/lib/occasions";
 import { TYPE_COLOR, inDaysLabel } from "./Occasions";
 import Link from "./Link";
 import LessonToday from "./LessonToday";
+import { useClassScores } from "./useClassScores";
+import { cheerOf, g, khadim } from "@/lib/gender";
 import { useForced } from "@/lib/black";
 import { useEffect, useMemo, useState } from "react";
 
 const COLOR = { ashura: "var(--ashura)", ahd: "var(--ahd)", zahra: "var(--zahra)", layl: "var(--layl)" } as const;
 
 export default function Dashboard() {
+  const G = useG();
   const { me, settings, members, index, today, synced, error, circle, circles, wird } = useApp();
   // المتصدر اليوم: ياخذ تاج 👑 على صورته
   const custom = useCustomTargets();
-  const leaders = members.length > 1 ? winners(index, wird, members.map((m) => m.id), today, custom) : [];
+  const { days: cls } = useClassScores();
+  const leaders = members.length > 1 ? winners(index, wird, members.map((m) => m.id), today, custom, cls) : [];
   const now = new Date();
   const tw = tawassulWeek(today);
   const tawassulDone = Array.from({ length: diffDays(today, tw.start) + 1 }, (_, i) => addDays(tw.start, i)).some((d) => countOn(index, me.id, "tawassul", d) > 0);
@@ -63,6 +68,7 @@ export default function Dashboard() {
   const mawlid = tappedGrief ? undefined : tapped ?? live?.occ ?? preview;
   const mawlidEve = tapped ? false : live?.eve ?? false;
   const [previewGrief, setPreviewGrief] = useState(false);
+  const [cheer, setCheer] = useState(0);
   useEffect(() => { try { setPreviewGrief(sessionStorage.getItem("ahdna:mood") === "grief"); } catch {} }, []);
   const griefLive = griefNow(today, settings.hijriOffset);
   const griefEve = tappedGrief ? false : griefLive?.eve ?? false;
@@ -87,6 +93,11 @@ export default function Dashboard() {
               <span className={`h-2 w-2 rounded-full ${synced ? "bg-emerald-400" : "bg-[var(--band-mute)]/50"}`} />
               {synced ? "مباشر" : "غير متصل"}
             </span>
+          </div>
+
+          <div className="mt-4">
+            <p className="font-serif text-xl leading-snug">أهلًا {me.name || "بك"}{khadim(me) && <small className="ms-1.5 font-sans text-xs text-[#e3c06a]">{khadim(me)}</small>}</p>
+            <button onClick={() => setCheer((c) => c + 1)} className="mt-0.5 text-start text-sm text-[#f1dfa6]" aria-label="عبارة أخرى">{cheerOf(me, today, cheer)}</button>
           </div>
 
           {(todays.length > 0 || next) && (
@@ -158,9 +169,10 @@ export default function Dashboard() {
                     <Avatar p={m} size={44} />
                   </span>
                   <div className="min-w-0 leading-tight">
-                    <b className="block truncate text-[15px]">{displayName(m, me.id)}{members.length > 1 && <span className="ms-1 text-[11px] font-normal text-band-mute">· {fmtNum(dayScore(index, wird, m.id, today, custom))} نقطة</span>}</b>
+                    <b className="block truncate text-[15px]">{displayName(m, me.id)}{members.length > 1 && <span className="ms-1 text-[11px] font-normal text-band-mute">· {fmtNum(dayScore(index, wird, m.id, today, custom, cls))} نقطة</span>}</b>
+                    {khadim(m) && <small className="block truncate text-[10px] text-[#e3c06a]">{khadim(m)}</small>}
                     <small className="block truncate text-[11px] text-band-mute">
-                      {a || h || z || l ? [a && "الزيارة ✓", h && "العهد ✓", z && `التسبيحة ×${fmtNum(z)}`, l && "صلاة الليل ✓"].filter(Boolean).join(" · ") : "لم يُسجِّل اليوم"}
+                      {a || h || z || l ? [a && "الزيارة ✓", h && "العهد ✓", z && `التسبيحة ×${fmtNum(z)}`, l && "صلاة الليل ✓"].filter(Boolean).join(" · ") : g(m, "لم يُسجِّل اليوم", "لم تُسجِّل اليوم")}
                     </small>
                   </div>
                 </li>
@@ -168,7 +180,7 @@ export default function Dashboard() {
             })}
             {members.length < 2 && (
               <li className="flex min-h-[60px] items-center rounded-full border border-dashed border-white/30 px-5 text-sm text-band-mute">
-                <Link href="/profile" className="underline">ادعُ أهلك من «حسابي» برمز المجموعة</Link>
+                <Link href="/profile" className="underline">{G("ادعُ أهلك", "ادعي أهلكِ")} من «حسابي» برمز المجموعة</Link>
               </li>
             )}
           </ul>
@@ -190,7 +202,7 @@ export default function Dashboard() {
             <img src="/icons/tawassul.png" alt="" className="h-16 w-16 shrink-0 rounded-2xl shadow-md" />
             <span className="flex-1">
               <b className="block font-serif text-2xl">{tawassulNight ? "الليلة ليلة الأربعاء" : "اليوم الثلاثاء: دعاء التوسل"}</b>
-              <small className="text-mute">{tawassulDone ? `✓ قرأتَ دعاء التوسل هذا الأسبوع، ولك ${fmtNum(POINTS.tawassul)} نقطة` : `يُستحَبّ فيها دعاء التوسل، اقرأه ولك ${fmtNum(POINTS.tawassul)} نقطة`}</small>
+              <small className="text-mute">{tawassulDone ? `✓ ${G("قرأتَ دعاء التوسل هذا الأسبوع، ولك", "قرأتِ دعاء التوسل هذا الأسبوع، ولكِ")} ${fmtNum(POINTS.tawassul)} نقطة` : `يُستحَبّ فيها دعاء التوسل، ${G("اقرأه ولك", "اقرئيه ولكِ")} ${fmtNum(POINTS.tawassul)} نقطة`}</small>
             </span>
             <span className="text-ahd" aria-hidden>←</span>
           </Link>
@@ -200,7 +212,7 @@ export default function Dashboard() {
           {KINDS.map((k) => <TodayCard key={k.kind} {...k} color={COLOR[k.kind]} />)}
         </div>
         <nav className="mt-4 flex flex-wrap items-center gap-2 text-sm" aria-label="الأدعية والزيارات">
-          <span className="text-mute">📖 اقرأ:</span>
+          <span className="text-mute">📖 {G("اقرأ", "اقرئي")}:</span>
           {READ_SLUGS.map((s) => (
             <Link key={s} href={`/read/${s}`} className="rounded-full border border-line bg-card px-3 py-1.5">{TEXTS[s].title}</Link>
           ))}
