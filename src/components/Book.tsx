@@ -7,7 +7,7 @@ import { BOOKS, type BookSlug } from "@/lib/books";
 
 /** كتب كاملة (مفاتيح الجنان، الصحيفة السجادية): فهرس ← فصل ← نص. كل فصل ملف لحاله يتحمّل وقت ما ينفتح */
 
-type Index = { title: string; source: string; chapters: { g: string; t: string; s: string[] }[] };
+type Index = { title: string; source: string; chapters: { g: string; t: string; s: string[]; d?: string }[] };
 type Chapter = { title: string; sections: { t: string; p: string[] }[] };
 /** null = الفهرس، [c] = فصل، [c, s] = نص */
 type Pos = [] | [number] | [number, number];
@@ -113,7 +113,7 @@ export default function Book({ slug }: { slug: BookSlug }) {
                 <small className="block opacity-80">أكمِل من حيث توقّفت</small><span className="font-serif text-xl">{lastTitle}</span>
               </button>
             )}
-            <input value={q} onChange={(e) => setQ(e.target.value)} type="search" placeholder={slug === "mafatih" ? "ابحث: كميل، الجوشن، عاشوراء…" : slug === "amaal" ? "ابحث: الرغائب، المبعث، عرفة…" : "ابحث: المرض، الصباح، التوبة…"}
+            <input value={q} onChange={(e) => setQ(e.target.value)} type="search" placeholder={slug === "quran" ? "ابحث عن سورة: يس، الكهف، الملك…" : slug === "mafatih" ? "ابحث: كميل، الجوشن، عاشوراء…" : slug === "amaal" ? "ابحث: الرغائب، المبعث، عرفة…" : "ابحث: المرض، الصباح، التوبة…"}
               className="mt-4 w-full rounded-2xl border border-line bg-card px-4 py-3 outline-none focus:border-ahd" aria-label="بحث في العناوين" />
             {q.trim().length >= 2 ? (
               <ul className="mt-3 grid gap-2">
@@ -132,7 +132,7 @@ export default function Book({ slug }: { slug: BookSlug }) {
                 <div key={ci}>
                   {(ci === 0 || idx.chapters[ci - 1].g !== x.g) && <h2 className="mb-2 mt-6 font-serif text-2xl font-bold text-ahd">{x.g}</h2>}
                   <button onClick={() => go([ci])} className="card mb-2 flex w-full items-center gap-3 p-4 text-start">
-                    <span className="flex-1 font-serif text-xl leading-snug">{x.t}</span>
+                    <span className="flex-1 font-serif text-xl leading-snug">{x.t}{x.d && <small className="block font-sans text-xs text-mute">{x.d}</small>}</span>
                     {x.s.length > 1 && <small className="shrink-0 text-mute">{x.s.length.toLocaleString("ar-SA")}</small>}
                     <span className="text-mute" aria-hidden>←</span>
                   </button>
