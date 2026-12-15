@@ -275,13 +275,16 @@ function DarsFrame({ lesson, num, pts, best, cur, tag, dots, children }: { best:
             </ul>
           </section>
         </div>
-        <div className="order-first -mx-[18px] -mt-[18px] overflow-hidden rounded-t-[22px] md:sticky md:top-20 md:order-none md:mx-0 md:mt-0 md:rounded-2xl md:shadow-[0_0_0_1px_rgb(212_175_90/.5)]">
+        <div className="relative z-[1] order-first -mx-[9.52%] md:sticky md:top-20 md:order-none md:mx-0 md:overflow-hidden md:rounded-2xl md:shadow-[0_0_0_1px_rgb(212_175_90/.5)]">
           <DarsHero title={lesson.t} right="الفقه للمغتربين" left={today ? "أحكام اليوم" : `الدرس ${ar(num + 1)}`} />
         </div>
       </div>
 
-      <div className="mt-6 text-center">
-        <span className="dars-chip text-sm">الدرجة والتقييم: التمارين <b className="text-[#ffe9a8]">{ar(pts)}</b>{best >= 0 && <> · الاختبار <b className="text-[#ffe9a8]">{ar(best)}/{ar(100)}</b></>}</span>
+      <div className="relative z-[1] -mx-[9.52%] mt-6 md:-mx-[8.14%]">
+        <img src="/class/foot.webp" alt="" className="block w-full" />
+        <p className="absolute inset-x-0 top-[34%] h-[38%] flex items-center justify-center whitespace-nowrap font-serif text-[clamp(11px,2.9vw,17px)] font-bold text-[#f1dfa6]">
+          الدرجة والتقييم: التمارين {ar(pts)}{best >= 0 && <> · الاختبار {ar(best)}/{ar(100)}</>}
+        </p>
       </div>
     </div>
   );
