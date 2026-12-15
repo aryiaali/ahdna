@@ -16,6 +16,7 @@ type Data = { title: string; by: string; src: string; lessons: Lesson[] };
 
 const SECS = 45;
 const HINT_COST = 5;
+const PRACTICE = 5; // درجة كل سؤال تمرين بعد المسألة
 const ar = (n: number) => n.toLocaleString("ar-SA");
 const shuffle = <T,>(a: T[]) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 
@@ -66,7 +67,7 @@ export default function FiqhClass() {
             <div className="card p-5 text-center">
               <p className="font-serif text-3xl font-bold text-ahd">{data.title}</p>
               <p className="mt-1 text-sm text-mute">{data.by}</p>
-              <p className="mt-3 text-sm leading-relaxed">كل درس مسائل قصيرة من الكتاب، وبعد المسألة سؤال تمرين عليها، وفي آخر الدرس اختبار شامل بوقت على {ar(100)} نقطة: لكل سؤال {ar(SECS)} ثانية، والتلميح يخصم {ar(HINT_COST)} نقاط.</p>
+              <p className="mt-3 text-sm leading-relaxed">كل درس مسائل قصيرة من الكتاب، وبعد المسألة سؤال تمرين عليه {ar(PRACTICE)} درجات، وفي آخر الدرس اختبار شامل بوقت على {ar(100)} درجة: لكل سؤال {ar(SECS)} ثانية، والتلميح يخصم {ar(HINT_COST)} نقاط.</p>
               <a href={data.src} target="_blank" rel="noreferrer" className="mt-2 inline-block text-xs text-mute underline">المصدر: موقع مكتب السيد السيستاني</a>
             </div>
             {members.length > 1 && data && <GroupBoard members={members} all={all} meId={me.id} total={data.lessons.length} />}
@@ -146,14 +147,14 @@ function Flow({ lesson, group, meId, onDone, again, next }: { lesson: Lesson; gr
     setI(j); setPick(null);
   };
 
-  if (stage === "exam") return <Quiz lesson={lesson} group={group} meId={meId} onDone={onDone} onRead={again} next={next} />;
+  if (stage === "exam") return <Quiz practice={right * PRACTICE} practiceMax={lesson.qs.length * PRACTICE} lesson={lesson} group={group} meId={meId} onDone={onDone} onRead={again} next={next} />;
 
   if (stage === "ready") return (
     <div className="card p-6 text-center">
       <p className="text-5xl" aria-hidden>📝</p>
       <p className="mt-3 font-serif text-3xl font-bold">الاختبار الشامل</p>
-      <p className="mt-2 text-sm text-mute">أنهيت مسائل الدرس، وأصبت في التمرين {ar(right)} من {ar(lesson.qs.length)}</p>
-      <p className="mt-4 leading-relaxed">{ar(lesson.qs.length)} أسئلة على الدرس كله بترتيب جديد، لكل سؤال {ar(SECS)} ثانية و{ar(Math.round(100 / lesson.qs.length))} نقطة، والمجموع {ar(100)}. التلميح يخصم {ar(HINT_COST)} نقاط، ونتيجتك تظهر للمجموعة.</p>
+      <p className="mt-2 text-sm text-mute">أنهيت مسائل الدرس، ودرجتك في التمارين <b className="text-ahd">{ar(right * PRACTICE)}</b> من {ar(lesson.qs.length * PRACTICE)}</p>
+      <p className="mt-4 leading-relaxed">الاختبار النهائي على {ar(100)} درجة: {ar(lesson.qs.length)} أسئلة على الدرس كله بترتيب جديد، لكل سؤال {ar(SECS)} ثانية و{ar(Math.round(100 / lesson.qs.length))} درجة. التلميح يخصم {ar(HINT_COST)} درجات، ونتيجتك تظهر للمجموعة.</p>
       <div className="mt-6 grid gap-2">
         <button onClick={() => { setStage("exam"); window.scrollTo(0, 0); }} className="btn-solid w-full py-3 text-lg">ابدأ الاختبار الشامل ←</button>
         <button onClick={again} className="btn w-full">راجع الدرس من أوله</button>
@@ -170,6 +171,7 @@ function Flow({ lesson, group, meId, onDone, again, next }: { lesson: Lesson; gr
         {steps.map((x, j) => <span key={j} className={`h-2 rounded-full ${"q" in x ? "w-2" : "w-4"} ${j === i ? "bg-ahd" : j < i ? "bg-ahd/50" : "bg-empty"}`} />)}
         <span className="h-2 w-6 rounded-full border border-ahd/60" />
       </div>
+      <p className="mt-1 text-center text-sm text-mute">درجة التمارين: <b className="text-ahd">{ar(right * PRACTICE)}</b></p>
 
       {!("q" in st) ? (
         <>
@@ -184,7 +186,7 @@ function Flow({ lesson, group, meId, onDone, again, next }: { lesson: Lesson; gr
         </>
       ) : (
         <>
-          <p className="mt-4 text-center text-xs text-ahd">تمرين على المسألة {ar(st.q.m)} · بلا وقت ولا نقاط</p>
+          <p className="mt-4 text-center text-xs text-ahd">تمرين على المسألة {ar(st.q.m)} · {ar(PRACTICE)} درجات</p>
           <h2 className="mt-2 font-serif text-2xl font-bold leading-relaxed">{st.q.q}</h2>
           <div className="mt-4 grid gap-2">
             {st.order.map((k) => {
@@ -198,7 +200,7 @@ function Flow({ lesson, group, meId, onDone, again, next }: { lesson: Lesson; gr
           </div>
           {pick !== null && (
             <div className="mt-4">
-              <p className={`text-center text-lg font-bold ${pick === 0 ? "text-ahd" : "text-ashura"}`}>{pick === 0 ? "أحسنت! ✓" : "الجواب غير صحيح، راجع المسألة"}</p>
+              <p className={`text-center text-lg font-bold ${pick === 0 ? "text-ahd" : "text-ashura"}`}>{pick === 0 ? `أحسنت! +${ar(PRACTICE)}` : "الجواب غير صحيح، راجع المسألة"}</p>
               {pick !== 0 && (
                 <div className="card mt-3 p-4 font-serif text-lg leading-[1.9]">
                   <small className="mb-1 block font-sans text-xs text-ahd">المسألة {ar(st.q.m)}</small>
@@ -214,7 +216,7 @@ function Flow({ lesson, group, meId, onDone, again, next }: { lesson: Lesson; gr
   );
 }
 
-function Quiz({ lesson, group, meId, onDone, onRead, next }: { lesson: Lesson; group: { p: Profile; s: number }[] | null; meId: string; onDone: (score: number) => void; onRead: () => void; next: (() => void) | null }) {
+function Quiz({ practice, practiceMax, lesson, group, meId, onDone, onRead, next }: { practice: number; practiceMax: number; lesson: Lesson; group: { p: Profile; s: number }[] | null; meId: string; onDone: (score: number) => void; onRead: () => void; next: (() => void) | null }) {
   const [round, setRound] = useState(0);
   const qs = useMemo(() => lesson.qs.map((q) => ({ ...q, order: shuffle(q.o.map((_, i) => i)) })), [lesson, round]); // eslint-disable-line react-hooks/exhaustive-deps
   const [i, setI] = useState(0);
@@ -256,8 +258,9 @@ function Quiz({ lesson, group, meId, onDone, onRead, next }: { lesson: Lesson; g
     const msg = score >= 90 ? "ممتاز! بارك الله فيك 🌟" : score >= 60 ? "أحسنت، ومع مراجعة بسيطة توصل للكامل 🤍" : "راجع الدرس وجرّب مرة ثانية، العلم بالتكرار 🤍";
     return (
       <div className="card p-6 text-center">
-        <p className="text-sm text-mute">نتيجتك في «{lesson.t}»</p>
+        <p className="text-sm text-mute">نتيجتك في الاختبار الشامل لـ«{lesson.t}»</p>
         <p className="mt-2 font-serif text-6xl font-bold text-ahd">{ar(score)}<span className="text-2xl text-mute">/{ar(100)}</span></p>
+        <p className="mt-1 text-sm text-mute">ودرجة التمارين: {ar(practice)} من {ar(practiceMax)}</p>
         <p className="mt-3 text-lg">{msg}</p>
         {group && (
           <div className="mt-5 rounded-2xl bg-ahd/5 p-3 text-start">
