@@ -150,6 +150,9 @@ src/lib/reminders.ts                تفعيل الإشعارات + ملف ال�
 src/components/DayLog.tsx           الجدول الزمني لكل يوم
 src/components/ConfirmFromNotification.tsx  تسجيل القراءة من الإشعار
 public/sw.js                        Service worker يعرض الإشعار
+src/components/Quran.tsx            القرآن الكريم مع تفسير الميزان (/quran)
+scripts/quran.py                    يولّد public/quran من OpenShiaLib/quran-karim
+scripts/mizan.py                    يولّد public/mizan من قاعدة Furqan Apps (CC BY-ND 4.0)
 reminders/send.mjs                  سكربت الإرسال (GitHub Actions)
 tests/rules.test.mjs                اختبار قواعد الحماية
 ```
