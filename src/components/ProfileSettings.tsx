@@ -1,9 +1,10 @@
 "use client";
 
 import { useG } from "./useG";
-import { khadim } from "@/lib/gender";
+import { AGES, khadim } from "@/lib/gender";
 import { useEffect, useRef, useState } from "react";
 import { useApp, SignOutButton } from "./AppData";
+import Seal from "./Seal";
 import Avatar, { displayName } from "./Avatar";
 import ReminderSettings from "./ReminderSettings";
 import { fmtDay, fmtNum, todayKey } from "@/lib/dates";
@@ -82,6 +83,18 @@ export default function ProfileSettings() {
             ))}
           </div>
         </div>
+        <div className="grid gap-2">
+          <p className="text-sm">الفئة العمرية (لون علامة التوثيق بجانب الاسم)</p>
+          <div className="grid grid-cols-2 gap-2">
+            {AGES.map((a) => (
+              <button key={a.v} disabled={busy} onClick={() => run("تم حفظ الفئة العمرية", () => updateProfile({ age: a.v }))}
+                className={`flex items-center justify-between gap-1 rounded-xl border px-3 py-2.5 text-start text-sm ${me.age === a.v ? "border-ahd bg-ahd/15 font-bold text-ahd" : "border-line"}`}>
+                <span>{a.v === "c" ? G("طفل (أقل من ١٣)", "طفلة (أقل من ١٣)") : a.t}</span>
+                <Seal p={{ ...me, gender: me.gender ?? "m", age: a.v }} />
+              </button>
+            ))}
+          </div>
+        </div>
         {msg && <p role="status" className="text-sm text-mute">{msg}</p>}
       </section>
 
@@ -99,7 +112,7 @@ export default function ProfileSettings() {
         </form>
         <ul className="grid gap-2">
           {members.map((m) => (
-            <li key={m.id} className="flex items-center gap-3"><Avatar p={m} size={36} /> <span>{displayName(m, me.id)}{khadim(m) && <small className="block text-xs text-ahd">{khadim(m)}</small>}</span></li>
+            <li key={m.id} className="flex items-center gap-3"><Avatar p={m} size={36} /> <span>{displayName(m, me.id)}<Seal p={m} />{khadim(m) && <small className="block text-xs text-ahd">{khadim(m)}</small>}</span></li>
           ))}
         </ul>
         {members.length < MAX_MEMBERS ? (

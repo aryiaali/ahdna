@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import { useApp } from "./AppData";
+import Seal from "./Seal";
 import Avatar, { displayName } from "./Avatar";
 import { cloudOwners, useMahdiGifts } from "./GiftCloud";
 import { addDays, fmtNum } from "@/lib/dates";
@@ -89,7 +90,7 @@ export default function Board({ day }: { day: string }) {
                 <span className="mt-1 rounded-full p-[3px]" style={{ background: won ? GOLD : "transparent" }}>
                   <Avatar p={m} size={won ? 64 : 52} />
                 </span>
-                <b className="mt-1.5 max-w-full truncate text-base">{displayName(m, me.id)}{clouds.has(m.id) && <span className="ms-1" title="الأكثر إهداءً لصاحب الزمان عليه السلام" aria-label="الأكثر إهداءً لصاحب الزمان">☁️</span>}</b>
+                <b className="mt-1.5 max-w-full truncate text-base">{displayName(m, me.id)}<Seal p={m} />{clouds.has(m.id) && <span className="ms-1" title="الأكثر إهداءً لصاحب الزمان عليه السلام" aria-label="الأكثر إهداءً لصاحب الزمان">☁️</span>}</b>
                 {khadim(m) && <small className="max-w-full truncate text-[10px] text-ahd">{m.gender === "f" ? "خادمة أهل البيت" : "خادم أهل البيت"}</small>}
                 <div className="mt-2 grid w-full place-items-center rounded-t-2xl text-white shadow-inner transition-all"
                   style={{ height: h, background: won ? `linear-gradient(180deg,${GOLD},#b07d12)` : "linear-gradient(180deg,#b9b2a6,#8f877a)" }}>

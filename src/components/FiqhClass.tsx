@@ -3,6 +3,7 @@
 import { useG } from "./useG";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "./Link";
+import Seal from "./Seal";
 import Avatar, { displayName } from "./Avatar";
 import { useApp } from "./AppData";
 import { useClassScores, type Scores } from "./useClassScores";
@@ -90,7 +91,7 @@ export default function FiqhClass() {
                     <button onClick={() => { location.hash = `#${i}`; window.scrollTo(0, 0); }} className="card flex w-full items-center gap-3 p-4 text-start">
                       <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-ahd font-serif text-lg text-ahd">{ar(i + 1)}</span>
                       <span className="flex-1"><b className="block font-serif text-xl leading-snug">{l.t}</b><small className="text-mute">{l.sub}</small>
-                        {done.length > 0 && <small className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-ahd">{done.map((p) => <span key={p.id}>{displayName(p, me.id)} {ar(all[p.id][l.id])}{(all[p.id][T(l.id)] ?? -1) >= 0 && <span className="text-mute"> · تمارين {ar(all[p.id][T(l.id)])}</span>}</span>)}</small>}</span>
+                        {done.length > 0 && <small className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-ahd">{done.map((p) => <span key={p.id}>{displayName(p, me.id)}<Seal p={p} size={13} /> {ar(all[p.id][l.id])}{(all[p.id][T(l.id)] ?? -1) >= 0 && <span className="text-mute"> · تمارين {ar(all[p.id][T(l.id)])}</span>}</span>)}</small>}</span>
                       <span className="flex shrink-0 flex-col items-center gap-1">
                         <span className={`rounded-full px-3 py-1 text-xs ${b >= 0 ? "bg-ahd/15 text-ahd" : "text-mute"}`}>{b >= 0 ? `${ar(b)}/${ar(100)}` : "جديد"}</span>
                         {(mine[T(l.id)] ?? -1) >= 0 && <small className="text-[11px] text-mute">تمارين {ar(mine[T(l.id)])}/{ar((l.qs.length + (l.px?.length ?? 0)) * PRACTICE)}</small>}
@@ -132,7 +133,7 @@ function GroupBoard({ members, all, meId, total }: { members: Profile[]; all: Re
             <span className="w-5 text-center text-sm text-mute">{sum > 0 && sum === top ? "👑" : ar(i + 1)}</span>
             <Avatar p={p} size={36} />
             <span className="min-w-0 flex-1">
-              <b className="block truncate">{displayName(p, meId)}{p.id === meId && <small className="font-normal text-mute"> ({g(p, "أنتَ", "أنتِ")})</small>}</b>
+              <b className="block truncate">{displayName(p, meId)}<Seal p={p} />{p.id === meId && <small className="font-normal text-mute"> ({g(p, "أنتَ", "أنتِ")})</small>}</b>
               {khadim(p) && <small className="block truncate text-[11px] text-ahd">{khadim(p)}</small>}
               <small className="text-mute">{sum ? `${ar(n)} من ${ar(total)} دروس · اختبارات ${ar(fs)} · تمارين ${ar(ts)}` : g(p, "لم يبدأ بعد", "لم تبدأ بعد")}</small>
             </span>
@@ -359,7 +360,7 @@ function Quiz({ practice, practiceMax, lesson, group, meId, onDone, onRead, next
               {[...group].map((g) => g.p.id === meId ? { ...g, s: Math.max(g.s, score) } : g).sort((a, b) => b.s - a.s).map(({ p, s }) => (
                 <li key={p.id} className="flex items-center gap-2">
                   <Avatar p={p} size={28} />
-                  <span className="flex-1 truncate">{displayName(p, meId)}</span>
+                  <span className="flex-1 truncate">{displayName(p, meId)}<Seal p={p} /></span>
                   <b className={s >= 0 ? "text-ahd" : "text-sm font-normal text-mute"}>{s >= 0 ? `${ar(s)}/${ar(100)}` : "لم يُختبَر بعد"}</b>
                 </li>
               ))}

@@ -99,8 +99,9 @@ service cloud.firestore {
             || (exists(circlePath(cid)) && getAfter(circlePath(cid)).data.memberCount == get(circlePath(cid)).data.memberCount + 1)
           );
         allow update: if isMember(cid) && me() == uid
-          && data().keys().hasOnly(['name', 'photo', 'updatedAt', 'code', 'gender'])
+          && data().keys().hasOnly(['name', 'photo', 'updatedAt', 'code', 'gender', 'age'])
           && (!('gender' in data()) || data().gender in ['m', 'f'])
+          && (!('age' in data()) || data().age in ['c', 't', 'y', 'm', 's'])
           && data().code == resource.data.code
           && validName(data().name) && validPhoto(data())
           && data().updatedAt == request.time;

@@ -1,4 +1,4 @@
-import type { Profile } from "./types";
+import type { AgeGroup, Profile } from "./types";
 
 /** صيغة الكلام حسب الجنس: g(p, "قرأتَ", "قرأتِ") — المذكّر إذا ما اختار بعد */
 export const g = (p: Pick<Profile, "gender"> | undefined, m: string, f: string) => (p?.gender === "f" ? f : m);
@@ -46,3 +46,23 @@ export function cheerOf(p: Pick<Profile, "gender"> | undefined, day: string, shi
   const c = CHEERS[((n % CHEERS.length) + CHEERS.length) % CHEERS.length];
   return p?.gender === "f" ? c[1] : c[0];
 }
+
+
+export const AGES: { v: AgeGroup; t: string }[] = [
+  { v: "c", t: "طفل (أقل من ١٣)" },
+  { v: "t", t: "من ١٣ إلى ١٩" },
+  { v: "y", t: "من ٢٠ إلى ٣٤" },
+  { v: "m", t: "من ٣٥ إلى ٥٤" },
+  { v: "s", t: "٥٥ فأكثر" },
+];
+/** لون علامة التوثيق: أصفر للأطفال، أزرق للرجال، وردي للنساء، ويغمق كل ما كبر العمر */
+const BLUE: Record<Exclude<AgeGroup, "c">, string> = { t: "#7cc4f5", y: "#3b8de0", m: "#1f5fae", s: "#143d78" };
+const PINK: Record<Exclude<AgeGroup, "c">, string> = { t: "#f7a8cf", y: "#ec6fae", m: "#c93f86", s: "#8e2459" };
+export function sealColor(p: Pick<Profile, "gender" | "age"> | undefined): string | null {
+  if (!p?.age) return null;
+  if (p.age === "c") return "#f2c12e";
+  if (p.gender === "f") return PINK[p.age];
+  if (p.gender === "m") return BLUE[p.age];
+  return null;
+}
+export const ageLabel = (a: AgeGroup | null | undefined) => AGES.find((x) => x.v === a)?.t ?? "";

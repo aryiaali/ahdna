@@ -16,7 +16,10 @@ export type Profile = {
   photo: string | null;
   /** m: خادم، f: خادمة (لصيغة الكلام واللقب) */
   gender?: "m" | "f" | null;
+  /** الفئة العمرية (مو العمر نفسه): c طفل، t ١٣–١٩، y ٢٠–٣٤، m ٣٥–٥٤، s ٥٥ فأكثر — للون علامة التوثيق */
+  age?: AgeGroup | null;
 };
+export type AgeGroup = "c" | "t" | "y" | "m" | "s";
 
 /** settings/shared */
 export type Settings = {

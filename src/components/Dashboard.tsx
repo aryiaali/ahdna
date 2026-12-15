@@ -2,6 +2,7 @@
 
 import { useG } from "./useG";
 import { useApp } from "./AppData";
+import Seal from "./Seal";
 import Avatar, { displayName } from "./Avatar";
 import BeadRing from "./BeadRing";
 import TodayCard from "./TodayCard";
@@ -96,7 +97,7 @@ export default function Dashboard() {
           </div>
 
           <div className="mt-4">
-            <p className="font-serif text-xl leading-snug">أهلًا {me.name || "بك"}{khadim(me) && <small className="ms-1.5 font-sans text-xs text-[#e3c06a]">{khadim(me)}</small>}</p>
+            <p className="font-serif text-xl leading-snug">أهلًا {me.name || "بك"}<Seal p={me} size={18} />{khadim(me) && <small className="ms-1.5 font-sans text-xs text-[#e3c06a]">{khadim(me)}</small>}</p>
             <button onClick={() => setCheer((c) => c + 1)} className="mt-0.5 text-start text-sm text-[#f1dfa6]" aria-label="عبارة أخرى">{cheerOf(me, today, cheer)}</button>
           </div>
 
@@ -169,7 +170,7 @@ export default function Dashboard() {
                     <Avatar p={m} size={44} />
                   </span>
                   <div className="min-w-0 leading-tight">
-                    <b className="block truncate text-[15px]">{displayName(m, me.id)}{members.length > 1 && <span className="ms-1 text-[11px] font-normal text-band-mute">· {fmtNum(dayScore(index, wird, m.id, today, custom, cls))} نقطة</span>}</b>
+                    <b className="block truncate text-[15px]">{displayName(m, me.id)}<Seal p={m} size={14} />{members.length > 1 && <span className="ms-1 text-[11px] font-normal text-band-mute">· {fmtNum(dayScore(index, wird, m.id, today, custom, cls))} نقطة</span>}</b>
                     {khadim(m) && <small className="block truncate text-[10px] text-[#e3c06a]">{khadim(m)}</small>}
                     <small className="block truncate text-[11px] text-band-mute">
                       {a || h || z || l ? [a && "الزيارة ✓", h && "العهد ✓", z && `التسبيحة ×${fmtNum(z)}`, l && "صلاة الليل ✓"].filter(Boolean).join(" · ") : g(m, "لم يُسجِّل اليوم", "لم تُسجِّل اليوم")}
