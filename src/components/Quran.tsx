@@ -2,6 +2,7 @@
 
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import Link from "./Link";
+import { RECITERS, RECITER_KEY, ayahUrls, type ReciterId } from "@/lib/recite";
 
 /**
  * القرآن الكريم مع «الميزان في تفسير القرآن».
@@ -56,16 +57,69 @@ export default function Quran() {
   const stack = useRef<string[]>([]);
   const ret = useRef<{ n: number; a: number } | null>(null); // الآية اللي فتحنا تفسيرها، نرجع لها
 
+  // التلاوة: a = 0 يعني البسملة قبل أول السورة
+  type Play = { n: number; a: number; cont: boolean; paused: boolean; loading: boolean };
+  const [reciter, setReciter] = useState<ReciterId>("alafasy");
+  const [play, setPlay] = useState<Play | null>(null);
+  const [audioErr, setAudioErr] = useState(false);
+  const audio = useRef<HTMLAudioElement | null>(null);
+  const playRef = useRef(play);
+  playRef.current = play;
+
   useEffect(() => {
     get<Index>("/quran/index.json").then(setIdx).catch(() => setErr("ما قدرنا نفتح المصحف، تأكد من الإنترنت"));
     get<MizanIndex>("/mizan/index.json").then(setMz).catch(() => {});
     try { const v = Number(localStorage.getItem(SIZE_KEY)); if (v >= 0 && v < SIZES.length) setSize(v); } catch {}
+    try { const r = localStorage.getItem(RECITER_KEY); if (RECITERS.some((x) => x.id === r)) setReciter(r as ReciterId); } catch {}
     try { const m = /^(\d+)\.(\d+)$/.exec(localStorage.getItem(LAST_KEY) || ""); if (m) setLast({ n: Number(m[1]), a: Number(m[2]) }); } catch {}
     const read = () => { setPos(parse(location.hash)); setPick(null); };
     read();
     window.addEventListener("hashchange", read);
-    return () => window.removeEventListener("hashchange", read);
+    return () => { window.removeEventListener("hashchange", read); audio.current?.pause(); };
   }, []);
+
+  // رقم أول آية بكل سورة من بداية المصحف
+  const starts = useMemo(() => { const o: number[] = []; let t = 0; idx?.surahs.forEach((s) => { o.push(t); t += s.count; }); return o; }, [idx]);
+  const start = (n: number, a: number, cont: boolean) => {
+    setAudioErr(false);
+    setPlay({ n, a: cont && a === 1 && n !== 1 && n !== 9 ? 0 : a, cont, paused: false, loading: true });
+  };
+  const playKey = play ? `${play.n}.${play.a}.${reciter}` : "";
+  useEffect(() => {
+    const p = playRef.current;
+    if (!p || !idx) { audio.current?.pause(); return; }
+    const el = audio.current ?? (audio.current = new Audio());
+    const urls = p.a === 0 ? ayahUrls(reciter, 1, 1, 1) : ayahUrls(reciter, p.n, p.a, starts[p.n - 1] + p.a);
+    let i = 0;
+    const tryNext = () => {
+      if (i >= urls.length) { setPlay(null); setAudioErr(true); return; }
+      el.src = urls[i++];
+      el.play().catch((e: Error) => { if (e.name === "NotAllowedError") setPlay((x) => x && { ...x, paused: true, loading: false }); });
+    };
+    el.onerror = tryNext;
+    el.onplaying = () => setPlay((x) => x && { ...x, paused: false, loading: false });
+    el.onended = () => {
+      const c = playRef.current;
+      if (c && c.cont && c.a < idx.surahs[c.n - 1].count) setPlay({ ...c, a: c.a + 1, loading: true });
+      else setPlay(null);
+    };
+    tryNext();
+    const name = RECITERS.find((x) => x.id === reciter)?.name ?? "";
+    if ("mediaSession" in navigator && typeof MediaMetadata !== "undefined")
+      navigator.mediaSession.metadata = new MediaMetadata({ title: `سورة ${idx.surahs[p.n - 1].name}${p.a ? ` · الآية ${ar(p.a)}` : ""}`, artist: name, album: "القرآن الكريم" });
+  }, [playKey, idx]); // eslint-disable-line react-hooks/exhaustive-deps
+  const toggle = () => {
+    const el = audio.current;
+    if (!el || !play) return;
+    if (play.paused) { el.play().catch(() => {}); setPlay({ ...play, paused: false }); } else { el.pause(); setPlay({ ...play, paused: true }); }
+  };
+  const nextAyah = () => { if (play && idx && play.a < idx.surahs[play.n - 1].count) setPlay({ ...play, a: play.a + 1, loading: true, paused: false }); else setPlay(null); };
+  const chooseReciter = (r: ReciterId) => { setReciter(r); setAudioErr(false); try { localStorage.setItem(RECITER_KEY, r); } catch {} };
+  // ننزل مع التلاوة
+  useEffect(() => {
+    if (!play?.cont || play.a === 0 || pos.k !== "s" || pos.n !== play.n) return;
+    document.getElementById(`a${play.a}`)?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }, [play?.n, play?.a]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const loadSurah = (n: number) => { if (!surahs[n]) get<Surah>(`/quran/${n}.json`).then((d) => setSurahs((p) => ({ ...p, [n]: d }))).catch(() => setErr("ما قدرنا نفتح السورة، تأكد من الإنترنت")); };
   const sn = pos.k === "s" ? pos.n : pos.k === "m" ? secs[pos.id]?.s : undefined;
@@ -134,7 +188,7 @@ export default function Quran() {
 
   const iconBtn = "grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/20";
   return (
-    <main className="pb-10">
+    <main className={play ? "pb-28" : "pb-10"}>
       <header className="sticky top-0 z-10 bg-band px-4 pb-3 pt-[calc(12px+env(safe-area-inset-top))] text-band-ink shadow-md">
         <div className="mx-auto flex max-w-2xl items-center gap-3">
           {pos.k === "i"
@@ -218,16 +272,26 @@ export default function Quran() {
               <div className="mb-4 rounded-2xl border-2 border-ahd/40 bg-card px-4 py-3 text-center">
                 <h2 className="font-serif text-3xl font-bold text-ahd">سورة {surah.name}</h2>
                 <small className="text-mute">آياتها {ar(surah.ayat.length)}</small>
+                <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+                  {play?.n === n
+                    ? <button onClick={toggle} className="btn-solid">{play.paused ? "▶ كمّل التلاوة" : "⏸ وقّف التلاوة"}</button>
+                    : <button onClick={() => start(n, 1, true)} className="btn-solid">▶ استمع للسورة</button>}
+                  <select value={reciter} onChange={(e) => chooseReciter(e.target.value as ReciterId)} aria-label="القارئ"
+                    className="min-h-11 rounded-xl border border-line bg-card px-3 text-[15px]">
+                    {RECITERS.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+                  </select>
+                </div>
+                {audioErr && <p role="alert" className="mt-2 text-sm text-ashura">ما قدرنا نشغّل التلاوة، تأكد من الإنترنت أو جرّب قارئ ثاني</p>}
               </div>
-              {surah.basmala && <p className="mb-3 text-center font-serif leading-loose" style={{ fontSize: SIZES[size] + 2 }}>{surah.basmala}</p>}
+              {surah.basmala && <p className={`mb-3 rounded-md text-center font-serif leading-loose ${play?.n === n && play.a === 0 ? "bg-ahd/25" : ""}`} style={{ fontSize: SIZES[size] + 2 }}>{surah.basmala}</p>}
               <p className="text-justify font-serif leading-[2.3]" style={{ fontSize: SIZES[size] + 2 }}>
                 {surah.ayat.map((t, i) => {
-                  const a = i + 1, on = pick === a || (pick === null && pos.a === a);
+                  const a = i + 1, on = pick === a || (pick === null && pos.a === a), live = play?.n === n && play.a === a;
                   return (
                     <span key={a} id={`a${a}`} role="button" tabIndex={0}
                       onClick={() => { setPick(pick === a ? null : a); remember(n, a); }}
                       onKeyDown={(e) => { if (e.key === "Enter") { setPick(a); remember(n, a); } }}
-                      className={`cursor-pointer rounded-md transition-colors ${on ? "bg-ahd/15" : "hover:bg-ahd/5"}`}>
+                      className={`cursor-pointer rounded-md transition-colors ${live ? "bg-ahd/25" : on ? "bg-ahd/15" : "hover:bg-ahd/5"}`}>
                       {t}<span className="mx-1 whitespace-nowrap text-ahd">﴿{ar(a)}﴾</span>{" "}
                     </span>
                   );
@@ -253,6 +317,8 @@ export default function Quran() {
                         <button disabled={!r} onClick={() => { if (!r) return; ret.current = { n, a: pick }; go({ k: "m", id: r[2], a: pick }); }} className="btn-solid col-span-2 py-3 text-lg">
                           📖 تفسير الميزان {r ? (r[0] === r[1] ? `(الآية ${ar(r[0])})` : `(الآيات ${ar(r[0])}–${ar(r[1])})`) : "…"}
                         </button>
+                        <button onClick={() => { start(n, pick, false); setPick(null); }} className="btn">🔊 استمع للآية</button>
+                        <button onClick={() => { start(n, pick, true); setPick(null); }} className="btn">▶ من هنا للآخر</button>
                         <button onClick={() => shareAyah(n, pick)} className="btn">{copied ? "انتسخت ✓" : "انسخ الآية"}</button>
                         <button onClick={() => setPick(pick < surah.ayat.length ? pick + 1 : pick)} className="btn">الآية التالية ←</button>
                       </div>
@@ -314,6 +380,23 @@ export default function Quran() {
           );
         })()}
       </article>
+
+      {play && idx && pick === null && (
+        <div className="fixed inset-x-0 bottom-[calc(72px+env(safe-area-inset-bottom))] z-20 px-3">
+          <div className="mx-auto flex max-w-2xl items-center gap-2 rounded-2xl border border-line bg-card/95 p-2 shadow-lg backdrop-blur">
+            <button onClick={toggle} className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-ink text-lg text-bg" aria-label={play.paused ? "تشغيل" : "إيقاف مؤقت"}>
+              {play.loading && !play.paused ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-bg border-t-transparent" /> : play.paused ? "▶" : "⏸"}
+            </button>
+            <button onClick={() => (pos.k === "s" && pos.n === play.n ? document.getElementById(`a${play.a || 1}`)?.scrollIntoView({ block: "center", behavior: "smooth" }) : go({ k: "s", n: play.n, a: play.a || 1 }))}
+              className="min-w-0 flex-1 text-start leading-tight">
+              <b className="block truncate font-serif text-lg">سورة {idx.surahs[play.n - 1].name} · {play.a ? `الآية ${ar(play.a)}` : "البسملة"}</b>
+              <small className="block truncate text-mute">{RECITERS.find((r) => r.id === reciter)?.name}{play.cont ? "" : " · آية وحدة"}</small>
+            </button>
+            {play.cont && <button onClick={nextAyah} className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-line" aria-label="الآية التالية">⏭</button>}
+            <button onClick={() => setPlay(null)} className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-line" aria-label="إيقاف">⏹</button>
+          </div>
+        </div>
+      )}
     </main>
   );
 }
