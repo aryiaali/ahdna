@@ -42,6 +42,7 @@ function MasalaText({ m }: { m: Masala }) {
 }
 
 export default function FiqhClass() {
+  const G = useG();
   const [data, setData] = useState<Data | null>(null);
   const [err, setErr] = useState("");
   const [open, setOpen] = useState<number | null>(null);
@@ -81,6 +82,11 @@ export default function FiqhClass() {
               <p className="mt-3 text-sm leading-relaxed">كل درس مسائل قصيرة من الكتاب، وبعد كل مسألة سؤال تمرين عليه {ar(PRACTICE)} درجات (التلميح يخصم {ar(PRACTICE_HINT)})، والسؤال الذي تخطئ فيه يعود إليك بعد مسألتين حتى تحلّه، وفي آخر الدرس اختبار شامل بوقت على {ar(100)} درجة: لكل سؤال {ar(SECS)} ثانية، والتلميح يخصم {ar(HINT_COST)}. درجات التمارين والاختبارات كلها تدخل في مجموعك أمام المجموعة.</p>
               <a href={data.src} target="_blank" rel="noreferrer" className="mt-2 inline-block text-xs text-mute underline">المصدر: موقع مكتب السيد السيستاني</a>
             </div>
+            <Link href="/qa" className="card mt-3 flex items-center gap-3 p-4">
+              <span className="text-2xl" aria-hidden>🔎</span>
+              <span className="min-w-0 flex-1"><b className="block font-serif text-xl">الاستفتاءات</b><small className="text-mute">{G("ابحث", "ابحثي")} عن أي مسألة {G("تبيها", "تبينها")} في استفتاءات السيد، أو {G("تصفّح", "تصفّحي")} حسب الموضوع</small></span>
+              <span className="text-ahd" aria-hidden>←</span>
+            </Link>
             {members.length > 1 && data && <GroupBoard members={members} all={all} meId={me.id} total={data.lessons.length} />}
             <ol className="mt-4 grid gap-2">
               {data.lessons.map((l, i) => {

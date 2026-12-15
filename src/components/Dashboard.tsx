@@ -209,6 +209,11 @@ export default function Dashboard() {
           </Link>
         )}
         <LessonToday today={today} />
+        <Link href="/qa" className="mt-2 flex items-center gap-3 rounded-2xl border border-line bg-card px-4 py-3">
+          <span className="text-xl" aria-hidden>🔎</span>
+          <span className="min-w-0 flex-1"><b className="block">{G("عندك سؤال شرعي؟", "عندكِ سؤال شرعي؟")}</b><small className="text-mute">{G("ابحث", "ابحثي")} في استفتاءات السيد السيستاني (دام ظله)</small></span>
+          <span className="text-ahd" aria-hidden>←</span>
+        </Link>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           {KINDS.map((k) => <TodayCard key={k.kind} {...k} color={COLOR[k.kind]} />)}
         </div>
