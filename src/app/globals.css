@@ -540,3 +540,7 @@ body { background: var(--bg); color: var(--ink); overflow-x: clip; }
 @media (min-width: 768px) { .dars { --px: 7%; padding-top: 28px; } }
 .dars::before, .dars::after { content: ""; top: 0; bottom: 0; transform: none; width: 1.5px; font-size: 0; text-shadow: none; background: linear-gradient(180deg, rgb(var(--g) / .85), rgb(var(--g) / .6)); }
 .dars::before { right: 4.9%; } .dars::after { left: 4.9%; }
+/* الاختبار الشامل: تصميم «درس اليوم» تحت الأسئلة، شفاف */
+.dars-exam { position: relative; isolation: isolate; overflow: hidden; border-radius: 22px; padding: 18px 18px 0;
+  background: linear-gradient(180deg, #123c2f 0%, #0f3528 60%, #0b2a20 100%); box-shadow: 0 0 0 1px rgb(212 175 90 / .35), 0 10px 30px rgb(0 0 0 / .35); color: #f3ead2; }
+.dars-exam .card { background-color: rgb(14 46 36 / .72); backdrop-filter: blur(2px); }

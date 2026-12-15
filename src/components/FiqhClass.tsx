@@ -173,7 +173,18 @@ function Flow({ num, lesson, group, meId, onDone, onPractice, again, next }: { n
     setI(j); setPick(null); setHint(null);
   };
 
-  if (stage === "exam") return <Quiz practice={pts} practiceMax={practiceMax} lesson={lesson} group={group} meId={meId} onDone={onDone} onRead={again} next={next} />;
+  if (stage === "exam") return (
+    <div className="dars-exam">
+      <div className="pointer-events-none absolute inset-0 -z-10 opacity-30 [mask-image:linear-gradient(180deg,transparent,#000_15%,#000_80%,transparent)]" aria-hidden>
+        <DarsHero cover title={lesson.t} right="الفقه للمغتربين" left="الاختبار الشامل" />
+      </div>
+      <Quiz practice={pts} practiceMax={practiceMax} lesson={lesson} group={group} meId={meId} onDone={onDone} onRead={again} next={next} />
+      <div className="relative -mx-[18px] mt-6 w-[calc(100%+36px)]">
+        <img src="/class/foot.webp" alt="" className="block w-full" />
+        <p className="absolute inset-x-0 top-[34%] flex h-[38%] items-center justify-center font-serif text-[clamp(11px,2.9vw,17px)] font-bold text-[#f1dfa6]">الاختبار الشامل على {ar(100)} درجة</p>
+      </div>
+    </div>
+  );
 
   if (stage === "ready") return (
     <div className="card p-6 text-center">
