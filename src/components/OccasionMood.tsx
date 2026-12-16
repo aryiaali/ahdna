@@ -54,6 +54,30 @@ function usePetals(restart = false) {
   return phase;
 }
 
+/** ألوان التطبيق المختارة: green (الأصلية) أو royal (الملكية). للمعاينة: ?palette=royal */
+export const PALETTE_KEY = "ahdna:palette";
+export const PALETTE_EVT = "ahdna:palette";
+export function setPalette(p: "green" | "royal") {
+  try { localStorage.setItem(PALETTE_KEY, p); } catch {}
+  window.dispatchEvent(new Event(PALETTE_EVT));
+}
+export function usePalette() {
+  const [p, setP] = useState("green");
+  useEffect(() => {
+    const read = () => {
+      try {
+        const q = new URLSearchParams(location.search).get("palette");
+        if (q === "royal" || q === "green") localStorage.setItem(PALETTE_KEY, q);
+        setP(localStorage.getItem(PALETTE_KEY) ?? "green");
+      } catch {}
+    };
+    read();
+    window.addEventListener(PALETTE_EVT, read);
+    return () => window.removeEventListener(PALETTE_EVT, read);
+  }, []);
+  return p;
+}
+
 /** يغيّر ألوان التطبيق حسب المناسبة: ثيم المولد والوفاة من ليلة المناسبة ليومها، ذهبي للأعياد، والأخضر باقي الأيام */
 export default function OccasionMood() {
   const { today, settings } = useApp();
@@ -61,6 +85,7 @@ export default function OccasionMood() {
   const [mood, setMood] = useState("");
   const forced = useForced();
   const black = forced.startsWith("g|");
+  const palette = usePalette();
   useEffect(() => {
     const cur = occasionNow(today, settings.hijriOffset);
     let m: string = cur ? cur.kind : "";
@@ -72,11 +97,14 @@ export default function OccasionMood() {
     // الضغط على مناسبة مولد يلبّس تصميم المولد
     if (forced.startsWith("m|")) m = "mawlid";
     if (m) el.dataset.mood = m; else delete el.dataset.mood;
+    // الألوان الملكية (اختيارية من «حسابي»): تلبس بدل الأخضر بالأيام العادية بس، والمناسبات تبقى على ثيمها
+    const royal = palette === "royal" && !m && !black;
+    if (royal) el.dataset.royal = "1"; else delete el.dataset.royal;
     const meta = document.querySelector('meta[name="theme-color"]');
     const dark = matchMedia("(prefers-color-scheme: dark)").matches;
-    if (meta) meta.setAttribute("content", black ? "#050505" : m === "grief" ? "#123528" : m === "mawlid" ? (dark ? "#082e22" : "#0d4a35") : m === "joy" ? (dark ? "#a8730c" : "#f6b928") : "#0f3a2c");
+    if (meta) meta.setAttribute("content", black ? "#050505" : royal ? "#2b0b0e" : m === "grief" ? "#123528" : m === "mawlid" ? (dark ? "#082e22" : "#0d4a35") : m === "joy" ? (dark ? "#a8730c" : "#f6b928") : "#0f3a2c");
     setMood(m);
-  }, [today, settings.hijriOffset, tick, black, forced]);
+  }, [today, settings.hijriOffset, tick, black, forced, palette]);
   if (mood !== "mawlid") return null;
   return <Petals key={forced} restart={forced.startsWith("m|")} />;
 }

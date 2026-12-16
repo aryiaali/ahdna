@@ -7,6 +7,7 @@ import { useApp, SignOutButton } from "./AppData";
 import Seal from "./Seal";
 import Avatar, { displayName } from "./Avatar";
 import ReminderSettings from "./ReminderSettings";
+import { setPalette, usePalette } from "./OccasionMood";
 import { fmtDay, fmtNum, todayKey } from "@/lib/dates";
 import { inviteLink, MAX_MEMBERS } from "@/lib/circle";
 import { doc, getDoc } from "firebase/firestore";
@@ -99,6 +100,8 @@ export default function ProfileSettings() {
       </section>
 
       {/* إشعارات الويب ما تشتغل داخل تطبيق الجوال (بتنضاف إشعارات خاصة فيه بعدين) */}
+      <PaletteSection />
+
       {!native && <ReminderSettings />}
 
       <section className="card grid gap-4 p-5">
@@ -226,6 +229,30 @@ function MyGroups({ current, circles, switchTo, addGroup }: { current: string; c
         </ul>
       )}
       <button className="btn-solid w-full" onClick={addGroup}>＋ مجموعة جديدة أو انضمّ برمز</button>
+    </section>
+  );
+}
+
+/** ألوان التطبيق: الأخضر الأصلي أو الألوان الملكية (تنحفظ على هذا الجهاز) */
+function PaletteSection() {
+  const p = usePalette();
+  const opts = [
+    { v: "green" as const, t: "الأخضر الأصلي", c: ["#0b241d", "#12352b", "#dbb65c", "#f2ebd8"] },
+    { v: "royal" as const, t: "الألوان الملكية", c: ["#2b0b0e", "#4a0e17", "#c59b27", "#8b4513", "#111113", "#e6d5b8"] },
+  ];
+  return (
+    <section className="card grid gap-3 p-5" aria-labelledby="pal-t">
+      <h2 id="pal-t" className="font-serif text-2xl font-bold">ألوان التطبيق</h2>
+      <div className="grid grid-cols-2 gap-2">
+        {opts.map((o) => (
+          <button key={o.v} onClick={() => setPalette(o.v)} aria-pressed={p === o.v}
+            className={`grid gap-2 rounded-xl border px-3 py-3 text-sm ${p === o.v ? "border-ahd bg-ahd/15 font-bold text-ahd" : "border-line"}`}>
+            <span className="flex justify-center gap-1" aria-hidden>{o.c.map((c) => <i key={c} className="h-5 w-5 rounded-full border border-white/25" style={{ background: c }} />)}</span>
+            {o.t}
+          </button>
+        ))}
+      </div>
+      <p className="text-xs text-mute">في أيام المناسبات (المواليد والوفيات) يلبس التطبيق ثيم المناسبة مثل العادة. الاختيار ينحفظ على هذا الجهاز.</p>
     </section>
   );
 }
