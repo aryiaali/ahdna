@@ -1,7 +1,7 @@
 "use client";
 
 import { useG } from "./useG";
-import { AGES, khadim } from "@/lib/gender";
+import { khadim } from "@/lib/gender";
 import { useEffect, useRef, useState } from "react";
 import { useApp, SignOutButton } from "./AppData";
 import Seal from "./Seal";
@@ -75,27 +75,6 @@ export default function ProfileSettings() {
             <button className="btn-solid shrink-0" disabled={busy || !name.trim() || name.trim() === me.name}>حفظ</button>
           </div>
         </form>
-        <div className="grid gap-2">
-          <p className="text-sm">اللقب (وعلى حسبه صيغة الكلام)</p>
-          <div className="grid grid-cols-2 gap-2">
-            {([["m", "خادم أهل البيت"], ["f", "خادمة أهل البيت"]] as const).map(([v, t]) => (
-              <button key={v} disabled={busy} onClick={() => run("تم حفظ اللقب", () => updateProfile({ gender: v }))}
-                className={`rounded-xl border px-3 py-2.5 text-sm ${me.gender === v ? "border-ahd bg-ahd/15 font-bold text-ahd" : "border-line"}`}>{t} عليهم السلام</button>
-            ))}
-          </div>
-        </div>
-        <div className="grid gap-2">
-          <p className="text-sm">الفئة العمرية (لون علامة التوثيق بجانب الاسم)</p>
-          <div className="grid grid-cols-2 gap-2">
-            {AGES.map((a) => (
-              <button key={a.v} disabled={busy} onClick={() => run("تم حفظ الفئة العمرية", () => updateProfile({ age: a.v }))}
-                className={`flex items-center justify-between gap-1 rounded-xl border px-3 py-2.5 text-start text-sm ${me.age === a.v ? "border-ahd bg-ahd/15 font-bold text-ahd" : "border-line"}`}>
-                <span>{a.v === "c" ? G("طفل (أقل من ١٣)", "طفلة (أقل من ١٣)") : a.t}</span>
-                <Seal p={{ ...me, gender: me.gender ?? "m", age: a.v }} />
-              </button>
-            ))}
-          </div>
-        </div>
         {msg && <p role="status" className="text-sm text-mute">{msg}</p>}
       </section>
 

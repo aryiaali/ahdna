@@ -36,7 +36,13 @@ export default function Dashboard() {
   const { me, settings, members, index, today, synced, error, circle, circles, wird } = useApp();
   // المتصدر اليوم: ياخذ تاج 👑 على صورته
   const custom = useCustomTargets();
-  const { days: cls } = useClassScores();
+  const { days: cls, all: clsAll } = useClassScores();
+  /** مجموع نقاط الدرس الديني لكل عضو: أفضل نتيجة بكل اختبار نهائي + أفضل نتيجة بتمارين كل درس */
+  const darsTotal = (uid: string) => {
+    let f = 0, t = 0;
+    for (const [k, v] of Object.entries(clsAll[uid] ?? {})) if (v > 0) { if (k.endsWith("~t")) t += v; else f += v; }
+    return { f, t, sum: f + t };
+  };
   const leaders = members.length > 1 ? winners(index, wird, members.map((m) => m.id), today, custom, cls) : [];
   const now = new Date();
   const tw = tawassulWeek(today);
@@ -281,6 +287,14 @@ export default function Dashboard() {
                     <dd key={k.kind + "sv"} className="text-start font-semibold tabular-nums" style={{ color: COLOR[k.kind] }}>{fmtNum(streak(index, m.id, k.kind))}</dd>,
                   ];
                 })}
+                {(() => {
+                  const d = darsTotal(m.id);
+                  return [
+                    <dt key="dars" className="text-mute">الدرس الديني</dt>,
+                    <dd key="darsv" className="text-start font-semibold tabular-nums text-ahd">{fmtNum(d.sum)} نقطة</dd>,
+                    <dd key="darsd" className="col-span-2 -mt-1 text-xs text-mute">اختبارات {fmtNum(d.f)} · تمارين {fmtNum(d.t)}</dd>,
+                  ];
+                })()}
               </dl>
             </div>
           ))}

@@ -50,7 +50,6 @@ export default function GenderPrompt() {
           </>
         )}
         {err && <p role="alert" className="mt-3 text-sm text-ashura">{err}</p>}
-        <p className="mt-4 text-xs text-[#f3ead2]/60">يمكن تغييره لاحقًا من «حسابي»</p>
       </div>
     </div>
   );
