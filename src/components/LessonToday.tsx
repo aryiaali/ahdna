@@ -1,5 +1,6 @@
 "use client";
 
+import { royalSrc, useRoyal } from "@/lib/royal";
 import { useG } from "./useG";
 import Link from "./Link";
 import { lessonOf } from "@/lib/fiqh-lessons";
@@ -9,6 +10,7 @@ import { useClassScores } from "./useClassScores";
 
 /** درس اليوم من الكلاس (الفقه للمغتربين) في الرئيسية */
 export default function LessonToday({ today }: { today: string }) {
+  const royal = useRoyal();
   const G = useG();
   const l = lessonOf(today);
   const { me, members } = useApp();
@@ -18,7 +20,7 @@ export default function LessonToday({ today }: { today: string }) {
   const ar = (n: number) => n.toLocaleString("ar-SA");
   return (
     <Link href={`/class#${l.i}`} className="mt-3 flex items-center gap-4 rounded-2xl border-2 border-ahd/60 bg-card p-4">
-      <img src="/icons/dars.png" alt="" className="h-16 w-16 shrink-0 rounded-2xl shadow-md" />
+      <img src={royalSrc("/icons/dars.png", royal)} alt="" className="h-16 w-16 shrink-0 rounded-2xl shadow-md" />
       <span className="min-w-0 flex-1">
         <small className="block text-xs text-ahd">درس اليوم · الفقه للمغتربين</small>
         <b className="block font-serif text-2xl leading-snug">{l.t}</b>

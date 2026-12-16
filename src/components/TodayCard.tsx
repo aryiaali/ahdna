@@ -1,5 +1,6 @@
 "use client";
 
+import { royalSrc, useRoyal } from "@/lib/royal";
 import { useState } from "react";
 import { useApp } from "./AppData";
 import { countOn } from "@/lib/stats";
@@ -10,6 +11,7 @@ import { READ_SLUGS } from "@/lib/texts";
 import { POINTS } from "@/lib/score";
 
 export default function TodayCard({ kind, title, hint, color }: { kind: Kind; title: string; hint: string; color: string }) {
+  const royal = useRoyal();
   const { me, index, today, setCount } = useApp();
   const n = countOn(index, me.id, kind, today);
   const [busy, setBusy] = useState(false);
@@ -24,7 +26,7 @@ export default function TodayCard({ kind, title, hint, color }: { kind: Kind; ti
         className="flex min-h-16 flex-1 items-center gap-4 text-start"
       >
         <span className="relative shrink-0" aria-hidden>
-          <img src={`/icons/${kind}.png`} alt="" className="h-16 w-16 rounded-2xl shadow-md" />
+          <img src={royalSrc(`/icons/${kind}.png`, royal)} alt="" className="h-16 w-16 rounded-2xl shadow-md" />
           <span
             className="absolute -bottom-1.5 -end-1.5 grid h-7 w-7 place-items-center rounded-full border-2 text-sm text-white transition"
             style={{ borderColor: n ? "white" : "var(--line)", background: n ? color : "var(--card)" }}

@@ -582,5 +582,13 @@ body { background: var(--bg); color: var(--ink); overflow-x: clip; }
 :root[data-royal] .karam-tile { background: radial-gradient(16rem 8rem at 80% 50%, #6a2a14 0%, transparent 70%), linear-gradient(160deg, #4a0e17, #2b0b0e); border-color: rgb(197 155 39 / .6); }
 :root[data-royal] .btn-solid { background: linear-gradient(180deg, #d9b24a, #b8891c); border-color: #c59b27; color: #2b0b0e; }
 :root[data-royal] input, :root[data-royal] textarea, :root[data-royal] select { background-color: rgb(17 17 19 / .45); color: #efe3cb; border-color: rgb(197 155 39 / .35); }
-:root[data-royal] .lux-icon img, :root[data-royal] .nav-tile { filter: sepia(.35) hue-rotate(-35deg) saturate(1.15); }
-:root[data-royal] .nav-tile:not(.on) { filter: sepia(.35) hue-rotate(-35deg) saturate(.8); }
+/* الملكي: أي أخضر باقي يصير من ألوان القائمة الملكية (أحمر ملكي وعنابي، وذهب للمعة) */
+:root[data-royal] [data-green-bg] { background: radial-gradient(36rem 26rem at 50% 30%, rgb(139 69 19 / .5) 0%, transparent 65%), linear-gradient(180deg, #4a0e17 0%, #2b0b0e 60%, #1d0709 100%) !important; }
+:root[data-royal] .green-chip { background-color: rgb(74 14 23 / .85) !important; border-color: rgb(197 155 39 / .5) !important; }
+:root[data-royal] .qf0 { stop-color: #5c1420; }
+:root[data-royal] .qf1 { stop-color: #2b0b0e; }
+:root[data-royal] .live-dot { background-color: #d4ab3e; box-shadow: 0 0 6px rgb(212 171 62 / .8); }
+:root[data-royal] .live-txt { color: #d4ab3e; }
+:root[data-royal] .karam-ribbon { background: linear-gradient(180deg, #5c1420, #4a0e17); box-shadow: 0 0 0 3px #2b0b0e, 0 0 0 4.5px rgb(197 155 39 / .6), 0 10px 24px -14px #000; }
+:root[data-royal] .karam-stats { box-shadow: 0 0 0 4px rgb(74 14 23 / .9), 0 0 0 5.5px rgb(197 155 39 / .6), 0 18px 34px -20px #000; }
+:root[data-royal] .green-ink { color: #4a0e17; }

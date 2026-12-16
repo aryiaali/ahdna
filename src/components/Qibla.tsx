@@ -88,7 +88,7 @@ export default function Qibla() {
             <svg viewBox="0 0 20 16" className={`absolute left-1/2 top-0 z-10 h-5 w-6 -translate-x-1/2 ${aligned ? "text-[#d9a63a]" : "text-ink"}`} aria-hidden><path d="M10 16 L0 0 L20 0Z" fill="currentColor" /></svg>
             <svg viewBox="0 0 300 300" className="h-full w-full" style={{ transform: `rotate(${dial}deg)`, transition: "transform .15s linear" }} aria-hidden>
               <defs>
-                <radialGradient id="qface" cx="50%" cy="45%" r="60%"><stop offset="0" stopColor="#14563f" /><stop offset="1" stopColor="#0b3527" /></radialGradient>
+                <radialGradient id="qface" cx="50%" cy="45%" r="60%"><stop offset="0" stopColor="#14563f" className="qf0" /><stop offset="1" stopColor="#0b3527" className="qf1" /></radialGradient>
                 <linearGradient id="qgold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff1b0" /><stop offset=".5" stopColor="#e3b44a" /><stop offset="1" stopColor="#9c6b16" /></linearGradient>
               </defs>
               <circle cx="150" cy="150" r="146" fill="url(#qgold)" />

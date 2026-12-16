@@ -1,5 +1,6 @@
 "use client";
 
+import { royalSrc, useRoyal } from "@/lib/royal";
 import Link from "./Link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
@@ -16,9 +17,10 @@ const ITEMS = [
 ];
 
 export default function Nav() {
+  const royal = useRoyal();
   const path = usePathname();
   const unread = useUnread();
-  const dir = useBlack() ? "set-black" : "set";
+  const dir = useBlack() ? "set-black" : royal ? "set-royal" : "set";
   // الآيباد (تقسيم الشاشة، تكبير النافذة، الكيبورد) أحياناً يخلي الشريط الثابت فوق نص الشاشة
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {

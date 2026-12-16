@@ -1,5 +1,6 @@
 "use client";
 
+import { royalSrc, useRoyal } from "@/lib/royal";
 import { useG } from "./useG";
 import { useApp } from "./AppData";
 import Seal from "./Seal";
@@ -30,6 +31,7 @@ import { useEffect, useMemo, useState } from "react";
 const COLOR = { ashura: "var(--ashura)", ahd: "var(--ahd)", zahra: "var(--zahra)", layl: "var(--layl)" } as const;
 
 export default function Dashboard() {
+  const royal = useRoyal();
   const G = useG();
   const { me, settings, members, index, today, synced, error, circle, circles, wird } = useApp();
   // المتصدر اليوم: ياخذ تاج 👑 على صورته
@@ -91,7 +93,7 @@ export default function Dashboard() {
               {circles.length > 1 && <Link href="/profile/#groups" className="mt-1 inline-block rounded-full border border-white/20 px-2.5 py-0.5 text-xs">👥 {circle.name} · تبديل المجموعة</Link>}
             </div>
             <span className="flex items-center gap-2 text-xs text-band-mute" title={synced ? "متزامن" : "تُعرَض آخر نسخة محفوظة"}>
-              <span className={`h-2 w-2 rounded-full ${synced ? "bg-emerald-400" : "bg-[var(--band-mute)]/50"}`} />
+              <span className={`h-2 w-2 rounded-full ${synced ? "bg-emerald-400 live-dot" : "bg-[var(--band-mute)]/50"}`} />
               {synced ? "مباشر" : "غير متصل"}
             </span>
           </div>
@@ -211,7 +213,7 @@ export default function Dashboard() {
         {/* دعاء التوسل: كل ثلاثاء، ولين فجر الأربعاء */}
         {tawassulDay && (
           <Link href="/read/tawassul" className="mt-3 flex items-center gap-4 rounded-2xl border-2 border-ahd bg-card p-4">
-            <img src="/icons/tawassul.png" alt="" className="h-16 w-16 shrink-0 rounded-2xl shadow-md" />
+            <img src={royalSrc("/icons/tawassul.png", royal)} alt="" className="h-16 w-16 shrink-0 rounded-2xl shadow-md" />
             <span className="flex-1">
               <b className="block font-serif text-2xl">{tawassulNight ? "الليلة ليلة الأربعاء" : "اليوم الثلاثاء: دعاء التوسل"}</b>
               <small className="text-mute">{tawassulDone ? `✓ ${G("قرأتَ دعاء التوسل هذا الأسبوع، ولك", "قرأتِ دعاء التوسل هذا الأسبوع، ولكِ")} ${fmtNum(POINTS.tawassul)} نقطة` : `يُستحَبّ فيها دعاء التوسل، ${G("اقرأه ولك", "اقرئيه ولكِ")} ${fmtNum(POINTS.tawassul)} نقطة`}</small>

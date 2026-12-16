@@ -1,5 +1,6 @@
 "use client";
 
+import { royalSrc, useRoyal } from "@/lib/royal";
 import { useG } from "./useG";
 import { useEffect, useRef, useState } from "react";
 import { addDoc, collection, deleteDoc, doc, updateDoc, limit, onSnapshot, orderBy, query, serverTimestamp, type Timestamp } from "firebase/firestore";
@@ -24,6 +25,7 @@ type Note = { id: string; uid: string; text: string; at: Timestamp | null; pendi
 const CHIPS = ["أنا فخورةٌ بك 🤍", "قوّاك الله", "أنا معك دائمًا", "ادعُ لي", "أشعر بالتعب اليوم", "أحتاج أن أسمع صوتك"];
 
 export default function Support() {
+  const royal = useRoyal();
   const G = useG();
   const { me, members, today, circle, index, setCount } = useApp();
   // الاقتراحات الجاهزة للرسائل خاصة بآريا وسيد محمد في مجموعتهم
@@ -204,7 +206,7 @@ export default function Support() {
               <span className="leading-tight"><b className="block font-serif text-xl">طب الأئمة</b><small className="text-band-mute">أدعيةٌ ونصائح للمريض من آل محمد عليهم السلام</small></span>
             </Link>
             <Link href="/class" className="col-span-2 flex items-center gap-3 rounded-2xl border border-white/15 bg-white/5 p-4">
-              <img src="/icons/dars.png" alt="" className="h-12 w-12 shrink-0 rounded-xl shadow-md" />
+              <img src={royalSrc("/icons/dars.png", royal)} alt="" className="h-12 w-12 shrink-0 rounded-xl shadow-md" />
               <span className="leading-tight"><b className="block font-serif text-xl">الكلاس: الفقه للمغتربين</b><small className="text-band-mute">دروس قصيرة للسيد السيستاني، واختبار على ١٠٠ نقطة</small></span>
             </Link>
             <Link href="/qa" className="col-span-2 flex items-center gap-3 rounded-2xl border border-white/15 bg-white/5 p-4">
@@ -234,9 +236,9 @@ export default function Support() {
               const p = presence[m.id], on = isOnline(p), label = lastSeenLabel(p);
               return (
                 <span key={m.id} className="flex items-center gap-2 rounded-full border border-line bg-card px-3 py-1.5 text-sm">
-                  <span className={`h-2.5 w-2.5 rounded-full ${on ? "bg-green-500" : "bg-line"}`} aria-hidden />
+                  <span className={`h-2.5 w-2.5 rounded-full ${on ? "bg-green-500 live-dot" : "bg-line"}`} aria-hidden />
                   <b>{who(m.id)}</b>
-                  {label && <span className={on ? "text-green-600" : "text-mute"}>· {label}</span>}
+                  {label && <span className={on ? "text-green-600 live-txt" : "text-mute"}>· {label}</span>}
                 </span>
               );
             })}

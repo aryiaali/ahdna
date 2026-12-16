@@ -1,5 +1,6 @@
 "use client";
 
+import { royalSrc, useRoyal } from "@/lib/royal";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useApp } from "./AppData";
@@ -31,17 +32,18 @@ function useReducedMotion() {
 }
 
 function Hero({ total, top, orbs }: { total: number; top: [Kind, number] | null; orbs: Kind[] }) {
+  const royal = useRoyal();
   const still = useReducedMotion();
   return (
     <div className="relative mx-auto w-full max-w-[460px]" style={{ aspectRatio: "690 / 660" }}>
-      <img src="/cloud/hero.webp" alt="صاحب الزمان عليه السلام فوق سحابة كرم" className="absolute inset-0 h-full w-full" />
+      <img src={royalSrc("/cloud/hero.webp", royal)} alt="صاحب الزمان عليه السلام فوق سحابة كرم" className="absolute inset-0 h-full w-full" />
       {/* العدد على الغيمة */}
       <div className="absolute text-center" style={{ left: "17%", top: "53%", width: "30%" }} aria-live="polite">
         <b className="karam-num block font-serif leading-none" style={{ fontSize: "clamp(56px, 19vw, 86px)" }}>{fmtNum(total)}</b>
         <b className="karam-num -mt-1 block font-serif text-[clamp(18px,6vw,26px)]">هدية مُهداة</b>
       </div>
       {top && (
-        <p className="absolute text-center font-semibold leading-tight text-[#3e4a40]" style={{ left: "56%", top: "80%", width: "20%", fontSize: "clamp(10px, 3vw, 13px)" }}>
+        <p className="absolute text-center font-semibold leading-tight text-[#3e4a40] green-ink" style={{ left: "56%", top: "80%", width: "20%", fontSize: "clamp(10px, 3vw, 13px)" }}>
           {GIFT_NAMES[top[0]]}<br />×{fmtNum(top[1])}
         </p>
       )}
@@ -74,6 +76,7 @@ function Hero({ total, top, orbs }: { total: number; top: [Kind, number] | null;
 
 /** صفحة سحابة كرم: الأعمال الزيادة المهداة لصاحب الزمان عليه السلام */
 export default function Karam() {
+  const royal = useRoyal();
   const { me, members } = useApp();
   const gifts = useMahdiGifts();
   const list = gifts ?? [];
@@ -87,11 +90,11 @@ export default function Karam() {
 
   return (
     <main className="karam relative min-h-screen overflow-hidden pb-10 text-[#f3ead2]">
-      <div className="fixed inset-0 -z-10" style={{ background: "radial-gradient(36rem 28rem at 50% 38%, #2c6150 0%, transparent 65%), linear-gradient(180deg, #0f3c2e 0%, #11402f 55%, #0c3226 100%)" }} aria-hidden />
-      <img src="/cloud/corner.webp" alt="" aria-hidden className="karam-corner pointer-events-none absolute start-0 top-0 w-28 -scale-x-100 sm:w-36" />
-      <img src="/cloud/corner.webp" alt="" aria-hidden className="karam-corner pointer-events-none absolute end-0 top-0 w-28 sm:w-36" />
+      <div className="fixed inset-0 -z-10" data-green-bg style={{ background: "radial-gradient(36rem 28rem at 50% 38%, #2c6150 0%, transparent 65%), linear-gradient(180deg, #0f3c2e 0%, #11402f 55%, #0c3226 100%)" }} aria-hidden />
+      <img src={royalSrc("/cloud/corner.webp", royal)} alt="" aria-hidden className="karam-corner pointer-events-none absolute start-0 top-0 w-28 -scale-x-100 sm:w-36" />
+      <img src={royalSrc("/cloud/corner.webp", royal)} alt="" aria-hidden className="karam-corner pointer-events-none absolute end-0 top-0 w-28 sm:w-36" />
       <div className="relative mx-auto max-w-xl px-4 pt-[calc(10px+env(safe-area-inset-top))]">
-        <Link href="/log/" className="absolute start-3 top-[calc(10px+env(safe-area-inset-top))] z-10 grid h-10 w-10 place-items-center rounded-full border border-[#e9c46a]/40 bg-[#0f3c2e]/60 text-[#f1dc9e]" aria-label="رجوع">→</Link>
+        <Link href="/log/" className="absolute start-3 top-[calc(10px+env(safe-area-inset-top))] z-10 grid h-10 w-10 place-items-center rounded-full border border-[#e9c46a]/40 bg-[#0f3c2e]/60 text-[#f1dc9e] green-chip" aria-label="رجوع">→</Link>
         <div className="pt-2 text-center">
           <h1 className="inline-flex items-center gap-1">
             <span className="karam-gold font-serif text-[44px] font-bold leading-tight">سَحابةُ كَرَم</span>
@@ -110,18 +113,18 @@ export default function Karam() {
 
         <section className="karam-stats mx-auto mt-2 max-w-md px-4 pb-4 pt-6 text-center" aria-label="إحصائيات الإهداءات">
           <h2 className="karam-pill">إحصائيات الإهداءات</h2>
-          <p className="text-lg font-bold text-[#1d3b30]">العدد الكلي للهدايا: <span className="tabular-nums">{fmtNum(list.length)}</span> {list.length === 1 ? "هدية مهداة" : "هدايا مهداة"}</p>
+          <p className="text-lg font-bold text-[#1d3b30] green-ink">العدد الكلي للهدايا: <span className="tabular-nums">{fmtNum(list.length)}</span> {list.length === 1 ? "هدية مهداة" : "هدايا مهداة"}</p>
           {kinds.length > 0 && (
             <div className="mt-3 flex flex-wrap justify-center gap-2">
               {kinds.map(([k, n]) => (
-                <span key={k} className="rounded-xl border border-[#c9a54e]/60 bg-[#fffaf0] px-3 py-1 text-sm text-[#2a3d33] shadow-sm">{ICON[k]} {GIFT_NAMES[k]} <b className="tabular-nums">×{fmtNum(n)}</b></span>
+                <span key={k} className="rounded-xl border border-[#c9a54e]/60 bg-[#fffaf0] px-3 py-1 text-sm text-[#2a3d33] shadow-sm green-ink">{ICON[k]} {GIFT_NAMES[k]} <b className="tabular-nums">×{fmtNum(n)}</b></span>
               ))}
             </div>
           )}
           {members.length > 1 && (
             <div className="mt-3 grid grid-cols-2 gap-2">
               {members.map((m) => (
-                <div key={m.id} className="flex items-center gap-2 rounded-xl border border-[#c9a54e]/40 bg-white/70 px-2.5 py-1.5 text-start text-[#2a3d33]">
+                <div key={m.id} className="flex items-center gap-2 rounded-xl border border-[#c9a54e]/40 bg-white/70 px-2.5 py-1.5 text-start text-[#2a3d33] green-ink">
                   <Avatar p={m} size={26} />
                   <span className="min-w-0 flex-1 truncate text-sm">{displayName(m, me.id)}{owners.has(m.id) && <span className="ms-1" title="الأكثر إهداءً لصاحب الزمان" aria-label="الأكثر إهداءً">☁️</span>}</span>
                   <b className="tabular-nums">{fmtNum(byUid.get(m.id) ?? 0)}</b>
@@ -133,7 +136,7 @@ export default function Karam() {
 
         <h2 className="mt-7 font-serif text-2xl font-bold text-[#f3ead2]">قائمة الهدايا المهداة</h2>
         {gifts === null ? null : list.length === 0 ? (
-          <p className="mt-3 rounded-2xl border border-[#e9c46a]/25 bg-[#123d30]/70 px-4 py-4 text-center text-sm leading-relaxed text-[#d9ceb0]">
+          <p className="mt-3 rounded-2xl border border-[#e9c46a]/25 bg-[#123d30]/70 px-4 py-4 text-center text-sm leading-relaxed text-[#d9ceb0] green-chip">
             لا شيء فيها بعد. حين تؤدّون عملًا فوق الحدّ اليومي وتُهدون ثوابه لصاحب الزمان، يظهر هنا 🤍
           </p>
         ) : (
@@ -141,7 +144,7 @@ export default function Karam() {
             {list.map((g) => {
               const who = members.find((m) => m.id === g.uid);
               return (
-                <li key={g.id} className="w-40 shrink-0 snap-start rounded-2xl border border-[#e9c46a]/30 bg-[#123d30]/80 p-3 text-sm">
+                <li key={g.id} className="w-40 shrink-0 snap-start rounded-2xl border border-[#e9c46a]/30 bg-[#123d30]/80 p-3 text-sm green-chip">
                   <div className="flex items-center gap-2">{who && <Avatar p={who} size={24} />}<b className="truncate">{who ? displayName(who, me.id) : ""}</b></div>
                   <p className="mt-1.5 font-semibold text-[#f3d98d]">{GIFT_NAMES[g.kind] ?? g.kind}</p>
                   {g.text && <p className="mt-1 line-clamp-3 text-xs leading-relaxed text-[#d9ceb0]">{g.text}</p>}

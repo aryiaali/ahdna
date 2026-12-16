@@ -1,5 +1,6 @@
 "use client";
 
+import { royalSrc, useRoyal } from "@/lib/royal";
 import { useEffect, useState } from "react";
 import { useBlack } from "@/lib/black";
 import { collection, limit, onSnapshot, orderBy, query } from "firebase/firestore";
@@ -43,7 +44,7 @@ export default function GiftCloud() {
   const top = cloudOwners(gifts).has(me.id);
   return (
     <Link href="/karam/" className="mt-8 flex items-center gap-4 overflow-hidden rounded-3xl border border-[#e9c46a]/50 p-4 text-[#f3ead2] shadow-lg"
-      style={{ background: "radial-gradient(18rem 10rem at 85% 0%, #1d5644 0%, transparent 70%), linear-gradient(160deg, #0d3528, #0a241c)" }}>
+      data-green-bg style={{ background: "radial-gradient(18rem 10rem at 85% 0%, #1d5644 0%, transparent 70%), linear-gradient(160deg, #0d3528, #0a241c)" }}>
       <span className="relative h-16 w-14 shrink-0 overflow-hidden rounded-t-full border-2 border-[#e9c46a]/70">
         <img src="/cloud/imam.webp" alt="" className="h-full w-full object-cover object-top" />
       </span>
@@ -58,13 +59,14 @@ export default function GiftCloud() {
 
 /** بطاقة سحابة كرم بالرئيسية: الغيمة تطفو وتمطر ذهب، وصورة صاحب الزمان يلمع نورها */
 export function KaramTile() {
+  const royal = useRoyal();
   const black = useBlack();
   const gifts = useMahdiGifts();
   const n = gifts?.length ?? 0;
   return (
     <section className="mx-auto max-w-5xl px-4 pt-4" aria-label="سحابة كرم">
       <Link href="/karam/" className="relative mt-4 block aspect-[1047/288] text-[#f6efdc]">
-        <img src={black ? "/cloud/karam-tile-black.webp" : "/cloud/karam-tile.webp"} alt="" aria-hidden className="pointer-events-none absolute left-[-0.86%] top-[-12.5%] w-[101.82%] max-w-none select-none" />
+        <img src={black ? "/cloud/karam-tile-black.webp" : royalSrc("/cloud/karam-tile.webp", royal)} alt="" aria-hidden className="pointer-events-none absolute left-[-0.86%] top-[-12.5%] w-[101.82%] max-w-none select-none" />
         <span className="pointer-events-none absolute inset-0 overflow-hidden rounded-[22px]" aria-hidden><span className="karam-halo absolute" style={{ left: "85.6%", top: "17%" }} /></span>
         {[[93, 14], [76, 22], [95, 58]].map(([l, t], i) => <i key={i} aria-hidden className="karam-spark" style={{ left: `${l}%`, top: `${t}%`, animationDelay: `${i * 0.9}s` }} />)}
         <span className="absolute inset-y-0 right-[31.5%] flex flex-col justify-center gap-1 pt-1 text-right leading-tight">

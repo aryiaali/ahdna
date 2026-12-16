@@ -1,5 +1,6 @@
 "use client";
 
+import { royalSrc, useRoyal } from "@/lib/royal";
 import LuxIcon from "./LuxIcon";
 import { useEffect, useState } from "react";
 import { collection, doc, getDoc, limit, onSnapshot, orderBy, query, serverTimestamp, writeBatch, type Timestamp } from "firebase/firestore";
@@ -91,6 +92,7 @@ export function GalleryTile() {
 }
 
 export default function Gallery() {
+  const royal = useRoyal();
   const { me, members, circle } = useApp();
   const ok = useGalleryAccess();
   const [checked, setChecked] = useState(false);
@@ -157,7 +159,7 @@ export default function Gallery() {
       <header className="bg-band px-4 pb-6 pt-[calc(24px+env(safe-area-inset-top))] text-band-ink">
         <div className="mx-auto max-w-3xl">
           <Link href="/" className="text-sm text-band-mute">→ الرئيسية</Link>
-          <h1 className="mt-2 flex items-center gap-3 font-serif text-4xl font-bold"><img src="/gallery-icon.png" alt="" className="h-14 w-14 rounded-2xl shadow-md" />معرضنا</h1>
+          <h1 className="mt-2 flex items-center gap-3 font-serif text-4xl font-bold"><img src={royalSrc("/gallery-icon.png", royal)} alt="" className="h-14 w-14 rounded-2xl shadow-md" />معرضنا</h1>
           <p className="mt-1 text-sm text-band-mute">صوركما معًا، لا يراها أحدٌ غيركما 🤍</p>
         </div>
       </header>
