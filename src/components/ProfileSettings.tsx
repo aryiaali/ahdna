@@ -216,8 +216,8 @@ function MyGroups({ current, circles, switchTo, addGroup }: { current: string; c
 function PaletteSection() {
   const p = usePalette();
   const opts = [
-    { v: "green" as const, t: "الأخضر الأصلي", c: ["#0b241d", "#12352b", "#dbb65c", "#f2ebd8"] },
     { v: "royal" as const, t: "الألوان الملكية", c: ["#2b0b0e", "#4a0e17", "#c59b27", "#8b4513", "#111113", "#e6d5b8"] },
+    { v: "green" as const, t: "الأخضر الأصلي", c: ["#0b241d", "#12352b", "#dbb65c", "#f2ebd8"] },
   ];
   return (
     <section className="card grid gap-3 p-5" aria-labelledby="pal-t">

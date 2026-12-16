@@ -54,7 +54,7 @@ function usePetals(restart = false) {
   return phase;
 }
 
-/** ألوان التطبيق المختارة: green (الأصلية) أو royal (الملكية). للمعاينة: ?palette=royal */
+/** ألوان التطبيق: royal (الملكية، الأساسية) أو green (الأخضر الأصلي، اختياري من «حسابي»). للمعاينة: ?palette=green */
 export const PALETTE_KEY = "ahdna:palette";
 export const PALETTE_EVT = "ahdna:palette";
 export function setPalette(p: "green" | "royal") {
@@ -62,13 +62,13 @@ export function setPalette(p: "green" | "royal") {
   window.dispatchEvent(new Event(PALETTE_EVT));
 }
 export function usePalette() {
-  const [p, setP] = useState("green");
+  const [p, setP] = useState("royal");
   useEffect(() => {
     const read = () => {
       try {
         const q = new URLSearchParams(location.search).get("palette");
         if (q === "royal" || q === "green") localStorage.setItem(PALETTE_KEY, q);
-        setP(localStorage.getItem(PALETTE_KEY) ?? "green");
+        setP(localStorage.getItem(PALETTE_KEY) ?? "royal");
       } catch {}
     };
     read();

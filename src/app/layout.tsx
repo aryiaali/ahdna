@@ -19,12 +19,14 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#0f3a2c",
+  themeColor: "#2b0b0e",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ar" dir="rtl" className={`${amiri.variable} ${plex.variable}`}>
+    <html lang="ar" dir="rtl" className={`${amiri.variable} ${plex.variable}`} suppressHydrationWarning>
+      {/* الألوان الملكية هي الأساسية: تلبس من أول لحظة عشان ما يومض الأخضر (إلا لو اختار «الأخضر الأصلي») */}
+      <head><script dangerouslySetInnerHTML={{ __html: "try{if(localStorage.getItem('ahdna:palette')!=='green')document.documentElement.dataset.royal='1'}catch(e){}" }} /></head>
       <body className="min-h-dvh font-sans text-base leading-relaxed antialiased"><AutoUpdate />{children}</body>
     </html>
   );
