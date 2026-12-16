@@ -19,6 +19,11 @@ const parse = (h: string): Pos => {
   return !m ? [] : m[2] === undefined ? [Number(m[1])] : [Number(m[1]), Number(m[2])];
 };
 const hashOf = (p: Pos) => (p.length === 0 ? "" : `#${p.join(".")}`);
+/** عنوان النص من الفهرس (للزر «أكمل القراءة») */
+const sectionTitle = (idx: Index, [c, s]: [number, number]) => {
+  const x = idx.chapters[c];
+  return !x ? null : x.s.length > 1 ? `${x.t}: ${x.s[s]}` : x.t;
+};
 // للبحث: نشيل التشكيل ونوحّد الحروف
 const plain = (s: string) => s.normalize("NFC").replace(/[ً-ْٰـ]/g, "").replace(/[ىی]/g, "ي").replace(/[أإآا]/g, "ا").replace(/[ةه]/g, "ه").replace(/ك/g, "ک");
 
@@ -57,8 +62,50 @@ export default function Book({ slug }: { slug: BookSlug }) {
   useEffect(() => {
     if (effective.length !== 2) return;
     setLast(effective);
-    try { localStorage.setItem(LAST_KEY, hashOf(effective)); } catch {}
-  }, [effective.join("."), LAST_KEY]); // eslint-disable-line react-hooks/exhaustive-deps
+    try {
+      localStorage.setItem(LAST_KEY, hashOf(effective));
+      if (idx) localStorage.setItem(LAST_KEY + ":t", sectionTitle(idx, effective as [number, number]) ?? "");
+    } catch {}
+  }, [effective.join("."), LAST_KEY, idx]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // مكان القراءة داخل النص: أول فقرة ظاهرة تحت الشريط، تنحفظ وأنت تقرأ
+  const PARA_KEY = LAST_KEY + ":p";
+  const textRef = useRef<HTMLDivElement>(null);
+  const [resumed, setResumed] = useState(false);
+  const here = effective.length === 2 && s ? hashOf(effective) : "";
+  useEffect(() => {
+    if (!here) return;
+    let raf = 0;
+    const save = () => {
+      raf = 0;
+      const ps = textRef.current?.querySelectorAll<HTMLElement>("[data-p]");
+      if (!ps?.length) return;
+      let i = 0;
+      for (const el of ps) { if (el.getBoundingClientRect().bottom > 90) { i = Number(el.dataset.p); break; } }
+      // وصل آخر النص: خلّصه، فالمرة الجاية يبدأ من أوله
+      const end = window.innerHeight + window.scrollY >= document.body.scrollHeight - 40;
+      try { localStorage.setItem(PARA_KEY, `${here}|${end ? 0 : i}`); } catch {}
+    };
+    const on = () => { if (!raf) raf = requestAnimationFrame(save); };
+    window.addEventListener("scroll", on, { passive: true });
+    return () => { window.removeEventListener("scroll", on); if (raf) cancelAnimationFrame(raf); };
+  }, [here, PARA_KEY]);
+  // لما يرجع للنص اللي وقف عنده: ننزله للفقرة نفسها
+  useEffect(() => {
+    if (!here) return;
+    let saved = "";
+    try { saved = localStorage.getItem(PARA_KEY) ?? ""; } catch {}
+    const [h, n] = saved.split("|");
+    const i = Number(n);
+    if (h !== here || !(i > 0)) { setResumed(false); return; }
+    const t = setTimeout(() => {
+      const el = textRef.current?.querySelector<HTMLElement>(`[data-p="${i}"]`);
+      if (!el) return;
+      window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 96 });
+      setResumed(true);
+    }, 60);
+    return () => clearTimeout(t);
+  }, [here, PARA_KEY]);
 
   const go = (p: Pos) => { stack.current.push(location.hash); location.hash = hashOf(p) || "#"; window.scrollTo(0, 0); };
   const swap = (p: Pos) => { history.replaceState(null, "", hashOf(p) || location.pathname); setPos(p); window.scrollTo(0, 0); };
@@ -164,8 +211,17 @@ export default function Book({ slug }: { slug: BookSlug }) {
           return (
             <>
               <h2 className="mb-5 text-center font-serif text-2xl font-bold leading-snug text-ahd">{title}</h2>
-              <div className="grid gap-5">
-                {s.p.map((p, i) => <p key={i} className="text-justify font-serif leading-[2.1]" style={{ fontSize: SIZES[size] }}>{p}</p>)}
+              {resumed && (
+                <div className="sticky top-[calc(72px+env(safe-area-inset-top))] z-[5] mb-3 flex justify-center">
+                  <p role="status" className="flex items-center gap-2 rounded-full border border-ahd/50 bg-card/95 px-3 py-1.5 text-xs shadow-md backdrop-blur">
+                    <span>↩ رجعناك لمكان ما وقفت</span>
+                    <button onClick={() => { setResumed(false); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="font-bold text-ahd underline">من البداية</button>
+                    <button onClick={() => setResumed(false)} aria-label="إخفاء" className="text-mute">✕</button>
+                  </p>
+                </div>
+              )}
+              <div ref={textRef} className="grid gap-5">
+                {s.p.map((p, i) => <p key={i} data-p={i} className="scroll-mt-24 text-justify font-serif leading-[2.1]" style={{ fontSize: SIZES[size] }}>{p}</p>)}
               </div>
               <div className="mt-10 grid gap-3">
                 {next && <button onClick={() => (next.length === 2 ? swap(next) : go(next))} className="btn-solid w-full py-3 text-lg">التالي: {nextTitle} ←</button>}

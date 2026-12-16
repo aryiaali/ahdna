@@ -195,6 +195,7 @@ export default function Support() {
 
           {/* أدعية من الصحيفة السجادية، وطب الأئمة */}
           <div className="mt-4 grid grid-cols-2 gap-3">
+            <BookCard slug="quran" icon="📖" title="القرآن الكريم" sub="السور كاملة بالرسم العثماني" wide />
             {DUA_SLUGS.map((d) => (
               <Link key={d} href={`/read/${d}`} className="flex items-center gap-3 rounded-2xl border border-white/15 bg-white/5 p-4">
                 <span className="text-2xl" aria-hidden>{d === "shifa" ? "🤲" : "🌙"}</span>
@@ -213,18 +214,8 @@ export default function Support() {
               <span className="text-2xl" aria-hidden>🔎</span>
               <span className="leading-tight"><b className="block font-serif text-xl">الأحكام الشرعية</b><small className="text-band-mute">ابحث في «منهاج الصالحين» و«المسائل المنتخبة» والاستفتاءات</small></span>
             </Link>
-            <Link href="/book/quran" className="col-span-2 flex items-center gap-3 rounded-2xl border border-white/15 bg-white/5 p-4">
-              <span className="text-2xl" aria-hidden>📖</span>
-              <span className="leading-tight"><b className="block font-serif text-xl">القرآن الكريم</b><small className="text-band-mute">السور كاملة بالرسم العثماني</small></span>
-            </Link>
-            <Link href="/book/mafatih" className="flex items-center gap-3 rounded-2xl border border-white/15 bg-white/5 p-4">
-              <span className="text-2xl" aria-hidden>🗝️</span>
-              <span className="leading-tight"><b className="block font-serif text-xl">مفاتيح الجنان</b><small className="text-band-mute">الكتاب كاملًا</small></span>
-            </Link>
-            <Link href="/book/sahifa" className="flex items-center gap-3 rounded-2xl border border-white/15 bg-white/5 p-4">
-              <span className="text-2xl" aria-hidden>📿</span>
-              <span className="leading-tight"><b className="block font-serif text-xl">الصحيفة السجادية</b><small className="text-band-mute">الكتاب كامل</small></span>
-            </Link>
+            <BookCard slug="mafatih" icon="🗝️" title="مفاتيح الجنان" sub="الكتاب كاملًا" />
+            <BookCard slug="sahifa" icon="📿" title="الصحيفة السجادية" sub="الكتاب كامل" />
           </div>
         </div>
       </header>
@@ -292,5 +283,30 @@ export default function Support() {
         {err && <p className="mt-2 text-sm text-ashura" role="alert">{err}</p>}
       </section>
     </main>
+  );
+}
+
+/** بطاقة كتاب، وتحتها زر صغير «أكمل القراءة» يرجّعه لنفس المكان اللي وقف عنده (يحفظه Book.tsx) */
+function BookCard({ slug, icon, title, sub, wide }: { slug: string; icon: string; title: string; sub: string; wide?: boolean }) {
+  const [last, setLast] = useState<{ h: string; t: string } | null>(null);
+  useEffect(() => {
+    try {
+      const h = localStorage.getItem(`ahdna:book:${slug}`);
+      if (h && /^#\d+\.\d+$/.test(h)) setLast({ h, t: localStorage.getItem(`ahdna:book:${slug}:t`) ?? "" });
+    } catch {}
+  }, [slug]);
+  return (
+    <div className={`flex flex-col rounded-2xl border border-white/15 bg-white/5 ${wide ? "col-span-2" : ""}`}>
+      <Link href={`/book/${slug}`} className="flex flex-1 items-center gap-3 p-4">
+        <span className="text-2xl" aria-hidden>{icon}</span>
+        <span className="leading-tight"><b className="block font-serif text-xl">{title}</b><small className="text-band-mute">{sub}</small></span>
+      </Link>
+      {last && (
+        <Link href={`/book/${slug}${last.h}`} className="mx-3 mb-3 flex items-center gap-1.5 self-start rounded-full border border-[#e3c06a]/50 bg-[#e3c06a]/10 px-3 py-1 text-xs text-[#f1dfa6]">
+          <span aria-hidden>↩</span>
+          <span className="max-w-[16rem] truncate">أكمل القراءة{last.t ? `: ${last.t}` : ""}</span>
+        </Link>
+      )}
+    </div>
   );
 }
