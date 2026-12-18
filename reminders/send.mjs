@@ -1,6 +1,10 @@
 // تذكيرات «عهدنا». يشتغل من GitHub Actions كل ٣٠ دقيقة (.github/workflows/reminders.yml)، ويسوي شيئين:
 //   ١) تذكير بدعاء العهد كل ساعة من start إلى end (بتوقيت الشخص) لين يسجّل إنه قرأ
 //   ٢) لما واحد يسجّل قراءته، يوصل الثاني إشعار تأكيد (مرة وحدة لكل ورد باليوم)
+//   ٣) رسائل «أمان القائم» وصور المعرض الجديدة من الباقين (بديل مجاني لـ Cloud Functions، يتأخر لحد نص ساعة)
+//
+// الصلاحية: GitHub يثبت هويته لـ Google (Workload Identity) فما نحتاج مفتاح سرّي،
+// والسكربت يقرأها من GOOGLE_APPLICATION_CREDENTIALS. أو FIREBASE_SERVICE_ACCOUNT لو موجود.
 //
 // متغيرات البيئة:
 //   FIREBASE_SERVICE_ACCOUNT   JSON حساب الخدمة (سر في GitHub)
@@ -8,7 +12,7 @@
 //   NOW=2026-12-07T02:40:00Z   وقت وهمي (للتجربة)
 //   FIRESTORE_EMULATOR_HOST    للتجربة على المحاكي
 
-import { initializeApp, cert } from "firebase-admin/app";
+import { initializeApp, cert, applicationDefault } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
 import { getMessaging } from "firebase-admin/messaging";
 
@@ -20,7 +24,9 @@ const DRY = process.env.DRY_RUN === "1";
 const TITLES = { ahd: "دعاء العهد", ashura: "زيارة عاشوراء" };
 
 const sa = process.env.FIREBASE_SERVICE_ACCOUNT;
-initializeApp(sa ? { credential: cert(JSON.parse(sa)) } : { projectId: process.env.GCLOUD_PROJECT || "demo-ahdna" });
+initializeApp(sa ? { credential: cert(JSON.parse(sa)) }
+  : process.env.GOOGLE_APPLICATION_CREDENTIALS ? { credential: applicationDefault(), projectId: process.env.GCLOUD_PROJECT || "ahdna-1e320" }
+  : { projectId: process.env.GCLOUD_PROJECT || "demo-ahdna" });
 const db = getFirestore();
 
 /** اليوم والدقيقة بتوقيت منطقة معيّنة */
@@ -88,7 +94,7 @@ for (const r of remSnap.docs) {
   // ١) تذكير دعاء العهد كل ساعة لين يقرأ
   const inWindow = minutes >= start * 60 && minutes <= end * 60 + GRACE_MIN;
   const sinceLast = st.lastSentAt ? (now - new Date(st.lastSentAt)) / 60000 : Infinity;
-  if (mine("ahd")) console.log("   قد قرأ العهد اليوم، ما فيه تذكير");
+  if (mine("ahd")) console.log("   قُرئ العهد اليوم، ما فيه تذكير");
   else if (!inWindow) console.log(`   برا وقت التذكير (${start}:00 - ${end}:00)`);
   else if (sinceLast < GAP_MIN) console.log(`   آخر تذكير قبل ${Math.round(sinceLast)} دقيقة`);
   else {
@@ -105,6 +111,36 @@ for (const r of remSnap.docs) {
     }
   }
 
-  await stateRef.set(st);
+  // ٣) الرسائل والصور الجديدة من آخر تشغيل
+  const since = state.feedAt ? new Date(state.feedAt) : null;
+  st.feedAt = now.toISOString();
+  if (since) {
+    const fresh = async (col) => (await circle.collection(col).where("at", ">", since).where("at", "<=", now).get()).docs.filter((d) => d.get("uid") !== uid);
+    const who = (d) => names[d.get("uid")] || "أحد أفراد المجموعة";
+    const notes = await fresh("notes");
+    if (notes.length) {
+      const one = notes.length === 1, t = String(notes[0].get("text") || "");
+      if (await send(r.ref, tokens, {
+        type: "note", url: "/support/",
+        title: one ? `💌 رسالة من ${who(notes[0])}` : "💌 رسائل جديدة",
+        body: one ? (t.length > 140 ? t.slice(0, 139) + "…" : t) : `${notes.length.toLocaleString("ar-SA")} رسائل جديدة في «أمان القائم»`,
+      }, `رسائل ${notes.length}`)) sent++;
+    }
+    // المعرض خاص: بس لمن له صلاحية عليه
+    const galleryUids = (await circle.collection("private").doc("gallery").get()).get("uids") || [];
+    if (galleryUids.includes(uid)) {
+      const pics = await fresh("gallery");
+      if (pics.length) {
+        const f = (await circle.collection("members").doc(pics[0].get("uid")).get()).get("gender") === "f";
+        if (await send(r.ref, tokens, {
+          type: "photo", url: "/gallery/", title: "📷 معرضنا",
+          body: pics.length === 1 ? `${who(pics[0])} ${f ? "أضافت" : "أضاف"} صورة جديدة` : `${pics.length.toLocaleString("ar-SA")} صور جديدة في المعرض`,
+        }, `صور ${pics.length}`)) sent++;
+      }
+    }
+  }
+
+  // التجربة ما تغيّر الحالة، عشان ما تأخّر تذكيرًا حقيقيًا
+  if (!DRY) await stateRef.set(st);
 }
 console.log(`خلص: ${sent} إشعار`);
