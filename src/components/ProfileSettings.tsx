@@ -13,6 +13,7 @@ import { inviteLink, MAX_MEMBERS } from "@/lib/circle";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { isNative } from "@/lib/nativeAuth";
+import { OfflineSettings } from "./Offline";
 
 /**
  * يقص الصورة مربعة ويصغّرها لـ 256px ويرجعها data URL.
@@ -80,6 +81,7 @@ export default function ProfileSettings() {
 
       {/* إشعارات الويب ما تشتغل داخل تطبيق الجوال (بتنضاف إشعارات خاصة فيه بعدين) */}
       <PaletteSection />
+      <OfflineSettings />
 
       {!native && <ReminderSettings />}
 

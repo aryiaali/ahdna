@@ -83,7 +83,7 @@ function Loading() {
   const [slow, setSlow] = useState(false);
   useEffect(() => {
     const t = setTimeout(() => {
-      if (usingCache) {
+      if (usingCache && navigator.onLine) {
         try { localStorage.setItem(NO_CACHE_KEY, String(Date.now())); location.reload(); return; } catch {}
       }
       setSlow(true);

@@ -8,6 +8,7 @@ import PresenceBeat from "@/components/Presence";
 import OccasionMood from "@/components/OccasionMood";
 import GiftPrompt from "@/components/GiftPrompt";
 import GenderPrompt from "@/components/GenderPrompt";
+import { OfflineBeat } from "@/components/Offline";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -20,6 +21,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <PresenceBeat />
       <GiftPrompt />
       <GenderPrompt />
+      <OfflineBeat />
     </AuthGate>
   );
 }
