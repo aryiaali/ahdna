@@ -27,7 +27,39 @@ export function OfflineBeat() {
   useEffect(() => {
     // في التطوير الكود يتغيّر بدون بصمة فما نخزّنه
     if (process.env.NODE_ENV !== "production" || !("serviceWorker" in navigator)) return;
-    navigator.serviceWorker.register("/sw.js").catch(() => {});
+    const sw = navigator.serviceWorker;
+    // تحديث تلقائي: لما ينزل إصدار جديد يتحكّم الـ SW الجديد، فنعيد التحميل مرّة
+    // (بس لو كان فيه SW قديم — أوّل تثبيت ما يحتاج إعادة)، ولا نقاطع الكتابة.
+    const hadCtrl = !!sw.controller;
+    let reloaded = false, pending = false;
+    const typing = () => {
+      const a = document.activeElement as HTMLElement | null;
+      return !!a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA" || a.isContentEditable);
+    };
+    const reload = () => {
+      if (reloaded) return;
+      if (typing()) { pending = true; return; }
+      reloaded = true; location.reload();
+    };
+    const onCtrl = () => { if (hadCtrl) reload(); };
+    const onOut = () => { if (pending) setTimeout(reload, 300); };
+    let reg: ServiceWorkerRegistration | undefined;
+    const check = () => { reg?.update().catch(() => {}); };
+    const onVis = () => {
+      if (document.visibilityState !== "visible") return;
+      if (pending) reload(); else check();
+    };
+    sw.addEventListener("controllerchange", onCtrl);
+    document.addEventListener("focusout", onOut);
+    document.addEventListener("visibilitychange", onVis);
+    sw.register("/sw.js").then((r) => { reg = r; }).catch(() => {});
+    const t = setInterval(check, 5 * 60_000);
+    return () => {
+      clearInterval(t);
+      sw.removeEventListener("controllerchange", onCtrl);
+      document.removeEventListener("focusout", onOut);
+      document.removeEventListener("visibilitychange", onVis);
+    };
   }, []);
   if (online) return null;
   return (
