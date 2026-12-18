@@ -5,6 +5,7 @@ import Link from "./Link";
 
 import { BOOKS, type BookSlug } from "@/lib/books";
 import { MizanSheet, splitAyat, toAr } from "./Mizan";
+import { useG } from "./useG";
 
 /** كتب كاملة (مفاتيح الجنان، الصحيفة السجادية): فهرس ← فصل ← نص. كل فصل ملف لحاله يتحمّل وقت ما ينفتح */
 
@@ -15,6 +16,7 @@ type Pos = [] | [number] | [number, number];
 
 const SIZES = [20, 23, 26, 30, 34, 38];
 const SIZE_KEY = "ahdna:readSize";
+const HINT_KEY = "ahdna:mizanHint";
 const parse = (h: string): Pos => {
   const m = /^#(\d+)(?:\.(\d+))?$/.exec(h);
   return !m ? [] : m[2] === undefined ? [Number(m[1])] : [Number(m[1]), Number(m[2])];
@@ -77,6 +79,13 @@ export default function Book({ slug }: { slug: BookSlug }) {
   const [ayah, setAyah] = useState<number | null>(null);
   const [mizan, setMizan] = useState(false);
   const closeMizan = useCallback(() => setMizan(false), []);
+  const ayahText = useCallback((n: number) => textRef.current?.querySelector(`[data-a="${n}"]`)?.textContent?.trim() ?? "", []);
+  const G = useG();
+  // تلميح مرة وحدة: إن الآيات تنضغط للتفسير
+  const [hint, setHint] = useState(false);
+  useEffect(() => { if (slug === "quran") try { setHint(!localStorage.getItem(HINT_KEY)); } catch {} }, [slug]);
+  const hideHint = () => { setHint(false); try { localStorage.setItem(HINT_KEY, "1"); } catch {} };
+  useEffect(() => { if (ayah !== null && hint) hideHint(); }, [ayah]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { setAyah(null); setMizan(false); }, [c]);
   useEffect(() => {
     if (slug !== "quran") return;
@@ -237,12 +246,21 @@ export default function Book({ slug }: { slug: BookSlug }) {
                   </p>
                 </div>
               )}
+              {slug === "quran" && hint && (
+                <p role="note" className="mb-4 flex items-center gap-2 rounded-2xl border border-ahd/40 bg-ahd/10 px-3 py-2 text-sm">
+                  <span aria-hidden>📖</span>
+                  <span className="flex-1">{G("لتفسير أي آية من «الميزان»: المسها أو ظلّلها، ثم اختر «تفسير الميزان».", "لتفسير أي آية من «الميزان»: المسيها أو ظلّليها، ثم اختاري «تفسير الميزان».")}</span>
+                  <button onClick={hideHint} aria-label="إخفاء التلميح" className="grid h-9 w-9 place-items-center text-mute">✕</button>
+                </p>
+              )}
               <div ref={textRef} className="grid gap-5">
                 {s.p.map((p, i) => (
                   <p key={i} data-p={i} className="scroll-mt-24 text-justify font-serif leading-[2.1]" style={{ fontSize: SIZES[size] }}>
                     {slug !== "quran" ? p : splitAyat(p).map((x, k) => x.n === null ? <span key={k}>{x.t}</span> : (
-                      <span key={k} data-a={x.n} onClick={() => { if (document.getSelection()?.isCollapsed !== false) setAyah((v) => (v === x.n ? null : x.n)); }}
-                        className={`cursor-pointer rounded transition-colors ${ayah === x.n ? "bg-ahd/20" : ""}`}>{x.t}</span>
+                      <span key={k} data-a={x.n} role="button" tabIndex={0} aria-pressed={ayah === x.n} aria-label={`الآية ${toAr(x.n)}`}
+                        onClick={() => { if (document.getSelection()?.isCollapsed !== false) setAyah((v) => (v === x.n ? null : x.n)); }}
+                        onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setAyah(x.n); setMizan(true); } }}
+                        className={`cursor-pointer rounded outline-offset-2 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-ahd ${ayah === x.n ? "bg-ahd/25 ring-1 ring-ahd/50" : ""}`}>{x.t}</span>
                     ))}
                   </p>
                 ))}
@@ -258,14 +276,14 @@ export default function Book({ slug }: { slug: BookSlug }) {
       </article>
       {slug === "quran" && ayah !== null && effective.length === 2 && !mizan && (
         <div className="fixed inset-x-0 bottom-[calc(88px+env(safe-area-inset-bottom))] z-30 flex justify-center px-4">
-          <div className="flex items-center gap-2 rounded-full border border-ahd/50 bg-card/95 p-1.5 shadow-xl backdrop-blur">
-            <button onClick={() => setMizan(true)} className="btn-solid rounded-full px-4 py-2 text-sm">📖 تفسير الميزان · الآية {toAr(ayah)}</button>
-            <button onClick={() => setAyah(null)} aria-label="إلغاء التحديد" className="grid h-8 w-8 place-items-center text-mute">✕</button>
+          <div role="status" className="flex items-center gap-2 rounded-full border border-ahd/50 bg-card/95 p-1.5 shadow-xl backdrop-blur">
+            <button onClick={() => setMizan(true)} className="btn-solid min-h-11 rounded-full px-4 py-2 text-sm">📖 تفسير الميزان · الآية {toAr(ayah)}</button>
+            <button onClick={() => setAyah(null)} aria-label="إلغاء التحديد" className="grid h-11 w-11 place-items-center text-mute">✕</button>
           </div>
         </div>
       )}
       {slug === "quran" && mizan && ayah !== null && effective.length === 2 && (
-        <MizanSheet surah={(effective[0] as number) + 1} ayah={ayah} name={ch?.title ?? ""} onClose={closeMizan} />
+        <MizanSheet surah={(effective[0] as number) + 1} ayah={ayah} name={ch?.title ?? ""} size={SIZES[size]} ayahText={ayahText} onClose={closeMizan} />
       )}
     </main>
   );
