@@ -141,11 +141,11 @@ export default function Istifta() {
 
   const pick = (t: Topic | null) => { setTopic(t); setLim(30); window.scrollTo(0, 0); };
   const list = words.length ? hits : topic ? topic.items.map((it) => ({ it, topic, score: 0 })) : [];
-  const chip = (on: boolean) => `rounded-full border px-3 py-1 text-sm ${on ? "border-ahd bg-ahd/15 font-bold text-ahd" : "border-line bg-card"}`;
+  const chip = (on: boolean) => `inline-flex min-h-11 items-center rounded-full border px-3 py-1 text-sm ${on ? "border-ahd bg-ahd/15 font-bold text-ahd" : "border-line bg-card"}`;
   const Chips = ({ items }: { items: Topic[] }) => (
     <ul className="mt-3 flex flex-wrap gap-2">
       {items.map((t) => (
-        <li key={t.k + t.b + t.id}><button onClick={() => pick(t)} className="rounded-full border border-line bg-card px-3 py-1.5 text-sm">{t.t} <small className="text-mute">{ar(t.items.length)}</small></button></li>
+        <li key={t.k + t.b + t.id}><button onClick={() => pick(t)} className="min-h-11 rounded-full border border-line bg-card px-3 py-1.5 text-sm">{t.t} <small className="text-mute">{ar(t.items.length)}</small></button></li>
       ))}
       {!items.length && <li className="text-sm text-mute">لا يوجد باب بهذا الاسم</li>}
     </ul>

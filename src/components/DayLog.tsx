@@ -128,7 +128,7 @@ export default function DayLog() {
       </section>
 
       <h2 className="h2 mt-10">آخر أسبوعين</h2>
-      <div className="mt-3 overflow-x-auto rounded-2xl border border-line">
+      <div className="mt-3 overflow-x-auto rounded-2xl border border-line" tabIndex={0} role="region" aria-label="الجدول (يمكن تمريره أفقيًا)">
         <table className="w-full border-collapse bg-card text-center text-sm">
           <thead>
             <tr className="text-mute">

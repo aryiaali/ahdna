@@ -138,9 +138,9 @@ export default function Support() {
             </figcaption>
             <blockquote className="mt-3 font-serif text-2xl leading-[2] sm:text-3xl">﴿{aya.ar}﴾</blockquote>
             <div className="mt-4 flex flex-wrap gap-2">
-              <button onClick={() => setAshift((v) => v + 1)} className="rounded-full border border-white/25 px-4 py-2 text-sm">آية أخرى ↻</button>
-              <Link href={`/book/quran#${aya.s - 1}`} className="rounded-full border border-white/25 px-4 py-2 text-sm">{G("اقرأ", "اقرئي")} السورة</Link>
-              <button onClick={() => send(`﴿${aya.ar}﴾\n— سورة ${aya.n}، الآية ${fmtNum(aya.a)}`)} className="rounded-full border border-white/25 px-4 py-2 text-sm">{sendLabel}</button>
+              <button onClick={() => setAshift((v) => v + 1)} className="min-h-11 rounded-full border border-white/25 px-4 py-2 text-sm">آية أخرى ↻</button>
+              <Link href={`/book/quran#${aya.s - 1}`} className="min-h-11 rounded-full border border-white/25 px-4 py-2 text-sm">{G("اقرأ", "اقرئي")} السورة</Link>
+              <button onClick={() => send(`﴿${aya.ar}﴾\n— سورة ${aya.n}، الآية ${fmtNum(aya.a)}`)} className="min-h-11 rounded-full border border-white/25 px-4 py-2 text-sm">{sendLabel}</button>
             </div>
           </figure>
 
@@ -152,8 +152,8 @@ export default function Support() {
             <blockquote className="mt-3 font-serif text-2xl leading-[1.9] sm:text-3xl">«{h.ar.replace(/[.،]$/, "")}»</blockquote>
             <p className="mt-2 text-sm text-band-mute">— أمير المؤمنين علي عليه السلام</p>
             <div className="mt-4 flex flex-wrap gap-2">
-              <button onClick={() => setShift((v) => v + 1)} className="rounded-full border border-white/25 px-4 py-2 text-sm">حكمة أخرى ↻</button>
-              <button onClick={() => send(`«${h.ar.replace(/[.،]$/, "")}»\n— أمير المؤمنين ع، نهج البلاغة ${fmtNum(h.n)}`)} className="rounded-full border border-white/25 px-4 py-2 text-sm">{sendLabel}</button>
+              <button onClick={() => setShift((v) => v + 1)} className="min-h-11 rounded-full border border-white/25 px-4 py-2 text-sm">حكمة أخرى ↻</button>
+              <button onClick={() => send(`«${h.ar.replace(/[.،]$/, "")}»\n— أمير المؤمنين ع، نهج البلاغة ${fmtNum(h.n)}`)} className="min-h-11 rounded-full border border-white/25 px-4 py-2 text-sm">{sendLabel}</button>
             </div>
           </figure>
 
@@ -187,9 +187,9 @@ export default function Support() {
             {quiz !== "ask" && <div className="mt-4 flex flex-wrap gap-2">
               {isRead ? <span className="rounded-full bg-white/15 px-4 py-2 text-sm font-semibold text-band-mute">✓ قرأتُها</span>
                 : isFailed ? <span className="rounded-full bg-white/15 px-4 py-2 text-sm text-band-mute">لم تُحسَب اليوم</span>
-                : <button onClick={() => setQuiz("ask")} className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-band">قرأتُها ✓ +{fmtNum(POINTS.riwaya)} نقطة</button>}
-              <button onClick={() => setRshift((v) => v + 1)} className="rounded-full border border-white/25 px-4 py-2 text-sm">رواية أخرى ↻</button>
-              <button onClick={() => send(`«${r.ar.replace(/[.،]$/, "")}»\n— ${r.by}، كامل الزيارات`)} className="rounded-full border border-white/25 px-4 py-2 text-sm">{sendLabel}</button>
+                : <button onClick={() => setQuiz("ask")} className="min-h-11 rounded-full bg-white px-4 py-2 text-sm font-semibold text-band">قرأتُها ✓ +{fmtNum(POINTS.riwaya)} نقطة</button>}
+              <button onClick={() => setRshift((v) => v + 1)} className="min-h-11 rounded-full border border-white/25 px-4 py-2 text-sm">رواية أخرى ↻</button>
+              <button onClick={() => send(`«${r.ar.replace(/[.،]$/, "")}»\n— ${r.by}، كامل الزيارات`)} className="min-h-11 rounded-full border border-white/25 px-4 py-2 text-sm">{sendLabel}</button>
             </div>}
           </figure>
 

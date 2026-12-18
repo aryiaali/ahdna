@@ -106,7 +106,7 @@ export default function Occasions() {
             <h2 className="font-serif text-2xl font-bold">{g.title}</h2>
             <ul className="mt-2 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-card">
               {g.items.map((o) => { const k = forcedFor(o); const on = !!k && forced === `${k}|d:${o.day}`; const t = () => k && toggleForced(k, "d:" + o.day); return (
-                <li key={o.title + o.day} className={`flex items-start gap-4 px-4 py-3 ${k ? "cursor-pointer select-none transition" : ""} ${on ? (k === "g" ? "black-on" : "mawlid-on") : ""}`}
+                <li key={o.title + o.day}><div className={`flex items-start gap-4 px-4 py-3 ${k ? "cursor-pointer select-none transition focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ahd" : ""} ${on ? (k === "g" ? "black-on" : "mawlid-on") : ""}`}
                   {...(k ? { role: "button", tabIndex: 0, "aria-pressed": on, onClick: t, onKeyDown: (e: React.KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); t(); } } } : {})}>
                   <div className="w-12 shrink-0 text-center leading-tight">
                     <b className="block text-2xl font-semibold" style={{ color: TYPE_COLOR[o.type] }}>{fmtNum(o.hijri.d)}</b>
@@ -121,7 +121,7 @@ export default function Occasions() {
                     </p>
                   </div>
                   <span className={`shrink-0 whitespace-nowrap text-sm ${o.inDays === 0 ? "font-semibold" : "text-mute"}`}>{inDaysLabel(o.inDays)}</span>
-                </li>
+                </div></li>
               ); })}
             </ul>
           </section>

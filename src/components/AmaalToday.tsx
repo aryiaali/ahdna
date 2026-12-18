@@ -66,7 +66,7 @@ export function AmaalTile() {
             {list.length ? `${fmtNum(list.length)} ${list.length === 1 ? "عمل" : list.length === 2 ? "عملان" : "أعمال"} · لكلِّ عمل ${fmtNum(POINTS.amal)} نقطة` : next ? `القادم: ${next.title}` : ""}
           </small>
         </span>
-        {count > 0 && <span className="rounded-full bg-ahd px-2.5 py-1 text-sm font-bold text-white">✓ {fmtNum(count)}</span>}
+        {count > 0 && <span className="rounded-full bg-ahd px-2.5 py-1 text-sm font-bold text-white on-ahd">✓ {fmtNum(count)}</span>}
         <span className="lux-chev text-2xl leading-none text-mute" aria-hidden>‹</span>
       </Link>
     </section>
@@ -87,7 +87,7 @@ export default function AmaalToday() {
           <div className="flex items-center gap-3">
             <img src="/icon-192.png" alt="" className="h-20 w-20 shrink-0 rounded-2xl shadow-md" />
             <div>
-            <Link href="/" className="text-sm text-mute">→ الرئيسية</Link>
+            <Link href="/" className="inline-flex min-h-11 items-center text-sm text-mute">→ الرئيسية</Link>
             <h1 className="font-serif text-4xl font-bold leading-tight">أعمال اليوم</h1>
             <small className="text-mute">{fmtHijri(today, settings.hijriOffset)}</small>
             </div>

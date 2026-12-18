@@ -107,7 +107,7 @@ export default function Dashboard() {
           <div className="mt-4">
             <p className="font-serif text-lg leading-snug text-[#f1dfa6]">السلام عليكم ورحمة الله وبركاته</p>
             <p className="font-serif text-xl leading-snug">{me.name}<Seal p={me} size={18} />{khadim(me) && <small className="ms-1.5 font-sans text-xs text-[#e3c06a]">{khadim(me)}</small>}</p>
-            <button onClick={() => setCheer((c) => c + 1)} className="mt-0.5 text-start text-sm text-[#f1dfa6]" aria-label="عبارة أخرى">{cheerOf(me, today, cheer)}</button>
+            <button onClick={() => setCheer((c) => c + 1)} className="mt-0.5 min-h-11 text-start text-sm text-[#f1dfa6]" aria-label="عبارة أخرى">{cheerOf(me, today, cheer)}</button>
           </div>
 
           {(todays.length > 0 || next) && (
@@ -172,16 +172,17 @@ export default function Dashboard() {
               const a = countOn(index, m.id, "ashura", today), h = countOn(index, m.id, "ahd", today), z = countOn(index, m.id, "zahra", today), l = countOn(index, m.id, "layl", today);
               return (
                 <li key={m.id} aria-label={leaders.includes(m.id) ? "متصدِّر اليوم" : undefined}
-                  className={`lux-member flex min-w-0 items-center gap-2 rounded-full py-1.5 ps-1.5 pe-3 transition ${leaders.includes(m.id)
+                  className={`lux-member flex min-w-0 items-center gap-2 rounded-[28px] py-2 ps-1.5 pe-3 transition ${leaders.includes(m.id)
                     ? "border-2 border-[#f3c74f] bg-gradient-to-l from-[#f3c74f]/30 to-[#f3c74f]/10 shadow-[0_0_18px_rgba(243,199,79,.55)]"
                     : `border bg-white/5 ${m.id === me.id ? "border-ahd" : "border-white/15"}`}`}>
                   <span className={`lux-ring relative rounded-full ${leaders.includes(m.id) ? "ring-2 ring-[#f3c74f] ring-offset-2 ring-offset-transparent" : ""}`}>
                     <Avatar p={m} size={44} />
                   </span>
                   <div className="min-w-0 leading-tight">
-                    <b className="block truncate text-[15px]">{displayName(m, me.id)}<Seal p={m} size={14} />{members.length > 1 && <span className="ms-1 text-[11px] font-normal text-band-mute">· {fmtNum(dayScore(index, wird, m.id, today, custom, cls))} نقطة</span>}</b>
-                    {khadim(m) && <small className="block truncate text-[10px] text-[#e3c06a]">{khadim(m)}</small>}
-                    <small className="block truncate text-[11px] text-band-mute">
+                    <b className="block truncate text-[15px]">{displayName(m, me.id)}<Seal p={m} size={14} /></b>
+                    {members.length > 1 && <small className="block text-xs font-semibold text-[#f1dfa6]">{fmtNum(dayScore(index, wird, m.id, today, custom, cls))} نقطة اليوم</small>}
+                    {khadim(m) && <small className="block text-xs leading-snug text-[#e3c06a]">{khadim(m)}</small>}
+                    <small className="mt-0.5 block text-xs leading-snug text-band-mute">
                       {a || h || z || l ? [a && "الزيارة ✓", h && "العهد ✓", z && `التسبيحة ×${fmtNum(z)}`, l && "صلاة الليل ✓"].filter(Boolean).join(" · ") : g(m, "لم يُسجِّل اليوم", "لم تُسجِّل اليوم")}
                     </small>
                   </div>
@@ -234,7 +235,7 @@ export default function Dashboard() {
         <nav className="mt-4 flex flex-wrap items-center gap-2 text-sm" aria-label="الأدعية والزيارات">
           <span className="text-mute">📖 {G("اقرأ", "اقرئي")}:</span>
           {READ_SLUGS.map((s) => (
-            <Link key={s} href={`/read/${s}`} className="rounded-full border border-line bg-card px-3 py-1.5">{TEXTS[s].title}</Link>
+            <Link key={s} href={`/read/${s}`} className="inline-flex min-h-11 items-center rounded-full border border-line bg-card px-4">{TEXTS[s].title}</Link>
           ))}
         </nav>
       </section>
@@ -303,7 +304,7 @@ export default function Dashboard() {
 
       <section className="mx-auto max-w-5xl px-4 pt-10 pb-6">
         <h2 className="h2">آخر أسبوعين</h2>
-        <div className="mt-3 overflow-x-auto rounded-2xl border border-line">
+        <div className="mt-3 overflow-x-auto rounded-2xl border border-line" tabIndex={0} role="region" aria-label="الجدول (يمكن تمريره أفقيًا)">
           <table className="w-full border-collapse bg-card text-center text-sm">
             <thead>
               <tr className="text-mute">

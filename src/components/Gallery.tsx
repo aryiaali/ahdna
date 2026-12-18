@@ -158,7 +158,7 @@ export default function Gallery() {
     <main>
       <header className="bg-band px-4 pb-6 pt-[calc(24px+env(safe-area-inset-top))] text-band-ink">
         <div className="mx-auto max-w-3xl">
-          <Link href="/" className="text-sm text-band-mute">→ الرئيسية</Link>
+          <Link href="/" className="inline-flex min-h-11 items-center text-sm text-band-mute">→ الرئيسية</Link>
           <h1 className="mt-2 flex items-center gap-3 font-serif text-4xl font-bold"><img src={royalSrc("/gallery-icon.png", royal)} alt="" className="h-14 w-14 rounded-2xl shadow-md" />معرضنا</h1>
           <p className="mt-1 text-sm text-band-mute">صوركما معًا، لا يراها أحدٌ غيركما 🤍</p>
         </div>
@@ -170,7 +170,7 @@ export default function Gallery() {
         ) : (
           <>
             <PushPrompt />
-            <label className={`flex cursor-pointer items-center justify-center gap-2 rounded-2xl bg-ahd px-5 py-4 text-lg font-bold text-white ${busy ? "pointer-events-none opacity-70" : ""}`}>
+            <label className={`flex cursor-pointer items-center justify-center gap-2 rounded-2xl bg-ahd px-5 py-4 text-lg font-bold text-white on-ahd ${busy ? "pointer-events-none opacity-70" : ""}`}>
               {busy ? `جارٍ الرفع ${fmtNum(busy.i)} من ${fmtNum(busy.n)}…` : "＋ أضِف صورًا"}
               <input type="file" accept="image/*" multiple className="sr-only" disabled={!!busy}
                 onChange={(e) => { add(e.target.files); e.target.value = ""; }} />

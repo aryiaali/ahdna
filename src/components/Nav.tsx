@@ -71,7 +71,8 @@ export default function Nav() {
     >
       <ul className="mx-auto grid max-w-md grid-cols-6">
         {ITEMS.map((it) => {
-          const on = path === it.href || path === it.href.replace(/\/$/, "") || path + "/" === it.href;
+          const strip = (x: string) => x.replace(/\/+$/, "") || "/";
+          const on = strip(path) === strip(it.href);
           return (
             <li key={it.href}>
               <Link

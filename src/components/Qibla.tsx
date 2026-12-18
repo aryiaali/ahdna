@@ -75,7 +75,7 @@ export default function Qibla() {
     <main className="overflow-x-clip pb-28">
       <header className="bg-band px-4 pb-6 pt-[calc(24px+env(safe-area-inset-top))] text-band-ink">
         <div className="mx-auto max-w-5xl">
-          <Link href="/" className="text-sm text-band-mute">→ الرئيسية</Link>
+          <Link href="/" className="inline-flex min-h-11 items-center text-sm text-band-mute">→ الرئيسية</Link>
           <h1 className="mt-1 font-serif text-4xl font-bold">القبلة</h1>
           <p className="mt-1 text-sm text-band-mute">وجِّه الهاتف حتى تصير الكعبة في الأعلى عند السهم</p>
         </div>

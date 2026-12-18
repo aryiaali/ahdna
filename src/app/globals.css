@@ -592,3 +592,6 @@ body { background: var(--bg); color: var(--ink); overflow-x: clip; }
 :root[data-royal] .karam-ribbon { background: linear-gradient(180deg, #5c1420, #4a0e17); box-shadow: 0 0 0 3px #2b0b0e, 0 0 0 4.5px rgb(197 155 39 / .6), 0 10px 24px -14px #000; }
 :root[data-royal] .karam-stats { box-shadow: 0 0 0 4px rgb(74 14 23 / .9), 0 0 0 5.5px rgb(197 155 39 / .6), 0 18px 34px -20px #000; }
 :root[data-royal] .green-ink { color: #4a0e17; }
+
+/* التباين (WCAG 1.4.3): الأبيض على الذهبي ٢٫٢:١ فقط، فنكتب بالعنابي الداكن */
+:root[data-royal] .on-ahd, :root[data-royal] .amal-day .amal-btn { color: #2b0b0e; }
