@@ -13,6 +13,11 @@ concurrency:
   group: reminders
   cancel-in-progress: false
 
+# GitHub يثبت هويته لـ Google بدون أي مفتاح سرّي (Workload Identity)
+permissions:
+  contents: read
+  id-token: write
+
 jobs:
   send:
     runs-on: ubuntu-latest
@@ -24,10 +29,14 @@ jobs:
       - uses: actions/checkout@v4
         with:
           sparse-checkout: reminders
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/567830416759/locations/global/workloadIdentityPools/github/providers/ahdna
+          service_account: ahdna-reminders@ahdna-1e320.iam.gserviceaccount.com
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: npm install --no-audit --no-fund
       - run: node send.mjs
         env:
-          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          GCLOUD_PROJECT: ahdna-1e320
