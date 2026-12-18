@@ -201,9 +201,6 @@ export default function Dashboard() {
       {error && <p role="alert" className="mx-auto mt-4 max-w-5xl rounded-xl bg-ashura/10 px-4 py-3 text-ashura">{error}</p>}
 
       <KaramTile />
-      <AmaalTile />
-      <GalleryTile />
-      <QiblaTile />
       <section className="mx-auto max-w-5xl px-4 pt-4" aria-label="البحث عن الحكم الشرعي">
         <form action="/qa/" method="get" role="search" className="card p-4">
           <label htmlFor="hk" className="flex items-center gap-2 font-serif text-xl font-bold"><span aria-hidden>🔎</span>{G("ابحث", "ابحثي")} عن الحكم الشرعي</label>
@@ -214,6 +211,9 @@ export default function Dashboard() {
           <small className="mt-1.5 block text-xs text-mute">من «منهاج الصالحين» و«المسائل المنتخبة» واستفتاءات السيد السيستاني (دام ظله) · <a href="/qa/" className="underline">تصفّح الأبواب</a></small>
         </form>
       </section>
+      <AmaalTile />
+      <GalleryTile />
+      <QiblaTile />
 
       <section className="mx-auto max-w-5xl px-4 pt-8">
         <h2 className="h2">اليوم</h2>
