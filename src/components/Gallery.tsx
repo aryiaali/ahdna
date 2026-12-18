@@ -3,6 +3,7 @@
 import { royalSrc, useRoyal } from "@/lib/royal";
 import LuxIcon from "./LuxIcon";
 import { useEffect, useState } from "react";
+import { pingPush } from "@/lib/push";
 import { collection, doc, getDoc, limit, onSnapshot, orderBy, query, serverTimestamp, writeBatch, type Timestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { useApp } from "./AppData";
@@ -93,7 +94,7 @@ export function GalleryTile() {
 
 export default function Gallery() {
   const royal = useRoyal();
-  const { me, members, circle } = useApp();
+  const { me, members, circle, circles } = useApp();
   const ok = useGalleryAccess();
   const [checked, setChecked] = useState(false);
   const [pics, setPics] = useState<Pic[]>([]);
@@ -138,6 +139,7 @@ export default function Gallery() {
       } catch { failed++; }
     }
     setBusy(null);
+    if (failed < list.length) pingPush(circles, circle.id);
     if (failed) setErr(failed === list.length ? "لم تُرفَع الصور. يُرجى المحاولة مرةً أخرى." : `لم يُرفَع ${fmtNum(failed)} من الصور. يُرجى إعادة اختيارها.`);
   };
 

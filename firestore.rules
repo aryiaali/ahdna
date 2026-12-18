@@ -241,7 +241,12 @@ service cloud.firestore {
       // أشياء خاصة بالمجموعة (مثل صورة المفاجأة)، تنحط من لوحة التحكم بس
       match /private/{doc} {
         allow read: if isMember(cid);
-        allow write: if false;
+        // push: رمز GitHub لتشغيل مهمة الإشعارات فورًا (صلاحية Actions على مستودع التطبيق بس)
+        allow create, update: if doc == 'push' && isMember(cid)
+          && request.resource.data.keys().hasOnly(['token', 'by', 'at'])
+          && request.resource.data.token is string && request.resource.data.token.size() < 300
+          && request.resource.data.by == me();
+        allow delete: if doc == 'push' && isMember(cid);
       }
     }
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { royalSrc, useRoyal } from "@/lib/royal";
+import { pingPush } from "@/lib/push";
 import { useG } from "./useG";
 import { useEffect, useRef, useState } from "react";
 import { addDoc, collection, deleteDoc, doc, updateDoc, limit, onSnapshot, orderBy, query, serverTimestamp, type Timestamp } from "firebase/firestore";
@@ -27,7 +28,7 @@ const CHIPS = ["أنا فخورةٌ بك 🤍", "قوّاك الله", "أنا �
 export default function Support() {
   const royal = useRoyal();
   const G = useG();
-  const { me, members, today, circle, index, setCount } = useApp();
+  const { me, members, today, circle, circles, index, setCount } = useApp();
   // الاقتراحات الجاهزة للرسائل خاصة بآريا وسيد محمد في مجموعتهم
   const ours = circle.id === FIRST_CIRCLE && (me.name === "آريا" || me.name === "سيد محمد");
   const [shift, setShift] = useState(0);
@@ -103,7 +104,7 @@ export default function Support() {
     const v = t.trim().slice(0, 1000);
     if (!v) return;
     setText(""); setErr("");
-    try { await addDoc(collection(db, "circles", circle.id, "notes"), { uid: me.id, text: v, at: serverTimestamp() }); }
+    try { await addDoc(collection(db, "circles", circle.id, "notes"), { uid: me.id, text: v, at: serverTimestamp() }); pingPush(circles, circle.id); }
     catch { setErr("لم تُرسَل الرسالة. يُرجى المحاولة مرةً أخرى."); setText(v); }
   };
   const [editing, setEditing] = useState<{ id: string; text: string } | null>(null);

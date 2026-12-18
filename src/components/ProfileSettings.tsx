@@ -7,6 +7,7 @@ import { useApp, SignOutButton } from "./AppData";
 import Seal from "./Seal";
 import Avatar, { displayName } from "./Avatar";
 import ReminderSettings from "./ReminderSettings";
+import PushSettings from "./PushSettings";
 import { setPalette, usePalette } from "./OccasionMood";
 import { fmtDay, fmtNum, todayKey } from "@/lib/dates";
 import { inviteLink, MAX_MEMBERS } from "@/lib/circle";
@@ -84,6 +85,7 @@ export default function ProfileSettings() {
       <OfflineSettings />
 
       {!native && <ReminderSettings />}
+      <PushSettings />
 
       <section className="card grid gap-4 p-5">
         <h2 className="font-serif text-2xl font-bold">{circles.length > 1 ? `مجموعة «${circle.name}»` : "مجموعتنا"}</h2>
