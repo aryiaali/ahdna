@@ -25,16 +25,16 @@ export default function CircleSetup({ user, prev = [], onDone, onCancel }: { use
 
   async function go(e: React.FormEvent) {
     e.preventDefault();
-    if (!name.trim()) { setErr("اكتب اسمك"); return; }
+    if (!name.trim()) { setErr("الاسم مطلوب"); return; }
     setBusy(true); setErr("");
     try {
       if (mode === "create") { onDone(await createCircle(user.uid, name, group.trim() || `مجموعة ${name.trim()}`, prev)); return; }
       else {
         const r = await joinCircle(user.uid, code, name, prev);
-        if (!r.ok) setErr(r.error === "not-found" ? "الرمز غير صحيح، تأكَّد منه" : r.error === "full" ? `المجموعة مكتملة (${fmtNum(MAX_MEMBERS)} أشخاص)` : "تعذّر الانضمام، حاوِل مرةً أخرى");
+        if (!r.ok) setErr(r.error === "not-found" ? "الرمز غير صحيح. يُرجى التحقّق منه" : r.error === "full" ? `المجموعة مكتملة (${fmtNum(MAX_MEMBERS)} أشخاص)` : "تعذّر الانضمام، حاوِل مرةً أخرى");
         else { if (location.search.includes("join")) history.replaceState(null, "", location.pathname); onDone(r.cid); return; }
       }
-    } catch { setErr("حدث خطأ، حاوِل مرةً أخرى"); }
+    } catch { setErr("تعذّر إتمام العملية. يُرجى المحاولة مرةً أخرى"); }
     setBusy(false);
   }
 
@@ -49,7 +49,7 @@ export default function CircleSetup({ user, prev = [], onDone, onCancel }: { use
       <form onSubmit={go} className="w-full max-w-sm text-center">
         <h1 className="font-serif text-4xl font-bold leading-snug">{onCancel ? "مجموعة أخرى" : "السلام عليكم ورحمة الله وبركاته"}</h1>
         <p className="mt-2 text-band-mute">
-          {onCancel ? "أنشِئ مجموعةً جديدة وادعُ إليها مَن تحب، أو انضمّ إلى مجموعة برمزها. تبقى في مجموعاتك كلِّها، وتُحسَب عباداتك فيها جميعًا."
+          {onCancel ? "يمكنك إنشاء مجموعة جديدة ودعوة مَن تحبّ إليها، أو الانضمام إلى مجموعة برمزها. تبقى في مجموعاتك كلِّها، وتُحسَب عباداتك فيها جميعًا."
             : <>يجمعك «عهدنا» بأهلك وأحبّتك: لكلِّ مجموعةٍ جدولها ومنصّتها ورسائلها، حتى {fmtNum(MAX_MEMBERS)} أشخاص.</>}
         </p>
 

@@ -116,7 +116,7 @@ export function MizanSheet({ surah, ayah: start, name, size, ayahText, onClose }
               {text}
             </blockquote>
           )}
-          {err && <p className="text-center text-mute">تعذّر تحميل التفسير، تأكَّد من اتصالك بالإنترنت</p>}
+          {err && <p className="text-center text-mute">تعذّر تحميل التفسير. يُرجى التحقّق من الاتصال بالإنترنت ثم المحاولة مجددًا</p>}
           {!err && !ps && <p className="text-center text-mute" role="status">جارٍ تحميل التفسير…</p>}
           {ps && !p && <p className="text-center text-mute">لم نجد تفسير هذه الآية</p>}
           {p && (

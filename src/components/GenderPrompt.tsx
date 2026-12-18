@@ -14,7 +14,7 @@ export default function GenderPrompt() {
   if (me.gender && me.age) return null;
   const save = async (patch: { gender?: "m" | "f"; age?: AgeGroup }) => {
     setBusy(true); setErr("");
-    try { await updateProfile(patch); } catch { setErr("لم يُحفَظ الاختيار، حاوِل مرةً أخرى"); }
+    try { await updateProfile(patch); } catch { setErr("لم يُحفَظ الاختيار. يُرجى المحاولة مرةً أخرى"); }
     setBusy(false);
   };
   const f = me.gender === "f";

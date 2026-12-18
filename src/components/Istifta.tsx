@@ -102,7 +102,7 @@ export default function Istifta() {
         }),
         ...qa.map((t): Topic => ({ k: "q", b: "", id: t.id, t: t.t, items: (t.qs ?? []).map(([id, qq, a]) => ({ k: "q", b: "", id: String(id), q: qq, a })) })),
       ]);
-    }).catch(() => setErr("تعذّر تحميل الأحكام، تأكّد من الاتصال وحاول مرة أخرى"));
+    }).catch(() => setErr("تعذّر تحميل الأحكام. يُرجى التحقّق من الاتصال بالإنترنت ثم المحاولة مجددًا"));
     const u = new URLSearchParams(location.search).get("q");
     if (u) { setText(u); setQ(u); }
   }, []);
@@ -147,7 +147,7 @@ export default function Istifta() {
       {items.map((t) => (
         <li key={t.k + t.b + t.id}><button onClick={() => pick(t)} className="min-h-11 rounded-full border border-line bg-card px-3 py-1.5 text-sm">{t.t} <small className="text-mute">{ar(t.items.length)}</small></button></li>
       ))}
-      {!items.length && <li className="text-sm text-mute">لا يوجد باب بهذا الاسم</li>}
+      {!items.length && <li className="text-sm text-mute">لا يوجد باب بهذا الاسم. {G("جرّب", "جرّبي")} كلمة أقصر</li>}
     </ul>
   );
 
@@ -208,7 +208,7 @@ export default function Istifta() {
             </p>
             {words.length > 0 && !hits.length && (
               <div className="card p-4 text-sm leading-relaxed">
-                {G("جرّب", "جرّبي")} كلمة أقصر أو مرادفة. وإذا ما {G("لقيت", "لقيتِ")} الحكم {G("تقدر ترسل سؤالك", "تقدرين ترسلين سؤالكِ")} لمكتب السيد مباشرة:
+                {G("جرّب", "جرّبي")} كلمة أقصر أو مرادفة. وإن لم {G("تجد", "تجدي")} الحكم {G("فيمكنك إرسال سؤالك", "فيمكنكِ إرسال سؤالكِ")} إلى مكتب السيد مباشرة:
                 <a href={SEND} target="_blank" rel="noreferrer" className="mt-2 block font-bold text-ahd underline">إرسال استفتاء إلى مكتب السيد ↗</a>
               </div>
             )}

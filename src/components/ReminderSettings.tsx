@@ -9,7 +9,7 @@ import {
 
 const SUPPORT_MSG: Partial<Record<PushSupport, string>> = {
   "not-configured": "الإشعارات غير مفعَّلة في إعدادات التطبيق بعد (مفتاح VAPID). يمكنك استخدام التقويم أدناه.",
-  "ios-install": "في الآيفون، لا تعمل الإشعارات إلا بعد إضافة التطبيق إلى الشاشة الرئيسية: زرّ المشاركة ← إضافة إلى الشاشة الرئيسية، ثم افتحه من الأيقونة.",
+  "ios-install": "في الآيفون، لا تعمل الإشعارات إلا بعد إضافة التطبيق إلى الشاشة الرئيسية: زرّ المشاركة ← إضافة إلى الشاشة الرئيسية، ثم يُفتَح التطبيق من أيقونته.",
   unsupported: "هذا المتصفح لا يدعم الإشعارات. استخدم التقويم أدناه.",
   denied: "الإشعارات مرفوضة لهذا الموقع. فعِّلها من إعدادات المتصفح أو الهاتف، أو استخدم التقويم أدناه.",
 };
@@ -44,7 +44,7 @@ export default function ReminderSettings() {
       setRem(await loadReminder(me.id));
       setMsg(done);
     } catch (e) {
-      setMsg((e as Error).message === "permission" ? "لم يُمنَح إذن الإشعارات" : "تعذّر الحفظ، حاوِل مرةً أخرى");
+      setMsg((e as Error).message === "permission" ? "لم يُمنَح إذن الإشعارات" : "تعذّر حفظ التذكير. يُرجى المحاولة مرةً أخرى");
       setSupport(await pushSupport());
     }
     setBusy(false);
@@ -68,7 +68,7 @@ export default function ReminderSettings() {
       <div>
         <h2 className="font-serif text-2xl font-bold">تذكير دعاء العهد</h2>
         <p className="mt-1 text-sm text-mute">
-          إشعارٌ كلَّ ساعة حتى تسجِّل أنك قرأت. وبمجرّد التسجيل يتوقّف، ويصل إلى مجموعتك إشعارٌ بأنك قرأت.
+          إشعارٌ كلَّ ساعة إلى أن يُسجَّل الدعاء، ثم يتوقّف ويصل إلى مجموعتك إشعارٌ بالقراءة.
         </p>
       </div>
 

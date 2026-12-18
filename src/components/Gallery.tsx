@@ -110,7 +110,7 @@ export default function Gallery() {
     return onSnapshot(q, (s) => {
       setPics(s.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<Pic, "id">) })));
       try { localStorage.setItem(SEEN, String(Date.now())); } catch {}
-    }, () => setErr("تعذّر تحميل الصور."));
+    }, () => setErr("تعذّر تحميل الصور. يُرجى التحقّق من الاتصال بالإنترنت ثم تحديث الصفحة."));
   }, [ok, circle.id]);
 
   const cur = open === null ? null : pics[open] ?? null;
@@ -138,17 +138,17 @@ export default function Gallery() {
       } catch { failed++; }
     }
     setBusy(null);
-    if (failed) setErr(failed === list.length ? "لم تُرفَع الصور، حاوِل مرةً أخرى." : `لم يُرفَع ${fmtNum(failed)} من الصور.`);
+    if (failed) setErr(failed === list.length ? "لم تُرفَع الصور. يُرجى المحاولة مرةً أخرى." : `لم يُرفَع ${fmtNum(failed)} من الصور. يُرجى إعادة اختيارها.`);
   };
 
   const remove = async (p: Pic) => {
-    if (!confirm("هل تريد حذف هذه الصورة؟ ستُحذَف لديكما معًا.")) return;
+    if (!confirm("حذف هذه الصورة؟ ستُحذَف لديكما معًا، ولا يمكن التراجع عن ذلك.")) return;
     try {
       const b = writeBatch(db);
       b.delete(doc(db, "circles", circle.id, "gallery", p.id));
       b.delete(doc(db, "circles", circle.id, "photos", p.id));
       await b.commit();
-    } catch { setErr("لم تُحذَف، حاوِل مرةً أخرى."); }
+    } catch { setErr("لم تُحذَف الصورة. يُرجى المحاولة مرةً أخرى."); }
   };
 
   const who = (uid: string) => uid === me.id ? "أنا" : displayName(members.find((m) => m.id === uid), me.id);
@@ -176,7 +176,7 @@ export default function Gallery() {
                 onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
             </label>
             {err && <p className="mt-3 text-sm text-ashura" role="alert">{err}</p>}
-            {pics.length === 0 && !busy && <p className="mt-8 text-center text-mute">لا توجد صور بعد. أضِف أول صورة 🤍</p>}
+            {pics.length === 0 && !busy && <p className="mt-8 text-center text-mute">لا توجد صور بعد. أوّل صورة تضيفانها ستظهر هنا 🤍</p>}
             <ul className="mt-4 grid grid-cols-3 gap-1.5 sm:grid-cols-4">
               {pics.map((p, i) => (
                 <li key={p.id}>

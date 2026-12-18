@@ -50,9 +50,9 @@ export default function Speak({ id, text, className = "" }: { id: string; text: 
   const on = now === id;
   return (
     <button type="button" onClick={() => (on ? stopSpeaking() : speak(id, text))} aria-pressed={on}
-      aria-label={on ? "إيقاف القراءة" : "استمع بالصوت الآلي"} title={on ? "إيقاف" : "استمع"}
+      aria-label={on ? "إيقاف القراءة الصوتية" : "الاستماع بالصوت الآلي"} title={on ? "إيقاف" : "استماع"}
       className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs ${on ? "border-ahd bg-ahd/15 font-bold text-ahd" : "border-line text-mute"} ${className}`}>
-      <span aria-hidden>{on ? "⏹" : "🔊"}</span>{on ? "إيقاف" : "استمع"}
+      <span aria-hidden>{on ? "⏹" : "🔊"}</span>{on ? "إيقاف" : "استماع"}
     </button>
   );
 }

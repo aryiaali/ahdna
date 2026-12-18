@@ -133,7 +133,7 @@ export default function Reader({ slug }: { slug: ReadSlug }) {
                           className="mt-2 flex w-full touch-manipulation items-center justify-between rounded-2xl border-2 px-4 py-3 transition active:scale-[.98]"
                           style={{ borderColor: done ? "var(--ahd)" : "var(--line)", background: done ? "color-mix(in srgb, var(--ahd) 12%, transparent)" : undefined }}
                           aria-label={`عدّاد: ${c} من ${p.repeat}`}>
-                          <span className="text-sm text-mute">{done ? "اكتمل ✓" : `تُقال ${fmtNum(p.repeat)} مرة، اضغط للعَدّ`}</span>
+                          <span className="text-sm text-mute">{done ? "اكتمل ✓" : `تُقال ${fmtNum(p.repeat)} مرة، ${G("اضغط", "اضغطي")} للعَدّ`}</span>
                           <b className="text-2xl tabular-nums">{fmtNum(c)} <small className="text-sm font-normal text-mute">/ {fmtNum(p.repeat)}</small></b>
                         </button>
                       )}

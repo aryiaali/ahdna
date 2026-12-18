@@ -53,7 +53,7 @@ export default function FiqhClass() {
   const { all, mine, save } = useClassScores();
   const others = members.filter((p) => p.id !== me.id);
 
-  useEffect(() => { fetch("/class/fiqh.json").then((r) => r.json()).then(setData).catch(() => setErr("تعذّر فتح الكلاس، تأكَّد من اتصالك بالإنترنت")); }, []);
+  useEffect(() => { fetch("/class/fiqh.json").then((r) => r.json()).then(setData).catch(() => setErr("تعذّر فتح الكلاس. يُرجى التحقّق من الاتصال بالإنترنت ثم المحاولة مجددًا")); }, []);
   useEffect(() => {
     const read = () => { const m = /^#(\d+)$/.exec(location.hash); setOpen(m ? Number(m[1]) : null); };
     read(); window.addEventListener("hashchange", read); return () => window.removeEventListener("hashchange", read);

@@ -42,18 +42,18 @@ export default function Listen({ slug, title }: { slug: string; title: string })
 
   async function submit() {
     const v = youtubeId(url);
-    if (!v) { setErr("هذا ليس رابط يوتيوب. انسخ الرابط من زرِّ «مشاركة» في يوتيوب والصقه هنا."); return; }
+    if (!v) { setErr("هذا ليس رابط يوتيوب. يُنسَخ الرابط من زرّ «مشاركة» في يوتيوب ثم يُلصَق هنا."); return; }
     setBusy(true); setErr("");
-    try { await save(slug, v); setEdit(false); setUrl(""); setOpen(true); } catch { setErr("لم يُحفَظ، حاوِل مرةً أخرى."); }
+    try { await save(slug, v); setEdit(false); setUrl(""); setOpen(true); } catch { setErr("لم يُحفَظ الرابط. يُرجى المحاولة مرةً أخرى."); }
     setBusy(false);
   }
 
   const form = (
     <div className="mt-3 grid gap-2">
       <ol className="list-[arabic-indic] ps-5 text-sm leading-relaxed text-mute">
-        <li><a href={search} target="_blank" rel="noopener noreferrer" className="font-semibold text-ahd underline">ابحث في يوتيوب عن «{title}»</a></li>
-        <li>افتح التسجيل الذي يعجبك، واضغط «مشاركة» ثم «نسخ الرابط».</li>
-        <li>عُد إلى هنا والصق الرابط، فيُحفَظ لكما معًا.</li>
+        <li><a href={search} target="_blank" rel="noopener noreferrer" className="font-semibold text-ahd underline">البحث في يوتيوب عن «{title}»</a></li>
+        <li>في التسجيل المناسب: «مشاركة» ← «نسخ الرابط».</li>
+        <li>ثم العودة إلى هنا ولصق الرابط، فيُحفَظ لكما معًا.</li>
       </ol>
       <div className="flex gap-2">
         <input value={url} onChange={(e) => setUrl(e.target.value)} inputMode="url" dir="ltr" placeholder="https://youtu.be/…" className="w-0 min-w-0 flex-1 rounded-xl border border-line bg-card px-3 py-2 text-sm" />
@@ -70,7 +70,7 @@ export default function Listen({ slug, title }: { slug: string; title: string })
         <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-ahd/15 text-xl" aria-hidden>🎧</span>
         <div className="flex-1 leading-tight">
           <b className="block">استماع لـ{title}</b>
-          <small className="text-mute">{has ? "شغِّله واقرأ معه" : "اختياري: أضِف تسجيلًا مرةً واحدة فيبقى لكم"}</small>
+          <small className="text-mute">{has ? "تشغيل التسجيل والقراءة معه" : "اختياري: أضِف تسجيلًا مرةً واحدة فيبقى لكم"}</small>
         </div>
         {has && !edit && <button onClick={() => setOpen((o) => !o)} className="btn-solid shrink-0">{open ? "إخفاء" : "▶ تشغيل"}</button>}
         {!has && !edit && <button onClick={() => setEdit(true)} className="btn shrink-0">إضافة</button>}

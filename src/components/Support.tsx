@@ -79,7 +79,7 @@ export default function Support() {
       setNotes(s.docs.map((d) => ({ id: d.id, uid: String(d.get("uid")), text: String(d.get("text") ?? ""), at: d.get("at") as Timestamp | null, pending: d.metadata.hasPendingWrites, edited: d.get("editedAt") != null })).reverse());
       try { localStorage.setItem(SEEN_KEY, String(Date.now())); } catch {}
       if (document.visibilityState === "visible") markSeen(circle.id, me.id);
-    }, () => setErr("تعذّر تحميل الرسائل."));
+    }, () => setErr("تعذّر تحميل الرسائل. يُرجى التحقّق من الاتصال بالإنترنت ثم تحديث الصفحة."));
   }, [circle.id, me.id]);
   // رجعت للتطبيق وأنا في المحادثة: أسجّل إني شفت
   useEffect(() => {
@@ -104,7 +104,7 @@ export default function Support() {
     if (!v) return;
     setText(""); setErr("");
     try { await addDoc(collection(db, "circles", circle.id, "notes"), { uid: me.id, text: v, at: serverTimestamp() }); }
-    catch { setErr("لم تُرسَل، حاوِل مرةً أخرى."); setText(v); }
+    catch { setErr("لم تُرسَل الرسالة. يُرجى المحاولة مرةً أخرى."); setText(v); }
   };
   const [editing, setEditing] = useState<{ id: string; text: string } | null>(null);
   const saveEdit = async () => {
@@ -114,11 +114,11 @@ export default function Support() {
     const id = editing.id;
     setEditing(null);
     try { await updateDoc(doc(db, "circles", circle.id, "notes", id), { text: v, editedAt: serverTimestamp() }); }
-    catch { setErr("لم تُعدَّل، حاوِل مرةً أخرى."); }
+    catch { setErr("لم تُعدَّل الرسالة. يُرجى المحاولة مرةً أخرى."); }
   };
   const remove = async (id: string) => {
-    if (!confirm("هل تريد حذف هذه الرسالة؟ ستُحذَف عند الجميع.")) return;
-    try { await deleteDoc(doc(db, "circles", circle.id, "notes", id)); } catch { setErr("لم تُحذَف، حاوِل مرةً أخرى."); }
+    if (!confirm("حذف هذه الرسالة؟ ستُحذَف عند الجميع، ولا يمكن التراجع عن ذلك.")) return;
+    try { await deleteDoc(doc(db, "circles", circle.id, "notes", id)); } catch { setErr("لم تُحذَف الرسالة. يُرجى المحاولة مرةً أخرى."); }
   };
   const who = (uid: string) => displayName(members.find((m) => m.id === uid), me.id);
   const time = (t: Timestamp | null) => t ? t.toDate().toLocaleString("ar-SA", { weekday: "short", hour: "numeric", minute: "2-digit" }) : "…";
@@ -212,7 +212,7 @@ export default function Support() {
             </Link>
             <Link href="/qa" className="col-span-2 flex items-center gap-3 rounded-2xl border border-white/15 bg-white/5 p-4">
               <span className="text-2xl" aria-hidden>🔎</span>
-              <span className="leading-tight"><b className="block font-serif text-xl">الأحكام الشرعية</b><small className="text-band-mute">ابحث في «منهاج الصالحين» و«المسائل المنتخبة» والاستفتاءات</small></span>
+              <span className="leading-tight"><b className="block font-serif text-xl">الأحكام الشرعية</b><small className="text-band-mute">البحث في «منهاج الصالحين» و«المسائل المنتخبة» والاستفتاءات</small></span>
             </Link>
             <BookCard slug="mafatih" icon="🗝️" title="مفاتيح الجنان" sub="الكتاب كاملًا" />
             <BookCard slug="sahifa" icon="📿" title="الصحيفة السجادية" sub="الكتاب كامل" />
@@ -304,7 +304,7 @@ function BookCard({ slug, icon, title, sub, wide }: { slug: string; icon: string
       {last && (
         <Link href={`/book/${slug}${last.h}`} className="mx-3 mb-3 flex items-center gap-1.5 self-start rounded-full border border-[#e3c06a]/50 bg-[#e3c06a]/10 px-3 py-1 text-xs text-[#f1dfa6]">
           <span aria-hidden>↩</span>
-          <span className="max-w-[16rem] truncate">أكمل القراءة{last.t ? `: ${last.t}` : ""}</span>
+          <span className="max-w-[16rem] truncate">متابعة القراءة{last.t ? `: ${last.t}` : ""}</span>
         </Link>
       )}
     </div>

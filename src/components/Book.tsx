@@ -42,7 +42,7 @@ export default function Book({ slug }: { slug: BookSlug }) {
   const LAST_KEY = `ahdna:book:${slug}`;
 
   useEffect(() => {
-    fetch(`/books/${slug}/index.json`).then((r) => r.json()).then(setIdx).catch(() => setErr("تعذّر فتح الكتاب، تأكَّد من اتصالك بالإنترنت"));
+    fetch(`/books/${slug}/index.json`).then((r) => r.json()).then(setIdx).catch(() => setErr("تعذّر فتح الكتاب. يُرجى التحقّق من الاتصال بالإنترنت ثم المحاولة مجددًا"));
     try { const v = Number(localStorage.getItem(SIZE_KEY)); if (v >= 0 && v < SIZES.length) setSize(v); } catch {}
     try { setLast(parse(localStorage.getItem(LAST_KEY) || "")); } catch {}
     const read = () => setPos(parse(location.hash));
@@ -54,7 +54,7 @@ export default function Book({ slug }: { slug: BookSlug }) {
   const c = pos[0];
   useEffect(() => {
     if (c === undefined || chapters[c]) return;
-    fetch(`/books/${slug}/${c}.json`).then((r) => r.json()).then((d: Chapter) => setChapters((p) => ({ ...p, [c]: d }))).catch(() => setErr("تعذّر فتح الفصل، تأكَّد من اتصالك بالإنترنت"));
+    fetch(`/books/${slug}/${c}.json`).then((r) => r.json()).then((d: Chapter) => setChapters((p) => ({ ...p, [c]: d }))).catch(() => setErr("تعذّر فتح الفصل. يُرجى التحقّق من الاتصال بالإنترنت ثم المحاولة مجددًا"));
   }, [c, slug, chapters]);
 
   const ch = c !== undefined ? chapters[c] : undefined;
@@ -240,7 +240,7 @@ export default function Book({ slug }: { slug: BookSlug }) {
               {resumed && (
                 <div className="sticky top-[calc(72px+env(safe-area-inset-top))] z-[5] mb-3 flex justify-center">
                   <p role="status" className="flex items-center gap-2 rounded-full border border-ahd/50 bg-card/95 px-3 py-1.5 text-xs shadow-md backdrop-blur">
-                    <span>↩ رجعناك لمكان ما وقفت</span>
+                    <span>↩ هنا توقّفت قراءتك السابقة</span>
                     <button onClick={() => { setResumed(false); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="font-bold text-ahd underline">من البداية</button>
                     <button onClick={() => setResumed(false)} aria-label="إخفاء" className="text-mute">✕</button>
                   </p>

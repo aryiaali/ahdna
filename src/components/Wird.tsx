@@ -104,7 +104,7 @@ export default function Wird() {
   };
   // الحذف يشيله من القائمة عند الكل، والعدد اللي انعدّ اليوم يظل محسوب
   const remove = (id: string) => {
-    if (!confirm(G("هل تريد", "هل تريدين") + " إزالة هذا الذكر من الورد؟ سيُزال عند الجميع.")) return;
+    if (!confirm("إزالة هذا الذكر من الورد؟ سيُزال عند الجميع.")) return;
     updateDoc(sharedRef, { [`items.${id}`]: deleteField(), at: serverTimestamp() }).catch(() => {});
     setSt((p) => ({ ...p, list: p.list.filter((d) => d.id !== id), sel: p.sel === id ? DEFAULTS[0].id : p.sel }));
   };

@@ -100,7 +100,7 @@ export default function AmaalToday() {
         </p>
         {list.length > 0 ? <div className="relative mt-4 grid gap-3 md:grid-cols-2">
           {list.map((a) => <AmalCard key={a.key + a.when} a={a} done={done.includes(a.when + ":" + a.key)} onDone={() => mark(a.when + ":" + a.key)} />)}
-        </div> : <p className="relative mt-4 text-center text-mute">لا توجد أعمال خاصة اليوم.</p>}
+        </div> : <p className="relative mt-4 text-center text-mute">لا توجد أعمال خاصة اليوم، وأعمال المناسبات تظهر هنا في يومها.</p>}
         {next && (
           <Link href={next.href} className="relative mt-3 flex items-center gap-3 rounded-2xl border border-dashed border-ahd/40 bg-card/70 px-4 py-3">
             <span className="text-2xl" aria-hidden>⏳</span>
