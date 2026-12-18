@@ -32,7 +32,8 @@ export default function Nav() {
       const el = ref.current;
       if (!el) return;
       const bottom = el.getBoundingClientRect().bottom - shift;
-      const screen = vv ? vv.height + vv.offsetTop : window.innerHeight;
+      // الآيباد أحيانًا يعطي طولًا قديمًا لواحد من المقاييس بعد الكيبورد أو تغيير حجم النافذة، فناخذ الأكبر
+      const screen = Math.max(vv ? vv.height + vv.offsetTop : 0, window.innerHeight, document.documentElement.clientHeight);
       // ننزّله فقط (ما نرفعه فوق الكيبورد)، ونتجاهل التكبير بالأصابع
       const next = vv && vv.scale > 1.01 ? shift : Math.max(0, Math.round(screen - bottom));
       if (Math.abs(next - shift) < 1) return;
@@ -51,8 +52,25 @@ export default function Nav() {
     document.addEventListener("visibilitychange", later);
     vv?.addEventListener("resize", later);
     vv?.addEventListener("scroll", soon);
+    // وقت الكتابة نخفي الشريط (لا يطلع فوق الكيبورد ولا يعلق بنص الشاشة)، وبعدها نرجّعه ونهزّ التمرير عشان iOS يعيد حساب الشاشة
+    const typing = (t: EventTarget | null) => t instanceof HTMLElement && (t.isContentEditable || t.tagName === "TEXTAREA" || t.tagName === "SELECT"
+      || (t.tagName === "INPUT" && !["checkbox", "radio", "button", "submit", "range", "color", "file"].includes((t as HTMLInputElement).type)));
+    const fin = (e: FocusEvent) => { if (typing(e.target) && ref.current) ref.current.style.visibility = "hidden"; };
+    const fout = (e: FocusEvent) => {
+      if (!typing(e.target)) return;
+      setTimeout(() => {
+        if (typing(document.activeElement)) return;
+        if (ref.current) ref.current.style.visibility = "";
+        const y = window.scrollY; window.scrollTo(window.scrollX, y + 1); window.scrollTo(window.scrollX, y);
+        later();
+      }, 120);
+    };
+    document.addEventListener("focusin", fin);
+    document.addEventListener("focusout", fout);
     later();
     return () => {
+      document.removeEventListener("focusin", fin);
+      document.removeEventListener("focusout", fout);
       ro.disconnect(); clearInterval(tick); if (raf) cancelAnimationFrame(raf);
       window.removeEventListener("resize", later);
       window.removeEventListener("orientationchange", later);
