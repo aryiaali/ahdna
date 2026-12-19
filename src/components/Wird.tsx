@@ -1,5 +1,6 @@
 "use client";
 
+import { bead } from "@/lib/bead";
 import { useG } from "./useG";
 import { ALL_WIRD_BONUS, TARGET_BONUS, DHIKR_BLOCK_POINTS, DHIKR_PER_POINT, DHIKR_POINTS, dhikrPoints } from "@/lib/score";
 
@@ -88,6 +89,7 @@ export default function Wird() {
   const setN = (v: number) => { const d = Math.max(0, v) - n; if (d) setPending((p) => ({ ...p, [cur.id]: (p[cur.id] ?? 0) + d })); };
   const tap = () => {
     const v = n + 1;
+    bead(cur.target && v === cur.target ? "done" : "tap");
     try { navigator.vibrate?.(cur.target && v === cur.target ? [120, 60, 120] : 10); } catch {}
     setN(v);
   };
