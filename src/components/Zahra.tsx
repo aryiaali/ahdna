@@ -6,7 +6,6 @@ import { useApp } from "./AppData";
 import { countOn } from "@/lib/stats";
 import { fmtNum } from "@/lib/dates";
 import { useProgress } from "@/lib/useProgress";
-import { bead } from "@/lib/bead";
 import Misbaha, { SEG_COLORS, STAGE_THEME, THEME_STYLE } from "./Misbaha";
 
 /** تسبيحة الزهراء عليها السلام: ٣٤ تكبير، ٣٣ تحميد، ٣٣ تسبيح */
@@ -33,10 +32,9 @@ export default function Zahra() {
 
   const tap = () => {
     const c = s.c + 1;
-    if (c < step.n) { bead(); try { navigator.vibrate?.(10); } catch {} setS({ ...s, c }); return; }
-    if (s.i < STEPS.length - 1) { bead("step"); try { navigator.vibrate?.(80); } catch {} setS({ ...s, i: s.i + 1, c: 0 }); return; }
+    if (c < step.n) { try { navigator.vibrate?.(10); } catch {} setS({ ...s, c }); return; }
+    if (s.i < STEPS.length - 1) { try { navigator.vibrate?.(80); } catch {} setS({ ...s, i: s.i + 1, c: 0 }); return; }
     // اكتملت تسبيحة: تنحسب مرة لليوم وتبدأ من جديد
-    bead("done");
     try { navigator.vibrate?.([120, 60, 120]); } catch {}
     setS({ i: 0, c: 0, day: today });
     setCount("zahra", today, doneToday + 1);
