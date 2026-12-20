@@ -186,12 +186,15 @@ service cloud.firestore {
         allow read: if isMember(cid) && (resource.data.from == me() || me() in resource.data.to);
         allow create: if isMember(cid)
           && get(circlePath(cid)).data.owner == me()
-          && data().keys().hasOnly(['from', 'to', 'text', 'mode', 'at', 'seen', 'showAt', 'photo'])
+          && data().keys().hasOnly(['from', 'to', 'text', 'mode', 'at', 'seen', 'showAt', 'photo', 'hideAt', 'voice'])
+          && (!('voice' in data()) || data().voice == true)
+          && (!('hideAt' in data()) || (data().hideAt is timestamp && data().hideAt > request.time
+              && (!('showAt' in data()) || data().hideAt > data().showAt)))
           && (!('photo' in data()) || (data().photo is string && data().photo.size() < 750000 && data().photo.matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+$')))
           && (!('showAt' in data()) || (data().showAt is timestamp && data().showAt > request.time && data().showAt < request.time + duration.value(400, 'd')))
           && data().from == me()
           && data().to is list && data().to.size() > 0 && data().to.size() <= 10
-          && data().text is string && data().text.size() > 0 && data().text.size() <= 1000
+          && data().text is string && data().text.size() <= 1000 && (data().text.size() > 0 || data().get('voice', false) == true)
           && data().mode in ['once', 'every']
           && data().seen == {}
           && data().at == request.time;
@@ -200,6 +203,20 @@ service cloud.firestore {
           && data().diff(resource.data).affectedKeys().hasOnly(['seen'])
           && data().seen.diff(resource.data.seen).affectedKeys().hasOnly([me()])
           && data().seen[me()] == true;
+        allow delete: if isMember(cid) && resource.data.from == me();
+      }
+      // التسجيل الصوتي للرسالة الخاصة بنفس رقمها: يسمعه المرسل واللي اختارهم بس
+      match /popvoice/{id} {
+        function pop() { return /databases/$(database)/documents/circles/$(cid)/popups/$(id); }
+        allow read: if isMember(cid) && exists(pop()) && (get(pop()).data.from == me() || me() in get(pop()).data.to);
+        allow create: if isMember(cid)
+          && data().keys().hasOnly(['from', 'audio'])
+          && data().from == me()
+          && getAfter(pop()).data.from == me()
+          && getAfter(pop()).data.get('voice', false) == true
+          && data().audio is string && data().audio.size() < 950000
+          && data().audio.matches('^data:audio/[a-z0-9.+-]+(;[a-z0-9=.+-]+)*;base64,[A-Za-z0-9+/=]+$');
+        allow update: if false;
         allow delete: if isMember(cid) && resource.data.from == me();
       }
 

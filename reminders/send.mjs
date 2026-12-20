@@ -152,4 +152,12 @@ for (const r of remSnap.docs) {
   // التجربة ما تغيّر الحالة، عشان ما تأخّر تذكيرًا حقيقيًا
   if (!DRY) await stateRef.set(st);
 }
+
+// الرسائل الخاصة اللي انتهى وقتها: تنحذف (بالخصوصية، ما تبقى محفوظة بعد ما تختفي)
+for (const cid of new Set(await Promise.all(remSnap.docs.map(async (r) => (await db.doc(`users/${r.id}`).get()).get("circle"))))) {
+  if (!cid) continue;
+  const old = await db.collection(`circles/${cid}/popups`).where("hideAt", "<=", now).get();
+  for (const d of old.docs) { if (!DRY) { await db.doc(`circles/${cid}/popvoice/${d.id}`).delete(); await d.ref.delete(); } }
+  if (old.size) console.log(`   رسائل خاصة انتهت: ${old.size}${DRY ? " (تجربة، ما انحذفت)" : " انحذفت"}`);
+}
 console.log(`خلص: ${sent} إشعار`);
