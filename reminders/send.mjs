@@ -138,6 +138,15 @@ for (const r of remSnap.docs) {
         }, `صور ${pics.length}`)) sent++;
       }
     }
+    // رسالة خاصة منبثقة لي: الإشعار يقول إن فيه رسالة بس، والنص يطلع داخل التطبيق
+    const pops = (await circle.collection("popups").where("to", "array-contains", uid).get()).docs
+      .filter((d) => { const at = d.get("at")?.toDate?.(); return at && at > since && at <= now; });
+    if (pops.length) {
+      if (await send(r.ref, tokens, {
+        type: "note", url: "/", title: `💌 رسالة خاصة من ${names[pops[0].get("from")] || "أحد أفراد المجموعة"}`,
+        body: "الرسالة بانتظارك داخل التطبيق",
+      }, `رسائل خاصة ${pops.length}`)) sent++;
+    }
   }
 
   // التجربة ما تغيّر الحالة، عشان ما تأخّر تذكيرًا حقيقيًا

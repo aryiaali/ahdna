@@ -8,6 +8,7 @@ import Seal from "./Seal";
 import Avatar, { displayName } from "./Avatar";
 import ReminderSettings from "./ReminderSettings";
 import PushSettings from "./PushSettings";
+import { PopupComposer } from "./Popups";
 import { setPalette, usePalette } from "./OccasionMood";
 import { fmtDay, fmtNum, todayKey } from "@/lib/dates";
 import { inviteLink, MAX_MEMBERS } from "@/lib/circle";
@@ -86,6 +87,7 @@ export default function ProfileSettings() {
 
       {!native && <ReminderSettings />}
       <PushSettings />
+      <PopupComposer />
 
       <section className="card grid gap-4 p-5">
         <h2 className="font-serif text-2xl font-bold">{circles.length > 1 ? `مجموعة «${circle.name}»` : "مجموعتنا"}</h2>

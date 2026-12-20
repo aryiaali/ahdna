@@ -181,6 +181,26 @@ service cloud.firestore {
         allow delete: if isMember(cid) && resource.data.uid == me();
       }
 
+      // رسائل منبثقة خاصة: صاحب المجموعة بس يرسلها، وما يقرأها إلا المرسل واللي اختارهم
+      match /popups/{id} {
+        allow read: if isMember(cid) && (resource.data.from == me() || me() in resource.data.to);
+        allow create: if isMember(cid)
+          && get(circlePath(cid)).data.owner == me()
+          && data().keys().hasOnly(['from', 'to', 'text', 'mode', 'at', 'seen'])
+          && data().from == me()
+          && data().to is list && data().to.size() > 0 && data().to.size() <= 10
+          && data().text is string && data().text.size() > 0 && data().text.size() <= 1000
+          && data().mode in ['once', 'every']
+          && data().seen == {}
+          && data().at == request.time;
+        // المستلم يعلّم إنه شافها (مفتاحه بس)
+        allow update: if isMember(cid) && me() in resource.data.to
+          && data().diff(resource.data).affectedKeys().hasOnly(['seen'])
+          && data().seen.diff(resource.data.seen).affectedKeys().hasOnly([me()])
+          && data().seen[me()] == true;
+        allow delete: if isMember(cid) && resource.data.from == me();
+      }
+
       // أشياء مشتركة يعدّلها الكل: shared/wird = الأذكار الخاصة اللي تطلع في ورد الكل
       match /shared/{name} {
         allow read: if isMember(cid);
