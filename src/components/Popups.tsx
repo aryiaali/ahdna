@@ -38,9 +38,25 @@ const fmtSec = (n: number) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2
 function Voice({ cid, id }: { cid: string; id: string }) {
   const [src, setSrc] = useState<string | null | undefined>(undefined);
   useEffect(() => { getDoc(doc(db, "circles", cid, "popvoice", id)).then((d) => setSrc((d.get("audio") as string) ?? null), () => setSrc(null)); }, [cid, id]);
+  // يشتغل أول ما تنفتح الرسالة. الجوال أحيانًا يمنع الصوت قبل أي لمسة، فيشتغل مع أول لمسة على الشاشة
+  const ref = useRef<HTMLAudioElement>(null);
+  const [blocked, setBlocked] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!src || !el) return;
+    el.play().then(() => setBlocked(false), () => setBlocked(true));
+    const go = () => { if (el.paused && !el.ended && el.currentTime === 0) el.play().then(() => setBlocked(false), () => {}); };
+    document.addEventListener("pointerdown", go, { once: true, capture: true });
+    return () => { document.removeEventListener("pointerdown", go, { capture: true }); el.pause(); };
+  }, [src]);
   if (src === null) return <p className="mt-3 text-sm text-mute">تعذّر تحميل التسجيل الصوتي.</p>;
   if (!src) return <div className="mt-3 h-12 animate-pulse rounded-full bg-empty" aria-label="تحميل التسجيل الصوتي" />;
-  return <audio controls src={src} className="mt-3 w-full" aria-label="تسجيل صوتي مع الرسالة" />;
+  return (
+    <>
+      <audio ref={ref} controls autoPlay playsInline src={src} className="mt-3 w-full" aria-label="تسجيل صوتي مع الرسالة" onPlay={() => setBlocked(false)} />
+      {blocked && <button type="button" onClick={() => ref.current?.play().catch(() => {})} className="btn mt-2 min-h-11 w-full text-base">▶ استماع للرسالة</button>}
+    </>
+  );
 }
 
 const when = (ms: number) => new Intl.DateTimeFormat("ar", { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" }).format(ms);
