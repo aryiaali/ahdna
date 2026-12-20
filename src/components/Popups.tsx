@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { addDoc, collection, deleteDoc, doc, onSnapshot, query, serverTimestamp, updateDoc, where, type Timestamp } from "firebase/firestore";
+import { addDoc, collection, deleteDoc, doc, onSnapshot, query, serverTimestamp, Timestamp, updateDoc, where } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { useApp } from "./AppData";
 import Avatar, { displayName } from "./Avatar";
@@ -10,17 +10,22 @@ import { pingPush } from "@/lib/push";
 /**
  * رسائل منبثقة خاصة: صاحبة المجموعة تختار مَن تطلع له الرسالة وتكتبها،
  * فتطلع له نافذة لما يفتح التطبيق (مثل مفاجأة سيد محمد). ما يشوفها إلا اللي اختارتهم.
- * circles/{cid}/popups/{id} = { from, to: [uid], text, mode: "once" | "every", at, seen: { uid: true } }
+ * circles/{cid}/popups/{id} = { from, to: [uid], text, mode: "once" | "every", at, showAt?, seen: { uid: true } }
+ * showAt: وقت ظهورها (اختياري). قبله ما تطلع للمستلم.
  */
 
-type Popup = { id: string; from: string; to: string[]; text: string; mode: "once" | "every"; at: number; seen: Record<string, boolean> };
+type Popup = { id: string; from: string; to: string[]; text: string; mode: "once" | "every"; at: number; show: number; seen: Record<string, boolean> };
 const SESSION = "ahdna:popupsShown";
 
 const read = (d: { id: string; get: (k: string) => unknown }): Popup => ({
   id: d.id, from: String(d.get("from") ?? ""), to: (d.get("to") as string[]) ?? [], text: String(d.get("text") ?? ""),
   mode: d.get("mode") === "every" ? "every" : "once", at: (d.get("at") as Timestamp | null)?.toMillis() ?? Date.now(),
   seen: (d.get("seen") as Record<string, boolean>) ?? {},
+  show: (d.get("showAt") as Timestamp | null)?.toMillis() ?? (d.get("at") as Timestamp | null)?.toMillis() ?? Date.now(),
 });
+const when = (ms: number) => new Intl.DateTimeFormat("ar", { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" }).format(ms);
+/** قيمة حقل datetime-local بتوقيت الجهاز */
+const localInput = (ms: number) => { const d = new Date(ms - new Date(ms).getTimezoneOffset() * 60000); return d.toISOString().slice(0, 16); };
 
 /** النافذة عند المستلم */
 export function PopupInbox() {
@@ -29,12 +34,21 @@ export function PopupInbox() {
   const [shown, setShown] = useState<string[]>([]);
   useEffect(() => {
     const q = query(collection(db, "circles", circle.id, "popups"), where("to", "array-contains", me.id));
-    return onSnapshot(q, (s) => setList(s.docs.map(read).sort((a, b) => a.at - b.at)), () => {});
+    return onSnapshot(q, (s) => setList(s.docs.map(read).sort((a, b) => a.show - b.show)), () => {});
   }, [circle.id, me.id]);
   useEffect(() => { try { setShown(JSON.parse(sessionStorage.getItem(SESSION) || "[]")); } catch {} }, []);
+  // لو التطبيق مفتوح وجا وقت رسالة مجدولة، تطلع بوقتها
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const next = list.map((p) => p.show).filter((t) => t > now).sort((a, b) => a - b)[0];
+    if (!next) return;
+    const t = setTimeout(() => setNow(Date.now()), Math.min(next - now + 500, 2 ** 31 - 1));
+    return () => clearTimeout(t);
+  }, [list, now]);
+  useEffect(() => { const f = () => document.visibilityState === "visible" && setNow(Date.now()); document.addEventListener("visibilitychange", f); return () => document.removeEventListener("visibilitychange", f); }, []);
 
   // «مرة وحدة»: لين ما يقفلها. «كل ما يفتح التطبيق»: مرة بكل فتحة
-  const cur = list.find((p) => (p.mode === "once" ? !p.seen[me.id] : !shown.includes(p.id)));
+  const cur = list.find((p) => p.show <= now && (p.mode === "once" ? !p.seen[me.id] : !shown.includes(p.id)));
   if (!cur) return null;
   const from = members.find((m) => m.id === cur.from);
   const close = () => {
@@ -62,6 +76,8 @@ export function PopupComposer() {
   const [to, setTo] = useState<string[]>([]);
   const [text, setText] = useState("");
   const [mode, setMode] = useState<"once" | "every">("once");
+  const [later, setLater] = useState(false);
+  const [at, setAt] = useState("");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const [sent, setSent] = useState<Popup[]>([]);
@@ -79,11 +95,14 @@ export function PopupComposer() {
     e.preventDefault();
     const v = text.trim();
     if (!v || !to.length) return;
+    const showAt = later ? new Date(at).getTime() : 0;
+    if (later && !(showAt > Date.now())) { setMsg("اختاري وقتًا قادمًا لظهور الرسالة."); return; }
     setBusy(true); setMsg("");
     try {
-      await addDoc(collection(db, "circles", circle.id, "popups"), { from: me.id, to, text: v, mode, at: serverTimestamp(), seen: {} });
-      pingPush(circles, circle.id);
-      setText(""); setTo([]); setMsg("أُرسِلت الرسالة ✓");
+      await addDoc(collection(db, "circles", circle.id, "popups"), { from: me.id, to, text: v, mode, at: serverTimestamp(), seen: {}, ...(later ? { showAt: Timestamp.fromMillis(showAt) } : {}) });
+      if (!later) pingPush(circles, circle.id);
+      setText(""); setTo([]); setLater(false); setAt("");
+      setMsg(later ? `جُدوِلت الرسالة، وتظهر ${when(showAt)} ✓` : "أُرسِلت الرسالة ✓");
     } catch { setMsg("لم تُرسَل الرسالة. يُرجى المحاولة مرةً أخرى."); }
     setBusy(false);
   }
@@ -117,7 +136,24 @@ export function PopupComposer() {
               className={`min-h-11 rounded-lg text-sm font-medium ${mode === v ? "bg-card shadow-sm" : "text-mute"}`}>{l}</button>
           ))}
         </fieldset>
-        <button className="btn-solid py-3" disabled={busy || !text.trim() || !to.length}>إرسال</button>
+        <fieldset className="grid gap-2">
+          <legend className="mb-1 text-sm font-semibold">وقت الظهور</legend>
+          <div className="grid grid-cols-2 gap-1 rounded-xl bg-empty p-1">
+            {([[false, "الآن"], [true, "في وقتٍ أحدّده"]] as const).map(([v, l]) => (
+              <button key={l} type="button" aria-pressed={later === v}
+                onClick={() => { setLater(v); if (v && !at) setAt(localInput(Date.now() + 60 * 60000)); }}
+                className={`min-h-11 rounded-lg text-sm font-medium ${later === v ? "bg-card shadow-sm" : "text-mute"}`}>{l}</button>
+            ))}
+          </div>
+          {later && (
+            <label className="grid gap-1">
+              <span className="text-sm text-mute">التاريخ والساعة</span>
+              <input type="datetime-local" value={at} min={localInput(Date.now())} onChange={(e) => setAt(e.target.value)} required
+                className="min-h-11 w-full rounded-2xl border border-line bg-card px-4 py-2 text-base" />
+            </label>
+          )}
+        </fieldset>
+        <button className="btn-solid py-3" disabled={busy || !text.trim() || !to.length || (later && !at)}>{later ? "جدولة الرسالة" : "إرسال"}</button>
         {msg && <p role="status" className="text-sm text-mute">{msg}</p>}
       </form>
 
@@ -131,6 +167,7 @@ export function PopupComposer() {
                 <p className="mt-1 text-xs text-mute">
                   إلى {p.to.map((id) => `${name(id)}${p.seen[id] ? " ✓ قرأها" : ""}`).join("، ")} · {p.mode === "once" ? "مرةً واحدة" : "كلّما فتح التطبيق"}
                 </p>
+                <p className="mt-1 text-xs text-mute">{p.show > Date.now() ? `⏰ تظهر ${when(p.show)}` : `ظهرت ${when(p.show)}`}</p>
                 <button onClick={() => deleteDoc(doc(db, "circles", circle.id, "popups", p.id)).catch(() => {})}
                   className="btn mt-2 min-h-11 text-sm">{p.mode === "every" ? "إيقافها وحذفها" : "حذف"}</button>
               </li>

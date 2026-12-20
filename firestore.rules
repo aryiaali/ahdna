@@ -186,7 +186,8 @@ service cloud.firestore {
         allow read: if isMember(cid) && (resource.data.from == me() || me() in resource.data.to);
         allow create: if isMember(cid)
           && get(circlePath(cid)).data.owner == me()
-          && data().keys().hasOnly(['from', 'to', 'text', 'mode', 'at', 'seen'])
+          && data().keys().hasOnly(['from', 'to', 'text', 'mode', 'at', 'seen', 'showAt'])
+          && (!('showAt' in data()) || (data().showAt is timestamp && data().showAt > request.time && data().showAt < request.time + duration.value(400, 'd')))
           && data().from == me()
           && data().to is list && data().to.size() > 0 && data().to.size() <= 10
           && data().text is string && data().text.size() > 0 && data().text.size() <= 1000
