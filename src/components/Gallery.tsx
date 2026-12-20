@@ -45,7 +45,7 @@ function useNewPhotos(ok: boolean) {
 }
 
 /** يصغّر الصورة ويحوّلها JPEG أصغر من maxLen حرف */
-async function toJpeg(file: File, maxSide: number, maxLen: number): Promise<string> {
+export async function toJpeg(file: File, maxSide: number, maxLen: number): Promise<string> {
   const url = URL.createObjectURL(file);
   try {
     const img = new Image();

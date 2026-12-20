@@ -6,21 +6,23 @@ import { db } from "@/lib/firebase";
 import { useApp } from "./AppData";
 import Avatar, { displayName } from "./Avatar";
 import { pingPush } from "@/lib/push";
+import { toJpeg } from "./Gallery";
 
 /**
  * رسائل منبثقة خاصة: صاحبة المجموعة تختار مَن تطلع له الرسالة وتكتبها،
  * فتطلع له نافذة لما يفتح التطبيق (مثل مفاجأة سيد محمد). ما يشوفها إلا اللي اختارتهم.
  * circles/{cid}/popups/{id} = { from, to: [uid], text, mode: "once" | "every", at, showAt?, seen: { uid: true } }
- * showAt: وقت ظهورها (اختياري). قبله ما تطلع للمستلم.
+ * showAt: وقت ظهورها (اختياري). قبله ما تطلع للمستلم. photo: صورة JPEG اختيارية داخل المستند نفسه.
  */
 
-type Popup = { id: string; from: string; to: string[]; text: string; mode: "once" | "every"; at: number; show: number; seen: Record<string, boolean> };
+type Popup = { id: string; from: string; to: string[]; text: string; mode: "once" | "every"; at: number; show: number; photo: string | null; seen: Record<string, boolean> };
 const SESSION = "ahdna:popupsShown";
 
 const read = (d: { id: string; get: (k: string) => unknown }): Popup => ({
   id: d.id, from: String(d.get("from") ?? ""), to: (d.get("to") as string[]) ?? [], text: String(d.get("text") ?? ""),
   mode: d.get("mode") === "every" ? "every" : "once", at: (d.get("at") as Timestamp | null)?.toMillis() ?? Date.now(),
   seen: (d.get("seen") as Record<string, boolean>) ?? {},
+  photo: typeof d.get("photo") === "string" ? (d.get("photo") as string) : null,
   show: (d.get("showAt") as Timestamp | null)?.toMillis() ?? (d.get("at") as Timestamp | null)?.toMillis() ?? Date.now(),
 });
 const when = (ms: number) => new Intl.DateTimeFormat("ar", { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" }).format(ms);
@@ -59,11 +61,15 @@ export function PopupInbox() {
   };
   return (
     <div role="dialog" aria-modal="true" aria-labelledby="pop-t" className="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4" onClick={close}>
-      <div className="w-full max-w-md rounded-3xl bg-card p-6 text-center shadow-xl" onClick={(e) => e.stopPropagation()}>
-        {from && <div className="mx-auto w-fit"><Avatar p={from} size={64} /></div>}
-        <p id="pop-t" className="mt-3 text-sm text-mute">رسالة من {from ? displayName(from, me.id) : "أحد أفراد المجموعة"} 💌</p>
+      <div className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-3xl bg-card text-center shadow-xl" onClick={(e) => e.stopPropagation()}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {cur.photo && <img src={cur.photo} alt="صورة مع الرسالة" className="max-h-[55vh] w-full object-cover" />}
+        <div className="p-6">
+        {from && !cur.photo && <div className="mx-auto w-fit"><Avatar p={from} size={64} /></div>}
+        <p id="pop-t" className={`${cur.photo ? "" : "mt-3 "}text-sm text-mute`}>رسالة من {from ? displayName(from, me.id) : "أحد أفراد المجموعة"} 💌</p>
         <p className="mt-3 whitespace-pre-line font-serif text-xl leading-relaxed">{cur.text}</p>
         <button autoFocus onClick={close} aria-label="إغلاق الرسالة" className="mt-5 w-full rounded-2xl bg-band py-3 text-lg font-bold text-band-ink">🤍</button>
+        </div>
       </div>
     </div>
   );
@@ -78,6 +84,16 @@ export function PopupComposer() {
   const [mode, setMode] = useState<"once" | "every">("once");
   const [later, setLater] = useState(false);
   const [at, setAt] = useState("");
+  const [photo, setPhoto] = useState<string | null>(null);
+  const [shrinking, setShrinking] = useState(false);
+  async function pick(e: React.ChangeEvent<HTMLInputElement>) {
+    const f = e.target.files?.[0];
+    e.target.value = "";
+    if (!f) return;
+    setShrinking(true); setMsg("");
+    try { setPhoto(await toJpeg(f, 1400, 700000)); } catch { setMsg("تعذّر تجهيز الصورة. يُرجى اختيار صورةٍ أخرى."); }
+    setShrinking(false);
+  }
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const [sent, setSent] = useState<Popup[]>([]);
@@ -99,9 +115,9 @@ export function PopupComposer() {
     if (later && !(showAt > Date.now())) { setMsg("اختاري وقتًا قادمًا لظهور الرسالة."); return; }
     setBusy(true); setMsg("");
     try {
-      await addDoc(collection(db, "circles", circle.id, "popups"), { from: me.id, to, text: v, mode, at: serverTimestamp(), seen: {}, ...(later ? { showAt: Timestamp.fromMillis(showAt) } : {}) });
+      await addDoc(collection(db, "circles", circle.id, "popups"), { from: me.id, to, text: v, mode, at: serverTimestamp(), seen: {}, ...(photo ? { photo } : {}), ...(later ? { showAt: Timestamp.fromMillis(showAt) } : {}) });
       if (!later) pingPush(circles, circle.id);
-      setText(""); setTo([]); setLater(false); setAt("");
+      setText(""); setTo([]); setLater(false); setAt(""); setPhoto(null);
       setMsg(later ? `جُدوِلت الرسالة، وتظهر ${when(showAt)} ✓` : "أُرسِلت الرسالة ✓");
     } catch { setMsg("لم تُرسَل الرسالة. يُرجى المحاولة مرةً أخرى."); }
     setBusy(false);
@@ -136,6 +152,21 @@ export function PopupComposer() {
               className={`min-h-11 rounded-lg text-sm font-medium ${mode === v ? "bg-card shadow-sm" : "text-mute"}`}>{l}</button>
           ))}
         </fieldset>
+        <div className="grid gap-2">
+          <span className="text-sm font-semibold">صورة (اختيارية)</span>
+          {photo ? (
+            <div className="relative overflow-hidden rounded-2xl">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={photo} alt="الصورة المختارة" className="max-h-64 w-full object-cover" />
+              <button type="button" onClick={() => setPhoto(null)} className="btn absolute end-2 top-2 min-h-11 bg-card/90 text-sm">إزالة الصورة</button>
+            </div>
+          ) : (
+            <label className="btn min-h-11 cursor-pointer justify-center text-sm">
+              {shrinking ? "تجهيز الصورة…" : "📷 إضافة صورة"}
+              <input type="file" accept="image/*" onChange={pick} className="sr-only" disabled={shrinking} />
+            </label>
+          )}
+        </div>
         <fieldset className="grid gap-2">
           <legend className="mb-1 text-sm font-semibold">وقت الظهور</legend>
           <div className="grid grid-cols-2 gap-1 rounded-xl bg-empty p-1">
@@ -153,7 +184,7 @@ export function PopupComposer() {
             </label>
           )}
         </fieldset>
-        <button className="btn-solid py-3" disabled={busy || !text.trim() || !to.length || (later && !at)}>{later ? "جدولة الرسالة" : "إرسال"}</button>
+        <button className="btn-solid py-3" disabled={busy || shrinking || !text.trim() || !to.length || (later && !at)}>{later ? "جدولة الرسالة" : "إرسال"}</button>
         {msg && <p role="status" className="text-sm text-mute">{msg}</p>}
       </form>
 
@@ -163,7 +194,7 @@ export function PopupComposer() {
           <ul className="grid gap-2">
             {sent.map((p) => (
               <li key={p.id} className="rounded-2xl bg-empty/50 p-3">
-                <p className="line-clamp-2 text-sm">{p.text}</p>
+                <p className="line-clamp-2 text-sm">{p.photo ? "📷 " : ""}{p.text}</p>
                 <p className="mt-1 text-xs text-mute">
                   إلى {p.to.map((id) => `${name(id)}${p.seen[id] ? " ✓ قرأها" : ""}`).join("، ")} · {p.mode === "once" ? "مرةً واحدة" : "كلّما فتح التطبيق"}
                 </p>
