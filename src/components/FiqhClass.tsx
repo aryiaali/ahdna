@@ -53,7 +53,7 @@ export default function FiqhClass() {
   const { all, mine, save } = useClassScores();
   const others = members.filter((p) => p.id !== me.id);
 
-  useEffect(() => { fetch("/class/fiqh.json").then((r) => r.json()).then(setData).catch(() => setErr("تعذّر فتح الكلاس. يُرجى التحقّق من الاتصال بالإنترنت ثم المحاولة مجددًا")); }, []);
+  useEffect(() => { fetch("/class/fiqh.json").then((r) => r.json()).then(setData).catch(() => setErr("تعذّر فتح الدرس الديني. يُرجى التحقّق من الاتصال بالإنترنت ثم المحاولة مجددًا")); }, []);
   useEffect(() => {
     const read = () => { const m = /^#(\d+)$/.exec(location.hash); setOpen(m ? Number(m[1]) : null); };
     read(); window.addEventListener("hashchange", read); return () => window.removeEventListener("hashchange", read);
@@ -68,7 +68,7 @@ export default function FiqhClass() {
           {lesson
             ? <button onClick={() => { history.replaceState(null, "", location.pathname); setOpen(null); window.scrollTo(0, 0); }} className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/20" aria-label="رجوع">→</button>
             : <Link href="/support/" className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/20" aria-label="رجوع">→</Link>}
-          <h1 className="flex-1 truncate font-serif text-2xl font-bold">{lesson ? lesson.t : "الكلاس"}</h1>
+          <h1 className="flex-1 truncate font-serif text-2xl font-bold">{lesson ? lesson.t : "الدرس الديني"}</h1>
         </div>
       </header>
 

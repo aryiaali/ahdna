@@ -209,7 +209,7 @@ export default function Support() {
             </Link>
             <Link href="/class" className="col-span-2 flex items-center gap-3 rounded-2xl border border-white/15 bg-white/5 p-4">
               <img src={royalSrc("/icons/dars.png", royal)} alt="" className="h-12 w-12 shrink-0 rounded-xl shadow-md" />
-              <span className="leading-tight"><b className="block font-serif text-xl">الكلاس: الفقه للمغتربين</b><small className="text-band-mute">دروس قصيرة للسيد السيستاني، واختبار على ١٠٠ نقطة</small></span>
+              <span className="leading-tight"><b className="block font-serif text-xl">الدرس الديني: الفقه للمغتربين</b><small className="text-band-mute">دروس قصيرة للسيد السيستاني، واختبار على ١٠٠ نقطة</small></span>
             </Link>
             <Link href="/qa" className="col-span-2 flex items-center gap-3 rounded-2xl border border-white/15 bg-white/5 p-4">
               <span className="text-2xl" aria-hidden>🔎</span>

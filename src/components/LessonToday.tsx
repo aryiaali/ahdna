@@ -8,7 +8,7 @@ import { useApp } from "./AppData";
 import { displayName } from "./Avatar";
 import { useClassScores } from "./useClassScores";
 
-/** درس اليوم من الكلاس (الفقه للمغتربين) في الرئيسية */
+/** درس اليوم من الدرس الديني (الفقه للمغتربين) في الرئيسية */
 export default function LessonToday({ today }: { today: string }) {
   const royal = useRoyal();
   const G = useG();
